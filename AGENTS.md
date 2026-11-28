@@ -100,6 +100,7 @@ Use `docs/agent/TASK_TEMPLATE.md` when the human gives you a vague request: turn
 - **Every task gets its own branch** before the first edit, created from up-to-date `main`: `agent/<what-it-does>` in kebab-case (e.g. `agent/db-drizzle-schema`, `agent/docker-compose`). Never work or commit directly on `main`.
 - **Branch names never contain roadmap ids** (`M0-05`, `m1-02`, …). Put the id in the commit body / PR description instead. (Owner's rule, 2026-11-28.)
 - Never push to `main` and never merge a branch into `main` unless the human asked.
+- **Merge task branches with a merge commit**: `git merge --no-ff agent/<name>` (message `Merge branch 'agent/<name>'`, optionally with a one-line summary). Never fast-forward a task branch into `main`, so every task stays visible as its own branch in the history. (Owner's rule, 2026-11-28.)
 
 ---
 
