@@ -19,6 +19,10 @@
     "title": "The steps are connected in a loop",
     "fix": "Remove one of the connections that goes back to an earlier step. To repeat work, use \"For each item\"."
   },
+  "GRAPH_INVALID": {
+    "title": "Some connections or steps are not set up correctly",
+    "fix": "Check the highlighted step: a connection may point to a missing step or port, or a step inside \"For each item\" may be connected to a step outside it."
+  },
   "PORT_TYPE_MISMATCH": {
     "title": "These two steps cannot be connected directly",
     "fix": "Add the suggested converter step between them."

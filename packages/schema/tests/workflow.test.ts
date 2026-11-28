@@ -22,6 +22,7 @@ const EXPECTED_INVALID_PATH: Record<string, string> = {
   "retry-max-too-high.json": "defaults.retry.max",
   "wrong-schema-version.json": "schemaVersion",
   "empty-i18n-label.json": "inputs[0].label",
+  "bad-parent-id.json": "nodes[0].parentId",
 };
 
 describe("Workflow schema v1.0", () => {

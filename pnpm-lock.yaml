@@ -342,6 +342,13 @@ importers:
       '@agentloom/schema':
         specifier: workspace:*
         version: link:../schema
+    devDependencies:
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.0
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/expr:
     dependencies:

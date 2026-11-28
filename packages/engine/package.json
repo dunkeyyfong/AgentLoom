@@ -18,11 +18,15 @@
   ],
   "scripts": {
     "build": "tsc -b",
-    "test": "vitest run --dir tests --passWithNoTests"
+    "test": "vitest run --dir tests --coverage"
   },
   "dependencies": {
     "@agentloom/schema": "workspace:*",
     "@agentloom/expr": "workspace:*",
     "@agentloom/db": "workspace:*"
+  },
+  "devDependencies": {
+    "fast-check": "^4.11.0",
+    "zod": "^4.6.7"
   }
 }

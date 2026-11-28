@@ -4,14 +4,19 @@ Owner package: `packages/engine`. Depends on `schema`, `expr`, `db`. Our own eng
 
 ## 1. Compile
 
-`compileWorkflow(wf: Workflow, registry: NodeRegistry): ExecutionPlan | CompileError[]`
+`compileWorkflow(doc: unknown, registry: NodeRegistry, opts?: CompileOptions): ExecutionPlan | CompileError[]`
 
 Steps (all errors collected, not fail-fast):
 
-1. Zod-validate the document.
+1. Zod-validate the document (`parseWorkflow`: migrate + validate). A document that fails here returns only `WORKFLOW_INVALID` / `WORKFLOW_SCHEMA_UNSUPPORTED`.
 2. Every `type@N` exists in the registry (`NODE_TYPE_MISSING`, with hint to install plugin).
 3. Each node `config` validates against the node type config schema (`NODE_CONFIG_INVALID`, with field path).
-4. Graph: duplicate ids, dangling edges, cycles (Kahn). Cycles are only allowed inside a ForEach/Loop sub-graph (`GRAPH_CYCLE`).
+4. Graph:
+   - duplicate ids;
+   - dangling edges, unknown ports, a second edge into a port without `multiple`;
+   - a `parentId` that is missing, not a container, or nested in a ring;
+   - edges crossing a container boundary (all `GRAPH_INVALID` with `details.reason`, rules in `workflow-schema.md §3`);
+   - cycles (Kahn per scope, `GRAPH_CYCLE`). The body of a container is its own scope; a container's body edges are not a cycle.
 5. Port compatibility per `workflow-schema.md §3` (`PORT_TYPE_MISMATCH`, with suggested converter). Edges with `runtimeCheck: true` (source `any` / `list<any>`) pass here and are checked again before the target node runs (same code, `details.edgeId`).
 6. Required inputs connected or configured (`PORT_REQUIRED`).
 7. Expression refs: syntax (`EXPR_SYNTAX`), unknown roots (`EXPR_UNKNOWN_REF`), non-ancestor nodes (`EXPR_NOT_ANCESTOR`).
@@ -27,6 +32,17 @@ type PlanStep = { nodeId: string; order: number; dependsOn: string[]; resources:
 ```
 
 `order` is shown on each node in Studio.
+
+**Details (clarified in M1-01):**
+
+- `CompileError` is an `AgentLoomError` whose `details` locate the problem: `nodeId`, `edgeId`, `field`, `port`, `output` (a workflow output key), `reason` for `GRAPH_INVALID`, and `nodeIds` for rings and cycles.
+- `CompileOptions = { version?: number; exposedEnv?: string[]; defaultModel?: ModelRef; providerResources?: (ref) => string[] }`. `version` defaults to 0, which means a draft.
+- **Plan order.** `subgraphs` holds one plan per container, keyed by container id; nested containers sit in their parent's sub-plan. Each scope is sorted on its own: an edge counts in a scope after each end is replaced by its ancestor in that scope. `order` is 1-based per scope. Ties go to canvas x, then y, then id, so the same document always gives the same plan.
+- **Config.** Issues on a field whose value is a `{{ }}` template are skipped at compile time; that field is checked after rendering, when the node runs.
+- **Required inputs.** A required input is "configured" when the node config has a non-empty value under the port name. A container's `body.inputs` can only be connected, not configured.
+- **Expressions.** `nodes.X` must exist, name a real output port, and be upstream of the node. Upstream means reachable over edges, where a container counts as running before its body. A node's own containers are never upstream of it, and nodes inside a body are never upstream of anything outside it. Workflow `outputs[].from` may only reference top-level nodes. `inputs.k` and `vars.k` must exist; `item` / `index` need a container around the node.
+- **Disabled nodes.** Only their type, graph and port checks run; config, required-input and expression checks are skipped.
+- **`resources`** = the node type's `resources`, plus `providerResources(model)` for the node's model. For `provider.ref: "default"` that model is `defaults.model`, or else `opts.defaultModel`.
 
 ## 2. Run
 
@@ -137,6 +153,7 @@ Node types declare `resources: string[]`; providers add theirs automatically (`c
 - `logic.foreach@1`: input `list<T>`; body sub-graph receives `item`, `index`; config `batchSize` (items per body call, default 1), `concurrency` (default 1 in sequential mode); output `list<U>` preserving order; per-item failures → `failFast` (default) or `collectErrors`.
 - `logic.loop_until@1`: body repeats until condition expression true; `maxIterations` required (≤ 50).
 - Checkpoint granularity inside ForEach = per item (resume continues remaining items).
+- The body is the set of nodes with `parentId` = the container id (ADR-0010). For each declares `body: { outputs: { item: any, index: json }, inputs: { result: any (required) } }`; `results` collects `result` per item.
 
 ## 10. Events
 
@@ -195,6 +212,6 @@ manual (Studio form) · cron (`croner`; Studio uses a calendar picker in Simple 
 
 ## 14. Error codes (initial set — extend in `packages/schema/src/errors.ts`)
 
-`NODE_TYPE_MISSING`, `NODE_CONFIG_INVALID`, `GRAPH_CYCLE`, `PORT_TYPE_MISMATCH`, `PORT_REQUIRED`, `EXPR_SYNTAX`, `EXPR_UNKNOWN_REF`, `EXPR_NOT_ANCESTOR`, `PROVIDER_AUTH`, `PROVIDER_RATE_LIMIT`, `PROVIDER_QUOTA`, `PROVIDER_TIMEOUT`, `PROVIDER_UNAVAILABLE`, `PROVIDER_INVALID_OUTPUT`, `MODEL_CAPABILITY_MISSING`, `CLI_NOT_INSTALLED`, `CLI_NOT_LOGGED_IN`, `CLI_QUOTA_EXCEEDED`, `CLI_VERSION_UNSUPPORTED`, `CLI_FAILED`, `MCP_SERVER_UNAVAILABLE`, `MCP_TOOL_DENIED`, `MCP_TOOL_FAILED`, `WORKER_NOT_INSTALLED`, `ENGINE_NOT_INSTALLED`, `WORKER_CRASH`, `FFMPEG_FAILED`, `BUDGET_EXCEEDED`, `RUN_CANCELLED`, `NODE_TIMEOUT`, `SECRET_MISSING`, `API_KEY_INVALID`, `API_SCOPE_DENIED`, `API_RATE_LIMITED`, `WORKFLOW_INVALID` (document fails schema validation, compile step 1 / import), `WORKFLOW_SCHEMA_UNSUPPORTED` (unknown or newer `schemaVersion`), `CONFIG_INVALID` (server/CLI settings rejected at startup, e.g. non-loopback host without auth), `NOT_FOUND` (unknown route or resource id), `INTERNAL_ERROR` (any non-`AgentLoomError` thrown; message kept, stack dropped).
+`NODE_TYPE_MISSING`, `NODE_CONFIG_INVALID`, `GRAPH_CYCLE`, `PORT_TYPE_MISMATCH`, `PORT_REQUIRED`, `EXPR_SYNTAX`, `EXPR_UNKNOWN_REF`, `EXPR_NOT_ANCESTOR`, `PROVIDER_AUTH`, `PROVIDER_RATE_LIMIT`, `PROVIDER_QUOTA`, `PROVIDER_TIMEOUT`, `PROVIDER_UNAVAILABLE`, `PROVIDER_INVALID_OUTPUT`, `MODEL_CAPABILITY_MISSING`, `CLI_NOT_INSTALLED`, `CLI_NOT_LOGGED_IN`, `CLI_QUOTA_EXCEEDED`, `CLI_VERSION_UNSUPPORTED`, `CLI_FAILED`, `MCP_SERVER_UNAVAILABLE`, `MCP_TOOL_DENIED`, `MCP_TOOL_FAILED`, `WORKER_NOT_INSTALLED`, `ENGINE_NOT_INSTALLED`, `WORKER_CRASH`, `FFMPEG_FAILED`, `BUDGET_EXCEEDED`, `RUN_CANCELLED`, `NODE_TIMEOUT`, `SECRET_MISSING`, `API_KEY_INVALID`, `API_SCOPE_DENIED`, `API_RATE_LIMITED`, `GRAPH_INVALID` (compile step 4: dangling edge, unknown port, port with many edges, bad `parentId`, edge crossing a container boundary; `details.reason`), `WORKFLOW_INVALID` (document fails schema validation, compile step 1 / import), `WORKFLOW_SCHEMA_UNSUPPORTED` (unknown or newer `schemaVersion`), `CONFIG_INVALID` (server/CLI settings rejected at startup, e.g. non-loopback host without auth), `NOT_FOUND` (unknown route or resource id), `INTERNAL_ERROR` (any non-`AgentLoomError` thrown; message kept, stack dropped).
 
 `errorCodeDefaults(code)` gives the default `retryable` / `ErrorClass` per code (e.g. `PROVIDER_RATE_LIMIT` → retryable, `rate_limit`; `PROVIDER_QUOTA` → not retryable, `quota`); the thrower may override both. Wire form is `SerializedError = { code, message, hint?, retryable, errorClass?, details? }` — never a stack or cause.

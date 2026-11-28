@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "foreach-body",
+  "name": "For each topic, ask AI (ADR-0010)",
+  "inputs": [{ "key": "topics", "type": "list<text>" }],
+  "vars": {},
+  "nodes": [
+    {
+      "id": "each_topic",
+      "type": "logic.foreach@1",
+      "position": { "x": 0, "y": 0 },
+      "config": { "list": "{{ inputs.topics }}" }
+    },
+    {
+      "id": "ask_ai",
+      "type": "ai.prompt@1",
+      "parentId": "each_topic",
+      "position": { "x": 40, "y": 60 },
+      "config": { "prompt": "Explain {{ item }} in one sentence." }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "ask_ai",
+      "sourcePort": "text",
+      "target": "each_topic",
+      "targetPort": "result"
+    }
+  ]
+}

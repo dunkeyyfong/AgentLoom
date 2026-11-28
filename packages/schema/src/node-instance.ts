@@ -14,7 +14,13 @@ export const NodeInstance = z.strictObject({
   id: NodeId,
   type: NodeTypeRef,
   label: z.string().optional(),
+  /** Position on the canvas; relative to the parent container when `parentId` is set. */
   position: Position,
+  /**
+   * The container (ForEach / Loop) this node runs inside, once per item or iteration (ADR-0010).
+   * Absent = top level.
+   */
+  parentId: NodeId.optional(),
   config: JsonObject,
   provider: z
     .strictObject({

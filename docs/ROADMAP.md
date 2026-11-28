@@ -33,7 +33,7 @@ Estimates assume one full-time developer. Total ≈ 23 weeks.
 
 ## M1 — MVP: editor + sequential engine (weeks 3–6)
 
-- [ ] M1-01 Engine compiler: validation, cycle detection, port type check, execution plan (`specs/execution-engine.md §1`)
+- [x] M1-01 Engine compiler: validation, cycle detection, port type check, execution plan (`specs/execution-engine.md §1`)
 - [ ] M1-02 Engine scheduler: sequential mode, node run states, SQLite job queue, cancellation
 - [ ] M1-03 Checkpoint + resume from node; cache keys; pin data
 - [ ] M1-04 Retry policy + error classification; provider fallback chain
