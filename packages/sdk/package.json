@@ -1,0 +1,25 @@
+{
+  "name": "@agentloom/sdk",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Plugin SDK: defineNode, defineProvider, testing helpers",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@agentloom/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@agentloom/schema": "workspace:*",
+    "@agentloom/engine": "workspace:*"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@agentloom/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Drizzle schema and migrations (SQLite default, Postgres optional)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@agentloom/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@agentloom/schema": "workspace:*"
+  }
+}

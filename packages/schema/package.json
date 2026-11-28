@@ -1,0 +1,24 @@
+{
+  "name": "@agentloom/schema",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Zod schemas and types shared by every package: workflow, ports, node definitions, run events, errors",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@agentloom/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

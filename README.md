@@ -20,6 +20,18 @@ npx agentloom@latest          # opens http://127.0.0.1:4777
 
 or `docker compose up` (API-key / local-model use only; CLI agents need the native install).
 
+## Develop
+
+Requires Node ≥ 22.12 (Node 22 LTS), pnpm via corepack, and [uv](https://docs.astral.sh/uv/) for the optional Python worker.
+
+```bash
+corepack enable
+pnpm install
+pnpm lint && pnpm typecheck && pnpm test   # Definition of Done checks
+pnpm depcruise                             # package dependency rules (docs/ARCHITECTURE.md §2)
+cd workers/python && uv sync && uv run pytest
+```
+
 ## For contributors and AI coding agents
 
 Start with [`AGENTS.md`](AGENTS.md). The plan is in [`docs/PLAN.md`](docs/PLAN.md), contracts in [`docs/specs/`](docs/specs), decisions in [`docs/adr/`](docs/adr).

@@ -1,0 +1,26 @@
+{
+  "name": "@agentloom/engine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Workflow compiler, scheduler, SQLite queue, checkpoint, cache, retry",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@agentloom/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@agentloom/schema": "workspace:*",
+    "@agentloom/expr": "workspace:*",
+    "@agentloom/db": "workspace:*"
+  }
+}

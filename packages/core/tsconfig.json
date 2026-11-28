@@ -1,0 +1,35 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": ["node"]
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../schema"
+    },
+    {
+      "path": "../engine"
+    },
+    {
+      "path": "../providers"
+    },
+    {
+      "path": "../cli-agents"
+    },
+    {
+      "path": "../mcp"
+    },
+    {
+      "path": "../nodes-core"
+    },
+    {
+      "path": "../nodes-media"
+    },
+    {
+      "path": "../nodes-image"
+    }
+  ]
+}

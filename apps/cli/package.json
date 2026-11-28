@@ -1,0 +1,29 @@
+{
+  "name": "agentloom",
+  "version": "0.0.0",
+  "private": true,
+  "description": "AgentLoom CLI: start | dev | run | mcp | engines | serve --headless",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@agentloom/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "agentloom": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@agentloom/schema": "workspace:*",
+    "@agentloom/core": "workspace:*",
+    "@agentloom/server": "workspace:*"
+  }
+}
