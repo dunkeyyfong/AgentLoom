@@ -6,7 +6,7 @@ import {
   isPortCompatible,
   PortType,
   portItemType,
-} from "./port-type.js";
+} from "../src/port-type.js";
 
 const ALL = PortType.options;
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { toJsonSchema } from "./json-schema.js";
-import { NodeTypeRef } from "./node-type-ref.js";
-import { RetryPolicy } from "./retry-policy.js";
-import { Workflow } from "./workflow.js";
+import { toJsonSchema } from "../src/json-schema.js";
+import { NodeTypeRef } from "../src/node-type-ref.js";
+import { RetryPolicy } from "../src/retry-policy.js";
+import { Workflow } from "../src/workflow.js";
 
 describe("toJsonSchema", () => {
   it("produces JSON Schema 2020-12 for the whole Workflow document", () => {

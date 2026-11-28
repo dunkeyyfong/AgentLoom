@@ -1,11 +1,15 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": "src",
+    "rootDir": ".",
     "noEmit": true,
     "tsBuildInfoFile": "dist/.test.tsbuildinfo",
     "types": ["node"]
   },
-  "include": ["src/**/*.test.ts"],
-  "references": [{ "path": "./tsconfig.json" }]
+  "include": ["tests"],
+  "references": [
+    {
+      "path": "./tsconfig.json"
+    }
+  ]
 }

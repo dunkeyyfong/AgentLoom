@@ -24,7 +24,7 @@ src/
   spawn.ts             execa wrapper, line reader, kill tree (POSIX + Windows)
   claude/adapter.ts  claude/map-events.ts  claude/errors.ts
   codex/...  agy/...  gemini/...  opencode/...
-test/fake-cli.mjs      replays __fixtures__/<cli>/<scenario>.jsonl
+tests/fake-cli.mjs     replays tests/fixtures/<cli>/<scenario>.jsonl
 scripts/record-cli-fixture.ts  (redacts paths/ids/emails)
 ```
 

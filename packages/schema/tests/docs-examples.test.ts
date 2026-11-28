@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseWorkflow } from "./parse-workflow.js";
+import { parseWorkflow } from "../src/parse-workflow.js";
 
 /** packages/schema/AGENTS.md: every example JSON in docs/specs/*.md must parse. */
 const specsDir = new URL("../../../docs/specs/", import.meta.url);

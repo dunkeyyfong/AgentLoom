@@ -5,7 +5,8 @@
     "outDir": "dist",
     "types": [],
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "tsBuildInfoFile": "dist/.lib.tsbuildinfo"
   },
   "include": ["src", "src/**/*.json"],
   "references": [

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { FileRef } from "./file-ref.js";
-import { I18nText, LocalizedText } from "./i18n-text.js";
-import { JsonObject, JsonValue } from "./json-value.js";
-import { RetryPolicy } from "./retry-policy.js";
-import { SubtitleSegment } from "./subtitle-segment.js";
+import { FileRef } from "../src/file-ref.js";
+import { I18nText, LocalizedText } from "../src/i18n-text.js";
+import { JsonObject, JsonValue } from "../src/json-value.js";
+import { RetryPolicy } from "../src/retry-policy.js";
+import { SubtitleSegment } from "../src/subtitle-segment.js";
 
 const sha = "a".repeat(64);
 

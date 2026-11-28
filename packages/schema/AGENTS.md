@@ -16,4 +16,4 @@ Zod schemas and TS types shared by every package: `Workflow`, `NodeInstance`, `E
 
 ## Tests
 
-Valid/invalid fixtures in `__fixtures__/workflows/`; round-trip parse → serialize; every example JSON in `docs/specs/*.md` must parse (test extracts them).
+Tests in `tests/` (see `docs/CONVENTIONS.md §Tests`). Valid/invalid fixtures in `tests/fixtures/workflows/`; round-trip parse → serialize; every example JSON in `docs/specs/*.md` must parse (test extracts them).

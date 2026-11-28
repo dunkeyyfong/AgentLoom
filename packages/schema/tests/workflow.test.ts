@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { formatIssuePath } from "./parse-workflow.js";
-import { Workflow } from "./workflow.js";
+import { formatIssuePath } from "../src/parse-workflow.js";
+import { Workflow } from "../src/workflow.js";
 
-const fixtures = new URL("./__fixtures__/workflows/", import.meta.url);
+const fixtures = new URL("./fixtures/workflows/", import.meta.url);
 const load = (rel: string): unknown => JSON.parse(readFileSync(new URL(rel, fixtures), "utf8"));
 const list = (dir: string) =>
   readdirSync(new URL(`${dir}/`, fixtures)).filter((f) => f.endsWith(".json"));

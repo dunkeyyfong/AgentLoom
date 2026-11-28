@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NodeDefinitionMeta, nodeTypeRefOf } from "./node-definition.js";
+import { NodeDefinitionMeta, nodeTypeRefOf } from "../src/node-definition.js";
 
 /** Metadata of the `audio.normalize` example in plugin-sdk §1. */
 const normalize = {

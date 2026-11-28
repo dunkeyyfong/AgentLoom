@@ -51,11 +51,12 @@ throw new AgentLoomError({
 
 ## Tests
 
-- Vitest. Test files next to source: `foo.ts` → `foo.test.ts`.
-- Contract tests use recorded fixtures in `__fixtures__/` (HTTP via msw, CLI via fake binaries replaying JSONL). No live API calls in default `pnpm test`.
-- Live tests live under `*.live.test.ts`, run only with `AGENTLOOM_LIVE=1` (weekly CI job with secrets).
+- Vitest. **All tests of a package live in its own `tests/` folder, never in `src/`**, mirroring the `src/` layout: `src/a/b.ts` → `tests/a/b.test.ts`. Tests import the code under test from `../src/…`. This layout is the owner's decision (2026-11-28) and matches `workers/python/tests/`.
+- Each package with tests has `tsconfig.test.json` (`include: ["tests"]`, `noEmit`), referenced from the root `tsconfig.json`. The lib `tsconfig.json` only includes `src`, so tests never land in `dist/`. Test script: `vitest run --dir tests`.
+- Contract tests use recorded fixtures in `tests/fixtures/` (HTTP via msw, CLI via fake binaries replaying JSONL). No live API calls in default `pnpm test`.
+- Live tests are `tests/**/*.live.test.ts`, run only with `AGENTLOOM_LIVE=1` (weekly CI job with secrets).
 - Python: pytest, sample media in `workers/python/tests/data/` (≤ 3 s clips, CC0).
-- E2E: Playwright in `apps/web/e2e/`, against a server using the fake provider `fake:echo`.
+- E2E: Playwright in `apps/web/tests/e2e/*.e2e.ts` (suffix keeps them out of Vitest), against a server using the fake provider `fake:echo`.
 
 ## Git & PRs
 

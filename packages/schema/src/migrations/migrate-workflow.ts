@@ -6,7 +6,7 @@ type Migration = { to: string; up(doc: RawDoc): RawDoc };
 
 /**
  * `fromVersion → migration`. Empty while 1.0 is the only version. When `schemaVersion` changes, add
- * an entry here (workflow-schema §8) and a fixture of the old version under `__fixtures__/workflows`.
+ * an entry here (workflow-schema §8) and a fixture of the old version under `tests/fixtures/workflows`.
  */
 export const WORKFLOW_MIGRATIONS: Readonly<Record<string, Migration>> = {};
 

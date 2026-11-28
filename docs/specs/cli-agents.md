@@ -53,7 +53,7 @@ Codex `item.*` types (agent message, reasoning, command execution, file change, 
 
 ## 5. Tests
 
-- Record real JSONL outputs into `__fixtures__/<cli>/<scenario>.jsonl` with `scripts/record-cli-fixture.ts` (redacts paths, ids, emails).
+- Record real JSONL outputs into `packages/cli-agents/tests/fixtures/<cli>/<scenario>.jsonl` with `scripts/record-cli-fixture.ts` (redacts paths, ids, emails).
 - Fake binary `test/fake-cli.mjs <fixture>` replays a fixture with realistic timing and exit code.
 - Scenarios per CLI: success text, tool use, structured output, not logged in, quota exceeded, killed mid-run.
 - Weekly live job (`AGENTLOOM_LIVE=1`) runs health check + one scenario per CLI installed on the runner.

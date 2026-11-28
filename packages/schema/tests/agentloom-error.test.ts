@@ -4,8 +4,8 @@ import {
   isAgentLoomError,
   SerializedError,
   serializeError,
-} from "./agentloom-error.js";
-import { ERROR_CODES, ErrorCode, errorCodeDefaults } from "./error-codes.js";
+} from "../src/agentloom-error.js";
+import { ERROR_CODES, ErrorCode, errorCodeDefaults } from "../src/error-codes.js";
 
 describe("error codes", () => {
   it("contains every code listed in execution-engine §14 plus the schema codes, without duplicates", () => {

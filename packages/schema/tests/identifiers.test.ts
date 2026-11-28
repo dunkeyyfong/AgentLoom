@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { NodeId, WorkflowId } from "./identifiers.js";
-import { ModelRef, parseModelRef } from "./model-ref.js";
-import { formatNodeTypeRef, NodeTypeName, NodeTypeRef, parseNodeTypeRef } from "./node-type-ref.js";
+import { NodeId, WorkflowId } from "../src/identifiers.js";
+import { ModelRef, parseModelRef } from "../src/model-ref.js";
+import {
+  formatNodeTypeRef,
+  NodeTypeName,
+  NodeTypeRef,
+  parseNodeTypeRef,
+} from "../src/node-type-ref.js";
 
 const ok = (s: { safeParse(v: unknown): { success: boolean } }, v: unknown) =>
   s.safeParse(v).success;

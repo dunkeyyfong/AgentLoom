@@ -1,8 +1,8 @@
 import { ERROR_CODES } from "@agentloom/schema";
 import { describe, expect, it } from "vitest";
-import en from "./en/errors.json" with { type: "json" };
-import ja from "./ja/errors.json" with { type: "json" };
-import vi from "./vi/errors.json" with { type: "json" };
+import en from "../../src/i18n/en/errors.json" with { type: "json" };
+import ja from "../../src/i18n/ja/errors.json" with { type: "json" };
+import vi from "../../src/i18n/vi/errors.json" with { type: "json" };
 
 const locales: Record<string, Record<string, { title: string; fix: string }>> = { en, vi, ja };
 

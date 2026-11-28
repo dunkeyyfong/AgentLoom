@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { AgentLoomError } from "./agentloom-error.js";
-import { migrateWorkflow } from "./migrations/migrate-workflow.js";
-import { formatIssuePath, parseWorkflow } from "./parse-workflow.js";
+import { AgentLoomError } from "../src/agentloom-error.js";
+import { migrateWorkflow } from "../src/migrations/migrate-workflow.js";
+import { formatIssuePath, parseWorkflow } from "../src/parse-workflow.js";
 
 const minimal = {
   schemaVersion: "1.0",
