@@ -143,6 +143,14 @@
     "title": "Gửi quá nhiều yêu cầu bằng API key này",
     "fix": "Đợi một chút rồi thử lại, hoặc nâng giới hạn của key."
   },
+  "CONFIG_INVALID": {
+    "title": "AgentLoom không khởi động được với cấu hình này",
+    "fix": "Kiểm tra mục cấu hình được nêu trong thông báo (cổng, địa chỉ hoặc thư mục dữ liệu) rồi khởi động lại."
+  },
+  "NOT_FOUND": {
+    "title": "Không tìm thấy mục này",
+    "fix": "Có thể nó đã bị đổi tên hoặc bị xoá. Quay lại và mở lại từ danh sách."
+  },
   "INTERNAL_ERROR": {
     "title": "AgentLoom gặp lỗi bên trong",
     "fix": "Thử lại. Nếu vẫn bị, hãy báo lỗi kèm chi tiết trong Nhật ký chạy."

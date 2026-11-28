@@ -10,6 +10,8 @@ Runs local ML media engines (ASR, TTS, voice clone, separation, diarization, ups
 
 - Started by the server on demand: `uv run --project workers/python agentloom-worker --port <random> --token <random> --data-dir <dir>`; in Docker as service `worker` (`AGENTLOOM_WORKER_URL`).
 - HTTP on `127.0.0.1` only; every request carries `Authorization: Bearer <token>`.
+- Token source (clarified with the Docker setup): `--token` → env `AGENTLOOM_WORKER_TOKEN` → `<data-dir>/worker.token`. When none is set, the worker generates a random token once and writes that file with mode `0600`; the server reads the same file. The token is never logged. Wrong or missing token → `401 { error: { code: "API_KEY_INVALID" } }`.
+- In Docker the worker binds `0.0.0.0` inside the compose network only (port not published); natively it stays on `127.0.0.1`.
 - Files are passed **by path** inside the shared data dir (never uploaded through HTTP). Paths outside the data dir are rejected.
 
 ### Endpoints

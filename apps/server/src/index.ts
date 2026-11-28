@@ -1,3 +1,15 @@
-// @agentloom/server — Hono server: REST /api/v1, WebSocket, /mcp, OpenAI-compatible endpoint
-// Skeleton (ROADMAP M0-02). Public surface is re-exported from this file only.
-export {};
+// @agentloom/server — Hono server: REST /api/v1, WebSocket, /mcp, OpenAI-compatible endpoint.
+// Public surface is re-exported from this file only.
+
+export { type AppEnv, type CreateAppOptions, createApp } from "./create-app.js";
+export { type ErrorResponseBody, errorResponseBody } from "./error-response.js";
+export {
+  type ConfigOverrides,
+  type Env,
+  isLoopbackHost,
+  LOG_LEVELS,
+  loadConfig,
+  ServerConfig,
+} from "./load-config.js";
+export { type RunningServer, startServer } from "./start-server.js";
+export { SERVER_VERSION } from "./version.js";

@@ -42,6 +42,8 @@ export const ERROR_CODES = [
   "API_KEY_INVALID",
   "API_SCOPE_DENIED",
   "API_RATE_LIMITED",
+  "CONFIG_INVALID",
+  "NOT_FOUND",
   "INTERNAL_ERROR",
 ] as const;
 

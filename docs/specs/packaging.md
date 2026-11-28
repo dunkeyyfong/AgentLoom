@@ -42,6 +42,8 @@ services:
 
 CLI agents are not supported inside the official image (documented); use native install for them.
 
+Until images are published (ROADMAP M5-11) the repo's `docker-compose.yml` adds `build:` to each service and tags images `agentloom/agentloom:dev` and `agentloom/worker:cpu-dev`. Both images use the shared `docker/entrypoint.sh`. It starts as root, gives `/data` to `AGENTLOOM_UID:AGENTLOOM_GID` (default `1000:1000`; on Linux set them to `id -u` / `id -g` so the user owns `./data`), then drops root with `setpriv`. The app image defaults to `AGENTLOOM_HOST=0.0.0.0` and `AGENTLOOM_AUTH=on`. CI builds the compose stack and waits until every service is healthy.
+
 ## 3. Environment variables
 
 | Var                    | Default                 | Meaning                                                                                      |

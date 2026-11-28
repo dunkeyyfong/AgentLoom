@@ -23,6 +23,7 @@ Owner: `apps/server` (routes), `packages/schema` (DTOs), `packages/client` (gene
 
 | Method & path                            | Scope                      | Description                                                                                                                                                         |
 | ---------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/health`                     | none                       | `{ ok: true, version }` for Docker healthchecks and uptime monitors. No auth, no secrets.                                                                           |
 | `GET /api/v1/workflows`                  | workflows:read             | List published workflows (slug, name, description, inputs schema, versions)                                                                                         |
 | `GET /api/v1/workflows/{id}`             | workflows:read             | Detail incl. input/output JSON Schema                                                                                                                               |
 | `POST /api/v1/workflows/{id}/runs`       | workflow:run               | Body `{ inputs, version?, wait?: boolean (≤60 s), callbackUrl?, metadata? }` → `202 { runId, status }` or `200 { runId, status, outputs }` when `wait` and finished |

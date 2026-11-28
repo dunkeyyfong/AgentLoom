@@ -143,6 +143,14 @@
     "title": "Too many requests with this API key",
     "fix": "Wait a moment and try again, or raise the key's limit."
   },
+  "CONFIG_INVALID": {
+    "title": "AgentLoom could not start with these settings",
+    "fix": "Check the setting named in the message (port, address or data folder) and start again."
+  },
+  "NOT_FOUND": {
+    "title": "This item could not be found",
+    "fix": "It may have been renamed or deleted. Go back and open it again from the list."
+  },
   "INTERNAL_ERROR": {
     "title": "Something went wrong inside AgentLoom",
     "fix": "Try again. If it keeps happening, report it with the details from Run log."

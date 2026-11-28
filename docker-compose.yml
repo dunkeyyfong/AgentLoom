@@ -1,0 +1,49 @@
+# AgentLoom with Docker (docs/specs/packaging.md §2)
+#   docker compose up -d --build      start (first build takes a few minutes)
+#   docker compose logs -f            watch logs
+#   docker compose down               stop
+# Optional local models: docker compose --profile local-llm up -d
+# Settings: copy .env.example to .env (all values are optional).
+name: agentloom
+
+services:
+  app:
+    build: { context: ., dockerfile: Dockerfile }
+    image: agentloom/agentloom:dev # ghcr.io/agentloom/agentloom once images are published (M5-11)
+    init: true
+    restart: unless-stopped
+    ports: ["127.0.0.1:${AGENTLOOM_PORT:-4777}:4777"] # only this computer can open it
+    volumes: ["./data:/data"]
+    environment:
+      AGENTLOOM_DATA_DIR: /data
+      AGENTLOOM_HOST: 0.0.0.0 # inside the container; published only on loopback above
+      AGENTLOOM_AUTH: "on"
+      AGENTLOOM_MASTER_KEY: ${AGENTLOOM_MASTER_KEY:-}
+      AGENTLOOM_WORKER_URL: http://worker:8700
+      AGENTLOOM_WORKER_TOKEN: ${AGENTLOOM_WORKER_TOKEN:-} # empty: read /data/worker.token
+      AGENTLOOM_LOG_LEVEL: ${AGENTLOOM_LOG_LEVEL:-info}
+      AGENTLOOM_UID: ${AGENTLOOM_UID:-1000} # owner of ./data files (Linux: your `id -u`)
+      AGENTLOOM_GID: ${AGENTLOOM_GID:-1000}
+    depends_on:
+      worker: { condition: service_healthy }
+
+  worker:
+    build: { context: ., dockerfile: workers/python/Dockerfile }
+    image: agentloom/worker:cpu-dev # or :cuda later (add a GPU device reservation)
+    init: true
+    restart: unless-stopped
+    volumes: ["./data:/data"]
+    environment:
+      AGENTLOOM_DATA_DIR: /data
+      AGENTLOOM_WORKER_TOKEN: ${AGENTLOOM_WORKER_TOKEN:-} # empty: generate /data/worker.token
+      AGENTLOOM_UID: ${AGENTLOOM_UID:-1000}
+      AGENTLOOM_GID: ${AGENTLOOM_GID:-1000}
+
+  ollama:
+    image: ollama/ollama
+    profiles: ["local-llm"] # reachable from the app at http://ollama:11434
+    restart: unless-stopped
+    volumes: ["ollama:/root/.ollama"]
+
+volumes:
+  ollama:

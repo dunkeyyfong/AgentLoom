@@ -20,6 +20,20 @@ npx agentloom@latest          # opens http://127.0.0.1:4777
 
 or `docker compose up` (API-key / local-model use only; CLI agents need the native install).
 
+## Run with Docker
+
+Works today for checking each milestone (only the health endpoint exists so far; Studio arrives in M1). Needs Docker Desktop or Docker Engine with Compose.
+
+```bash
+cp .env.example .env            # optional; on Linux set AGENTLOOM_UID/GID to `id -u` / `id -g`
+docker compose up -d --build    # first build takes a few minutes
+curl http://127.0.0.1:4777/api/v1/health
+docker compose logs -f          # watch logs
+docker compose down             # stop
+```
+
+Data lives in `./data`. Local models: `docker compose --profile local-llm up -d` (Ollama at `http://ollama:11434` from the app).
+
 ## Develop
 
 Requires Node ≥ 22.12 (Node 22 LTS), pnpm via corepack, and [uv](https://docs.astral.sh/uv/) for the optional Python worker.

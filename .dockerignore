@@ -1,0 +1,21 @@
+# Keep images small and free of local data/secrets
+**/node_modules
+**/dist
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+.git
+.github
+.cursor
+data
+.agentloom
+.env
+.env.*
+!.env.example
+workers/python/.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+# personal planning notes, never shipped
+AgentLoom — Kế hoạch*.md

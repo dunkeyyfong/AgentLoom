@@ -21,7 +21,7 @@
   ],
   "scripts": {
     "build": "tsc -b",
-    "test": "vitest run --dir src --passWithNoTests"
+    "test": "vitest run --dir tests"
   },
   "dependencies": {
     "@agentloom/schema": "workspace:*",

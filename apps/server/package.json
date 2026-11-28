@@ -18,11 +18,14 @@
   ],
   "scripts": {
     "build": "tsc -b",
-    "test": "vitest run --dir src --passWithNoTests"
+    "test": "vitest run --dir tests"
   },
   "dependencies": {
-    "@agentloom/schema": "workspace:*",
     "@agentloom/core": "workspace:*",
-    "@agentloom/mcp": "workspace:*"
+    "@agentloom/mcp": "workspace:*",
+    "@agentloom/schema": "workspace:*",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
   }
 }

@@ -53,7 +53,13 @@
       "path": "./apps/server"
     },
     {
+      "path": "./apps/server/tsconfig.test.json"
+    },
+    {
       "path": "./apps/cli"
+    },
+    {
+      "path": "./apps/cli/tsconfig.test.json"
     },
     {
       "path": "./apps/web"

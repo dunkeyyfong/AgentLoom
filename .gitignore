@@ -45,3 +45,6 @@ test-results/
 Thumbs.db
 .idea/
 *.swp
+
+# docker compose data folder (./data:/data)
+/data/
