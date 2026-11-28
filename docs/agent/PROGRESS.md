@@ -13,7 +13,7 @@ Rules:
 
 ## In progress
 
-_(nothing yet)_
+- 2026-11-28 · claude-code · M0-06 CI: `.github/workflows/ci.yml` (lint/typecheck/test/depcruise on ubuntu/macos/windows × Node 22 + Python worker job) and `.dependency-cruiser.cjs` written and passing locally; not yet run on GitHub (no remote) · `.github/workflows/ci.yml`
 
 ## Blocked
 
