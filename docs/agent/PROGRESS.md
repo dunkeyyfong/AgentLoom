@@ -21,7 +21,7 @@ _(nothing yet)_
 
 ## Needs human decision
 
-- 2026-11-28 · planning · ADR-0006 Own engine vs build on Mastra core — requires the 3-day spike task M0-08 · `docs/adr/0006-engine-own-vs-mastra.md`
+_(nothing)_
 
 ## Discovered
 
@@ -34,6 +34,7 @@ _(nothing yet)_
 - 2026-11-28 · claude-code · Vitest 5 no longer ignores `dist/`; test scripts pass an explicit `--dir` (now `vitest run --dir tests`, see `docs/CONVENTIONS.md §Tests`), and the lib `tsconfig.json` only includes `src` so tests are never emitted to `dist`. · `packages/schema/tsconfig.test.json`
 - 2026-11-28 · claude-code · `docs/specs/code-sdk.md` imports node factories from `@agentloom/nodes`, but `docs/ARCHITECTURE.md` has no such package (only `nodes-core`/`nodes-media`/`nodes-image`). Decide before M5-01: facade package or re-export from `@agentloom/core`. · `docs/specs/code-sdk.md:20`
 - 2026-11-28 · claude-code · Tooling requires Node ≥ 22.12 (Vite/Vitest 5); root `engines.node` set to `>=22.12`. TypeScript pinned to 6.0.x because TS 7 (native) has no classic compiler API, which dependency-cruiser needs. · `package.json`
+- 2026-11-28 · claude-code · `workflow-schema.md` does not say how a ForEach/Loop body is stored in the workflow JSON (engine spec §1 assumes sub-graphs). The ADR-0006 spike used `config.body: [nodeIds]` plus a back-edge `body → foreach.collect`; decide and document before M1 ForEach work. · `docs/specs/workflow-schema.md`
 
 ## Done
 
@@ -51,3 +52,5 @@ _(nothing yet)_
 - 2026-11-28 · claude-code · M0-05 `packages/db` (branch `agent/db-drizzle-schema`): Drizzle schemas for all 16 tables in SQLite + Postgres, drizzle-kit migrations for both, `openDatabase`/`openSqlite`/`openPostgres` (WAL, FKs, migrate on open); 53 tests incl. spec contract, dialect parity, migration drift, every-table inserts on SQLite and PGlite; 100% lines; mapping/keys/indexes clarified in workflow-schema §6 · `packages/db/src`
 - 2026-11-28 · claude-code · M0-06 CI: green on GitHub for `edc35bb` (run 46144078137): TS on ubuntu/macos/windows × Node 22 (lint, typecheck, test, depcruise), Python worker, Docker Compose. CI now also runs on pushes to `agent/**` branches · `.github/workflows/ci.yml`
 - 2026-11-28 · claude-code · M0-07 (branch `agent/docs-site-and-community-files`): docs site `apps/docs` (Astro Starlight, en default + vi/ja, 5 pages each: home, Docker, develop, concepts, contributing; built in CI), `CONTRIBUTING.md` (branch/merge rules, Conventional Commits, DCO sign-off per ADR-0002), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, private contact via GitHub), `SECURITY.md` (GitHub Security Advisories, 72 h) · `apps/docs`, repo root
+- 2026-11-28 · claude-code · M0-08 spike for ADR-0006: the same 5-node workflow (ForEach + Human review + Save) on a minimal own engine and on Mastra 1.86 workflows; one scenario test passed on both (SIGKILL mid-ForEach then per-item resume, review, cache hit, event `seq`, typed ports); lines of glue, speed, cold start, footprint and licenses written into ADR-0006. Spike code stayed on a throw-away branch, not merged (owner's request) · `docs/adr/0006-engine-own-vs-mastra.md`
+- 2026-11-28 · dunkeyyfong · ADR-0006 Accepted: option 1, own engine, no Mastra code anywhere in the product (hybrid rejected); specs, PLAN and AGENTS files updated · `docs/adr/0006-engine-own-vs-mastra.md`

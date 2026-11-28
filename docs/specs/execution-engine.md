@@ -1,6 +1,6 @@
 # Spec: Execution engine
 
-Owner package: `packages/engine`. Depends on `schema`, `expr`, `db`. Blocked in part by ADR-0006 (own vs Mastra); interfaces below hold either way.
+Owner package: `packages/engine`. Depends on `schema`, `expr`, `db`. Our own engine, no Mastra code (ADR-0006, Accepted).
 
 ## 1. Compile
 

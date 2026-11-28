@@ -1,6 +1,6 @@
 # AGENTS.md — packages/core (`@agentloom/core`)
 
-Read first: `docs/specs/code-sdk.md` (whole), ADR-0007, **ADR-0006 (Proposed)**, `docs/specs/public-api.md §1`.
+Read first: `docs/specs/code-sdk.md` (whole), ADR-0007, ADR-0006 (Accepted: our own code, no `@mastra/*` dependency), `docs/specs/public-api.md §1`.
 
 ## Scope
 

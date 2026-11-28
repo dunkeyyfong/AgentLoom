@@ -87,6 +87,13 @@ module.exports = {
       from: { path: "^packages/expr/", pathNot: "(^packages/[^/]+/tests/|/vitest\\.config\\.ts$)" },
       to: { dependencyTypes: ["core"] },
     },
+    {
+      name: "no-mastra",
+      comment: "ADR-0006 (Accepted): own engine, no Mastra code in the product",
+      severity: "error",
+      from: {},
+      to: { path: "(^|/)node_modules/@mastra/" },
+    },
     ...layerRules,
   ],
   options: {
