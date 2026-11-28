@@ -1,6 +1,6 @@
 # AGENTS.md — packages/engine
 
-Read first: `docs/specs/execution-engine.md` (whole), `docs/specs/workflow-schema.md §2–4`, ADR-0003, **ADR-0006 (Proposed — check status before writing scheduler code)**.
+Read first: `docs/specs/execution-engine.md` (whole), `docs/specs/workflow-schema.md §2–4`, ADR-0003, ADR-0006 (Accepted: own engine, no Mastra code).
 
 ## Scope
 

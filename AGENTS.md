@@ -41,7 +41,7 @@ When two sources disagree, the higher one wins:
 3. Note it in `docs/agent/PROGRESS.md` under "Needs human decision".
 4. Continue only with work that does not depend on the decision, or ask the human.
 
-ADRs with `Status: Proposed` are **not decided**. Do not implement either option unless the human says so. Currently open: **ADR-0006 (own engine vs Mastra core)**. (ADR-0002 is Accepted: Apache-2.0 for the whole repo.)
+ADRs with `Status: Proposed` are **not decided**. Do not implement either option unless the human says so. Currently open: none. (ADR-0002 Accepted: Apache-2.0 for the whole repo. ADR-0006 Accepted: own engine, no Mastra code in the product.)
 
 ---
 
@@ -174,7 +174,7 @@ If a check cannot run in your environment, say so explicitly in your final messa
 
 ## 8. When to stop and ask the human
 
-- The task needs a decision recorded as `Proposed` (license, own engine vs Mastra) or a new ADR.
+- The task needs a decision recorded as `Proposed` (e.g. a new architecture choice) or a new ADR.
 - You would need to delete or rewrite more than ~300 lines of existing working code.
 - A spec is contradictory and both readings are reasonable.
 - You need credentials, paid API calls in tests, or access outside the repo.

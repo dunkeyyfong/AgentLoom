@@ -72,7 +72,7 @@ Target: ~**23 weeks** to v1.0 for one full-time developer.
 | Tests             | Vitest, Playwright, pytest, msw                               | —                          |
 | Lint/format       | Biome                                                         | ESLint + Prettier          |
 
-We do **not** fork n8n (Sustainable Use License is fair-code, not OSI) or Flowise. Whether to build on Mastra core is ADR-0006 (open).
+We do **not** fork n8n (Sustainable Use License is fair-code, not OSI) or Flowise. We do not build on Mastra either: the engine and `@agentloom/core` are our own (ADR-0006, Accepted).
 
 ## 6. Architecture (summary — see `docs/ARCHITECTURE.md`)
 
@@ -117,4 +117,4 @@ CLI flag/format changes (version-gated adapters + weekly real-CLI tests + API fa
 
 _Decided:_ ADR-0002 License → Apache-2.0 for the whole repo, attribution via `NOTICE`.
 
-- ADR-0006 Own engine vs Mastra core (3-day spike in M0).
+- ADR-0006 Own engine vs Mastra core: decided after the M0 spike: own engine, no Mastra code.

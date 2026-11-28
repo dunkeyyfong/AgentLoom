@@ -1,6 +1,6 @@
 # Spec: Code-first SDK `@agentloom/core` and Agents
 
-Owner package: `packages/core`. Inspired by Mastra's ergonomics (agents, workflows with `.then()/.branch()/.parallel()`, memory, server, client SDK). Implementation depends on ADR-0006; the public API below is fixed either way.
+Owner package: `packages/core`. Inspired by Mastra's ergonomics (agents, workflows with `.then()/.branch()/.parallel()`, memory, server, client SDK). Ergonomics only: everything is our own code on top of `packages/engine`, no Mastra dependency (ADR-0006, Accepted).
 
 ## 1. Project layout for code users
 

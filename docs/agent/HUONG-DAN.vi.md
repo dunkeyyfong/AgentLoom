@@ -18,7 +18,7 @@ Chỉ sửa luật ở **`AGENTS.md`**; các file kia chỉ trỏ về nó, nên
 2. Agent muốn làm khác spec → phải viết ADR `Proposed` rồi dừng, không tự đổi.
 3. `docs/agent/PROGRESS.md` là sổ nhật ký chung: agent đọc đầu phiên, ghi cuối phiên → agent khác vào sau biết đang ở đâu.
 4. `docs/ROADMAP.md` có mã task (M0-01…): agent chỉ làm task của milestone hiện tại.
-5. Hai quyết định còn mở (license, tự viết engine hay dùng Mastra) được đánh dấu rõ để agent không tự chọn.
+5. Hai quyết định lớn đã chốt: license Apache-2.0 (ADR-0002) và tự viết engine, không dùng Mastra (ADR-0006).
 
 ## Câu lệnh mở đầu nên dùng
 
@@ -46,5 +46,5 @@ Không đổi hướng thiết kế; nếu thấy spec có vấn đề thì ghi 
 ## Việc bạn cần làm trước khi cho agent code
 
 - [x] Chốt ADR-0002 (license): sửa `Status: Accepted` + ghi quyết định.
-- [ ] Cho agent làm spike M0-08 rồi tự bạn chốt ADR-0006.
+- [x] Cho agent làm spike M0-08 rồi tự bạn chốt ADR-0006 (tự viết engine, không dùng Mastra).
 - [ ] Khi tài liệu kế hoạch tiếng Việt (Claude Doc) thay đổi, cập nhật `docs/PLAN.md` / spec tương ứng (hoặc nhờ agent làm, kèm link đoạn thay đổi).
