@@ -1,3 +1,13 @@
 packages:
   - apps/*
   - packages/*
+
+# Install (build) scripts: better-sqlite3 downloads its prebuilt native binary; esbuild (via
+# drizzle-kit) already gets its binary from an optional platform package, so its script is skipped.
+allowBuilds:
+  better-sqlite3: true
+  esbuild: false
+
+# Release-age policy exception added by pnpm for a dev dependency (PGlite, used in db tests).
+minimumReleaseAgeExclude:
+  - "@electric-sql/pglite@0.6.1"

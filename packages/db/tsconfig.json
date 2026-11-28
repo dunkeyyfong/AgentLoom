@@ -3,7 +3,8 @@
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "dist",
-    "types": ["node"]
+    "types": ["node"],
+    "tsBuildInfoFile": "dist/.lib.tsbuildinfo"
   },
   "include": ["src"],
   "references": [

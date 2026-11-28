@@ -17,6 +17,9 @@
       "path": "./packages/db"
     },
     {
+      "path": "./packages/db/tsconfig.test.json"
+    },
+    {
       "path": "./packages/engine"
     },
     {

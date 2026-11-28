@@ -6,7 +6,14 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/dist", "!**/coverage", "!workers/python", "!.turbo"]
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/coverage",
+      "!workers/python",
+      "!.turbo",
+      "!packages/db/migrations"
+    ]
   },
   "formatter": {
     "enabled": true,

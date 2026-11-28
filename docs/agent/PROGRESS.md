@@ -25,6 +25,7 @@ _(nothing yet)_
 
 ## Discovered
 
+- 2026-11-28 · claude-code · `embeddings.vector` is raw float32 bytes; the sqlite-vec / pgvector index must come as its own migration with RAG (M5). · `packages/db/src/dialect/*/schema.ts`
 - 2026-11-28 · claude-code · `AGENTLOOM_AUTH=on` is set in Docker, but auth is not enforced yet (Studio login + API keys are M2). The only route today is the public health check, so nothing is exposed; auth must land before any data route ships in Docker. · `apps/server/src/create-app.ts`
 - 2026-11-28 · claude-code · App image is ~480 MB (full workspace + prod deps). Slim it down (e.g. `pnpm deploy`, drop sources) in M5-11. · `Dockerfile`
 
@@ -45,3 +46,5 @@ _(nothing yet)_
 - 2026-11-28 · claude-code · M0-04 `packages/expr`: hand-written `{{ }}` lexer/parser (no eval), root shape checks, 12 filters, `renderTemplate`/`renderJson`, `extractRefs`/`extractJsonRefs`; 85 tests incl. fast-check properties, 99% line coverage; grammar + filter semantics clarified in workflow-schema §4; depcruise rule `expr-browser-safe` · `packages/expr/src`
 - 2026-11-28 · claude-code · Docker Compose runnable now (human request, ahead of M5-11): app image (server + CLI) and worker:cpu image, shared entrypoint (uid/gid drop), `docker-compose.yml` per packaging §2 + `build:`, CI job `docker`. Includes the first slices of M1-09 (`apps/server`: config loading with loopback/auth rule, `GET /api/v1/health`, error shape, graceful stop; `agentloom start`) and M3-01 (worker `GET /health` + token auth/file). New codes `CONFIG_INVALID`, `NOT_FOUND` · `docker-compose.yml`, `apps/server/src`, `workers/python/agentloom_worker`
 - 2026-11-28 · claude-code · Convention change (owner's request): tests moved from `src/**/*.test.ts` to `<package>/tests/` mirroring `src/`, fixtures in `tests/fixtures/`; `tsconfig.test.json` + `vitest --dir tests` everywhere; `apps/web` test no longer compiled into `dist/` · `docs/CONVENTIONS.md §Tests`
+- 2026-11-28 · claude-code · Convention (owner's rule): one branch per task `agent/<what-it-does>`, never roadmap ids in branch names · `AGENTS.md §4 Git`
+- 2026-11-28 · claude-code · M0-05 `packages/db` (branch `agent/db-drizzle-schema`): Drizzle schemas for all 16 tables in SQLite + Postgres, drizzle-kit migrations for both, `openDatabase`/`openSqlite`/`openPostgres` (WAL, FKs, migrate on open); 53 tests incl. spec contract, dialect parity, migration drift, every-table inserts on SQLite and PGlite; 100% lines; mapping/keys/indexes clarified in workflow-schema §6 · `packages/db/src`

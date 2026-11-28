@@ -250,6 +250,50 @@ literal := STRING | NUMBER | true | false | null      // STRING: '…' or "…",
 | `embeddings`        | id, owner_kind, owner_id, chunk_text, vector (sqlite-vec / pgvector), meta_json                                                                                |
 | `audit_log`         | id, at, actor, action, target, details_json                                                                                                                    |
 
+### Details (clarified in M0-05, implemented in `packages/db`)
+
+- **Two Drizzle schemas, one shape.** `src/dialect/sqlite/schema.ts` and `src/dialect/pg/schema.ts` define the same tables. Tests check them against this table and against each other: same columns, nullability, keys and indexes. Migrations are generated per dialect by drizzle-kit into `packages/db/migrations/{sqlite,pg}`. A test fails when the schema changes without a new migration (`pnpm --filter @agentloom/db db:generate`).
+- **Connection.** `openDatabase({ url, dataDir })` uses Postgres when `AGENTLOOM_DB_URL` starts with `postgres://`/`postgresql://`. Otherwise it uses SQLite at `<dataDir>/agentloom.db` with WAL, `foreign_keys=ON` and `busy_timeout=5000`. It applies pending migrations on open. Any other URL scheme → `CONFIG_INVALID`; the URL is never echoed.
+- **Column types:**
+
+  | Meaning                                                               | SQLite          | Postgres           | TS         |
+  | --------------------------------------------------------------------- | --------------- | ------------------ | ---------- |
+  | ids, names, enums (`status`, `trigger`, `kind`, `role`…)              | `text`          | `text`             | `string`   |
+  | `json`, `*_json`, `tags`, `artifact_ids`                              | `text` (JSON)   | `jsonb`            | JSON value |
+  | `*_at`, `at`, `lease_until`, `run_after`                              | `integer` (ms)  | `timestamptz`      | `Date`     |
+  | `published`, `enabled`                                                | `integer` (0/1) | `boolean`          | `boolean`  |
+  | counters (`version`, `attempt`, `tokens_*`, `attempts`, `rate_limit`) | `integer`       | `integer`          | `number`   |
+  | `artifacts.bytes`                                                     | `integer`       | `bigint`           | `number`   |
+  | `cost_usd`, `budget_usd_day`                                          | `real`          | `double precision` | `number`   |
+  | `ciphertext`, `iv`, `tag`, `embeddings.vector`                        | `blob`          | `bytea`            | `Buffer`   |
+
+- **Nullability.** Columns are `NOT NULL` except optional values:
+  - `?` columns in the table above;
+  - `note`, `base_url`, `credential_id`, `command`, `url`, `models_cache_json`, `rate_limit`, `budget_usd_day`, `revoked_at`, `resource_id`, `title`, `summary`, `working_memory_json`, `tokens`, `target`, `details_json`, `meta_json`;
+  - results that only exist later: `runs.outputs_json`/`finished_at`, and on `node_runs`: `input_hash`, `output_json`, `error_*`, `provider_used`, `started_at`, `finished_at`;
+  - on `jobs`: `locked_by`, `lease_until`.
+- **Defaults.** Defaults are app-side, so they are identical on both dialects:
+  - `*_at` → now;
+  - JSON lists/objects → `[]`/`{}`;
+  - counters and costs → 0, `attempt` → 1, `current_version` → 1;
+  - `published` → false, `enabled` → true.
+  - `runs.started_at` is set when the run is created, i.e. queued.
+- **Keys.** The primary key is `id`, except `workflow_versions (workflow_id, version)`, `agents (id, version)` and `cache (key)`.
+- **Foreign keys:**
+  - cascade delete: `workflow_versions`, `runs` → `workflows`; `node_runs`, `artifacts`, `jobs` → `runs`; `messages` → `threads`;
+  - set null: `runs.api_key_id` → `api_keys`, `providers.credential_id` → `credentials`.
+- **Indexes:**
+  - `runs (workflow_id, started_at)`;
+  - unique `node_runs (run_id, node_id, attempt)`;
+  - `jobs (status, run_after)`;
+  - `artifacts (run_id)`;
+  - unique `api_keys (prefix)`;
+  - `threads (agent_id, resource_id)`;
+  - `messages (thread_id, created_at)`;
+  - `embeddings (owner_kind, owner_id)`;
+  - `audit_log (at)`.
+- **Vectors.** `embeddings.vector` is stored as raw float32 bytes for now. The sqlite-vec / pgvector index is added by a later migration with RAG (M5), so a plain Postgres works without the pgvector extension.
+
 ## 7. Validation rules (clarified in M0-03, implemented in `packages/schema`)
 
 These fill gaps the types above leave open. Graph semantics (dangling edges, cycles, port types, expressions) stay with the engine compiler (`execution-engine.md §1`).

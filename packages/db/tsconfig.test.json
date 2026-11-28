@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "tsBuildInfoFile": "dist/.test.tsbuildinfo",
+    "types": ["node"]
+  },
+  "include": ["tests", "drizzle.*.config.ts"],
+  "references": [{ "path": "./tsconfig.json" }]
+}
