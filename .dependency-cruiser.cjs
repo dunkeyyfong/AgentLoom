@@ -33,6 +33,7 @@ const allowed = {
   "apps/cli": ["schema", "core", "server"],
   // Studio talks to the server over HTTP/WS only.
   "apps/web": ["schema", "client", "react"],
+  "apps/docs": [], // static docs site: no workspace imports
 };
 
 const toPath = (name) => (name === "server" ? "apps/server" : `packages/${name}`);
@@ -62,7 +63,8 @@ module.exports = {
       name: "not-to-unresolvable",
       severity: "error",
       from: {},
-      to: { couldNotResolve: true },
+      // astro:* are virtual modules provided by Astro at build time (apps/docs).
+      to: { couldNotResolve: true, pathNot: "^astro:" },
     },
     {
       name: "schema-only-zod",
@@ -89,7 +91,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    exclude: { path: "(^|/)dist/" },
+    exclude: { path: "(^|/)(dist|\\.astro)/" },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: "tsconfig.depcruise.json" },
     combinedDependencies: true,

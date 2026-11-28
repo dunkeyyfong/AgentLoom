@@ -12,7 +12,9 @@
       "!**/coverage",
       "!workers/python",
       "!.turbo",
-      "!packages/db/migrations"
+      "!packages/db/migrations",
+      "!apps/docs/.astro",
+      "!apps/docs/src/content"
     ]
   },
   "formatter": {

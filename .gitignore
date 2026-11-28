@@ -48,3 +48,6 @@ Thumbs.db
 
 # docker compose data folder (./data:/data)
 /data/
+
+# astro (apps/docs)
+.astro/

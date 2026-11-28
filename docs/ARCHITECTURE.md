@@ -48,6 +48,7 @@ engine, providers, cli-agents, mcp, nodes-* ◄── core   (@agentloom/core co
 core ◄── apps/server ◄── apps/cli
 schema ◄── client (generated) ◄── react
 apps/web imports: schema, client, react (never engine/providers directly)
+apps/docs imports nothing from the workspace (static Astro Starlight site, en/vi/ja)
 ```
 
 - `packages/schema` has **no runtime deps** besides Zod.

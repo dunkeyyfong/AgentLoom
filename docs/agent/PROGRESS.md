@@ -25,6 +25,7 @@ _(nothing yet)_
 
 ## Discovered
 
+- 2026-11-28 · claude-code · Docs site is built in CI but not deployed yet; add GitHub Pages (set `site`/`base` in `apps/docs/astro.config.mjs`) when there is something for users to read. · `apps/docs`
 - 2026-11-28 · claude-code · `embeddings.vector` is raw float32 bytes; the sqlite-vec / pgvector index must come as its own migration with RAG (M5). · `packages/db/src/dialect/*/schema.ts`
 - 2026-11-28 · claude-code · `AGENTLOOM_AUTH=on` is set in Docker, but auth is not enforced yet (Studio login + API keys are M2). The only route today is the public health check, so nothing is exposed; auth must land before any data route ships in Docker. · `apps/server/src/create-app.ts`
 - 2026-11-28 · claude-code · App image is ~480 MB (full workspace + prod deps). Slim it down (e.g. `pnpm deploy`, drop sources) in M5-11. · `Dockerfile`
@@ -49,3 +50,4 @@ _(nothing yet)_
 - 2026-11-28 · claude-code · Convention (owner's rule): one branch per task `agent/<what-it-does>`, never roadmap ids in branch names · `AGENTS.md §4 Git`
 - 2026-11-28 · claude-code · M0-05 `packages/db` (branch `agent/db-drizzle-schema`): Drizzle schemas for all 16 tables in SQLite + Postgres, drizzle-kit migrations for both, `openDatabase`/`openSqlite`/`openPostgres` (WAL, FKs, migrate on open); 53 tests incl. spec contract, dialect parity, migration drift, every-table inserts on SQLite and PGlite; 100% lines; mapping/keys/indexes clarified in workflow-schema §6 · `packages/db/src`
 - 2026-11-28 · claude-code · M0-06 CI: green on GitHub for `edc35bb` (run 46144078137): TS on ubuntu/macos/windows × Node 22 (lint, typecheck, test, depcruise), Python worker, Docker Compose. CI now also runs on pushes to `agent/**` branches · `.github/workflows/ci.yml`
+- 2026-11-28 · claude-code · M0-07 (branch `agent/docs-site-and-community-files`): docs site `apps/docs` (Astro Starlight, en default + vi/ja, 5 pages each: home, Docker, develop, concepts, contributing; built in CI), `CONTRIBUTING.md` (branch/merge rules, Conventional Commits, DCO sign-off per ADR-0002), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, private contact via GitHub), `SECURITY.md` (GitHub Security Advisories, 72 h) · `apps/docs`, repo root

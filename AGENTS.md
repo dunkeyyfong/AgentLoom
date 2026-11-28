@@ -110,6 +110,7 @@ Use `docs/agent/TASK_TEMPLATE.md` when the human gives you a vague request: turn
 apps/web            React 19 + Vite Studio (React Flow canvas)        → apps/web/AGENTS.md
 apps/server         Hono server: REST /api/v1, WS, /mcp, OpenAI-compat → apps/server/AGENTS.md
 apps/cli            `agentloom` CLI: start | dev | run | mcp | engines | serve --headless
+apps/docs           documentation site (Astro Starlight, en/vi/ja; static, no workspace imports)
 packages/schema     Zod schemas: workflow, node definition, port types, API DTOs → packages/schema/AGENTS.md
 packages/expr       {{ }} template expression parser + filters (no eval)
 packages/engine     compiler, scheduler, SQLite queue, checkpoint, cache, retry → packages/engine/AGENTS.md
