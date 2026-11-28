@@ -46,9 +46,11 @@ pnpm depcruise                             # package dependency rules (docs/ARCH
 cd workers/python && uv sync && uv run pytest
 ```
 
+Docs site (en/vi/ja): `pnpm --filter @agentloom/docs dev` → http://localhost:4321
+
 ## For contributors and AI coding agents
 
-Start with [`AGENTS.md`](AGENTS.md). The plan is in [`docs/PLAN.md`](docs/PLAN.md), contracts in [`docs/specs/`](docs/specs), decisions in [`docs/adr/`](docs/adr).
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) (branches, commits, DCO sign-off), the [Code of Conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md). AI coding agents start with [`AGENTS.md`](AGENTS.md). The plan is in [`docs/PLAN.md`](docs/PLAN.md), contracts in [`docs/specs/`](docs/specs), decisions in [`docs/adr/`](docs/adr).
 
 ## License
 

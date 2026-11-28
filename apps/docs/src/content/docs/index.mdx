@@ -1,0 +1,36 @@
+---
+title: AgentLoom
+description: Open-source, local-first AI automation for beginners and developers.
+template: splash
+hero:
+  tagline: Drag nodes onto a canvas, write a prompt for each one, and run them in order — on your own API keys, a gateway like OpenRouter, a local model, or the Claude Code / Codex CLI you already use.
+  actions:
+    - text: Run with Docker
+      link: /start/docker/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/dunkeyyfong/AgentLoom
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+:::caution[Pre-alpha]
+AgentLoom is being built in the open. Today only the foundations exist (workflow format, expressions, database, Docker). The visual Studio arrives in the next milestone.
+:::
+
+<CardGrid>
+  <Card title="Beginner first" icon="star">
+    Simple mode shows one-job nodes that work with their defaults. Built-in lessons and templates.
+  </Card>
+  <Card title="Bring any model" icon="puzzle">
+    API keys, OpenAI-compatible gateways, local models (Ollama, LM Studio), or a CLI agent you are already logged into.
+  </Card>
+  <Card title="Local-first" icon="laptop">
+    Runs on your computer, keeps data in your folder, and only listens on 127.0.0.1 unless you turn on login.
+  </Card>
+  <Card title="Three doors, one engine" icon="seti:code-search">
+    Visual Studio, a code-first SDK, and a REST/OpenAI-compatible API for embedding workflows in your product.
+  </Card>
+</CardGrid>

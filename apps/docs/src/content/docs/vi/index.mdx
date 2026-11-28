@@ -1,0 +1,36 @@
+---
+title: AgentLoom
+description: Nền tảng tự động hoá AI mã nguồn mở, chạy trên máy của bạn, dành cho người mới và lập trình viên.
+template: splash
+hero:
+  tagline: Kéo thả các khối lên màn hình, viết lời nhắc cho từng khối rồi chạy lần lượt — bằng API key của bạn, cổng trung gian như OpenRouter, mô hình chạy trên máy, hoặc Claude Code / Codex CLI bạn đang dùng.
+  actions:
+    - text: Chạy bằng Docker
+      link: /vi/start/docker/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/dunkeyyfong/AgentLoom
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+:::caution[Bản thử nghiệm sớm]
+AgentLoom đang được xây dựng công khai. Hiện mới có phần nền móng (định dạng workflow, biểu thức, cơ sở dữ liệu, Docker). Giao diện kéo thả Studio sẽ có ở giai đoạn tiếp theo.
+:::
+
+<CardGrid>
+  <Card title="Ưu tiên người mới" icon="star">
+    Chế độ Đơn giản chỉ hiện các khối làm một việc, chạy được ngay với cài đặt mặc định. Có sẵn bài học và mẫu.
+  </Card>
+  <Card title="Dùng mô hình nào cũng được" icon="puzzle">
+    API key, cổng tương thích OpenAI, mô hình trên máy (Ollama, LM Studio), hoặc CLI agent bạn đã đăng nhập.
+  </Card>
+  <Card title="Chạy trên máy bạn" icon="laptop">
+    Dữ liệu nằm trong thư mục của bạn, chỉ mở trên 127.0.0.1 trừ khi bạn bật đăng nhập.
+  </Card>
+  <Card title="Ba cửa, một bộ máy" icon="seti:code-search">
+    Studio kéo thả, SDK viết bằng code, và API REST / tương thích OpenAI để nhúng workflow vào sản phẩm của bạn.
+  </Card>
+</CardGrid>

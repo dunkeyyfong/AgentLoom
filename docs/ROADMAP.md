@@ -19,7 +19,7 @@ Estimates assume one full-time developer. Total ≈ 23 weeks.
 - [x] M0-04 `packages/expr`: `{{ }}` parser + filters + reference extraction; property-based tests
 - [x] M0-05 `packages/db`: Drizzle schema for all tables in `specs/workflow-schema.md §Tables`; migrations for SQLite + Postgres
 - [x] M0-06 CI (GitHub Actions): lint, typecheck, test on ubuntu/macos/windows × Node 22; dependency-cruiser rule set
-- [ ] M0-07 Docs site skeleton (Astro Starlight, vi/en/ja), CONTRIBUTING, CODE_OF_CONDUCT, SECURITY
+- [x] M0-07 Docs site skeleton (Astro Starlight, vi/en/ja), CONTRIBUTING, CODE_OF_CONDUCT, SECURITY
 - [ ] M0-08 **Spike for ADR-0006**: same 5-node workflow (ForEach + Human review + checkpoint/resume) on own minimal engine vs Mastra workflows; write findings into ADR-0006 → human decides
 - [x] M0-09 Human decides ADR-0002 (license); add `LICENSE`
 

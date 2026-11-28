@@ -1,0 +1,36 @@
+---
+title: AgentLoom
+description: 初心者と開発者のための、オープンソースでローカルファーストな AI 自動化。
+template: splash
+hero:
+  tagline: ノードをキャンバスに並べ、それぞれにプロンプトを書いて順番に実行。自分の API キー、OpenRouter などのゲートウェイ、ローカルモデル、またはすでに使っている Claude Code / Codex CLI で動きます。
+  actions:
+    - text: Docker で起動
+      link: /ja/start/docker/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/dunkeyyfong/AgentLoom
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+:::caution[プレアルファ]
+AgentLoom はオープンに開発中です。現在は基盤（ワークフロー形式、式、データベース、Docker）のみで、ビジュアルエディター Studio は次のマイルストーンで登場します。
+:::
+
+<CardGrid>
+  <Card title="初心者ファースト" icon="star">
+    シンプルモードでは、既定の設定のまま動く「ひとつの仕事だけをする」ノードだけを表示。レッスンとテンプレートも内蔵。
+  </Card>
+  <Card title="どのモデルでも" icon="puzzle">
+    API キー、OpenAI 互換ゲートウェイ、ローカルモデル（Ollama、LM Studio）、ログイン済みの CLI エージェント。
+  </Card>
+  <Card title="ローカルファースト" icon="laptop">
+    あなたのパソコンで動き、データは自分のフォルダーに保存。ログインを有効にしない限り 127.0.0.1 でのみ待ち受けます。
+  </Card>
+  <Card title="3 つの入口、1 つのエンジン" icon="seti:code-search">
+    ビジュアル Studio、コードファースト SDK、そして製品に組み込むための REST / OpenAI 互換 API。
+  </Card>
+</CardGrid>
