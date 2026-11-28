@@ -45,7 +45,8 @@ type NodeInstance = {
   id: string; // ^[a-z][a-z0-9_]*$, unique in workflow
   type: `${string}.${string}@${number}`; // e.g. "ai.translate@1"
   label?: string;
-  position: { x: number; y: number };
+  position: { x: number; y: number }; // relative to the parent when parentId is set
+  parentId?: string; // container (For each / Loop) this node runs inside, ADR-0010
   config: Record<string, JsonValue>; // validated by the node type's config schema
   provider?: { ref: ModelRef | "default"; fallback?: ModelRef[] };
   mcp?: { servers: string[]; tools?: Record<string, string[]>; approval: "auto" | "ask" | "deny" };
@@ -113,6 +114,14 @@ Compatibility (source → target, ADR-0009):
 **Runtime check.** When the source is `any` or `list<any>` (e.g. `logic.if@1` outputs), the edge is accepted at compile time and the engine checks the actual value before the target node runs: for a list target a non-array value is wrapped first, then each item is checked. A mismatch fails the target node with `PORT_TYPE_MISMATCH` (`details: { edgeId, expected, actual }`). `checkPortCompatibility()` in `packages/schema` returns `{ ok, wrap, runtimeCheck }`.
 
 A target port accepts at most one edge unless the node type declares `multiple: true`.
+
+**Containers (ADR-0010).** A node type with `body: { inputs, outputs }` in its metadata is a container (`logic.foreach@1`, `logic.loop_until@1`). Nodes with `parentId: "<container id>"` form its body and run once per item or iteration. Body port names differ from the container's outer port names, so an edge's port name tells which side it uses. An edge `s → t` is valid when it is one of these:
+
+- **Body in:** `s` is a container of `t` (at any depth) and the port is one of `s`'s `body.outputs`. For each offers `item: any` and `index: json`.
+- **Body out:** `s` is a direct child of `t` and the port is one of `t`'s `body.inputs`. For each takes `result: any`; the collected values become the `results` output.
+- **Regular:** `s` is top level, or in the same container as `t`, or in a container around `t`. Outer values can flow into a body. Body values never leave it except through body out.
+
+Anything else is `GRAPH_INVALID` (`reason: "edge_crosses_scope"`).
 
 ## 4. Expressions `{{ }}`
 
@@ -304,6 +313,7 @@ These fill gaps the types above leave open. Graph semantics (dangling edges, cyc
 - **Unknown keys are rejected** at every level, except inside open JSON values (`config`, `vars`, `default`, `enum`, `pinnedOutput`).
 - **Defaults applied on parse** only for fields typed as required-with-default: `mode` (`"sequential"`), `RetryPolicy.max` (2), `.backoff` (`"exponential"`), `.on` (`["rate_limit","timeout","5xx","network"]`). Optional fields (`?`) stay absent; consumers apply their documented defaults.
 - **Uniqueness** of node ids, edge ids, input keys and output keys is checked by the schema.
+- **`parentId`** follows the node id rule. Whether it names an existing container is checked by the engine compiler (`GRAPH_INVALID`), as are the other graph rules.
 - **`FileRef`**: `bytes` integer ≥ 0, `sha256` lowercase hex, `mime` like `audio/wav`. **`SubtitleSegment`**: times are integer ms ≥ 0 and `endMs ≥ startMs`.
 - **Import errors.** `parseWorkflow(json)` migrates then validates and never throws: `WORKFLOW_INVALID` (with `details.issues[] = { path: "nodes[0].type", message }`) or `WORKFLOW_SCHEMA_UNSUPPORTED`.
 

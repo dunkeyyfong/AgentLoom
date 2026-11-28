@@ -23,6 +23,9 @@
       "path": "./packages/engine"
     },
     {
+      "path": "./packages/engine/tsconfig.test.json"
+    },
+    {
       "path": "./packages/providers"
     },
     {

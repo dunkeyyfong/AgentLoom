@@ -68,6 +68,32 @@ describe("NodeDefinitionMeta", () => {
     expect(r.error?.issues.map((i) => i.path.join("."))).toContain(path);
   });
 
+  it("accepts a container body (ADR-0010)", () => {
+    const foreach = {
+      ...normalize,
+      type: "logic.foreach",
+      category: "logic",
+      inputs: { list: { type: "list<any>", required: true } },
+      outputs: { results: { type: "list<any>" } },
+      body: {
+        outputs: { item: { type: "any" }, index: { type: "json" } },
+        inputs: { result: { type: "any", required: true } },
+      },
+    };
+    expect(NodeDefinitionMeta.safeParse(foreach).error?.issues ?? []).toEqual([]);
+  });
+
+  it("rejects body ports named like outer ports", () => {
+    const r = NodeDefinitionMeta.safeParse({
+      ...normalize,
+      body: { outputs: { audio: { type: "any" } }, inputs: { audio: { type: "any" } } },
+    });
+    expect(r.error?.issues.map((i) => i.path.join("."))).toEqual([
+      "body.inputs.audio",
+      "body.outputs.audio",
+    ]);
+  });
+
   it("allows localOnly for advanced nodes (CLI agents)", () => {
     expect(
       NodeDefinitionMeta.safeParse({ ...normalize, level: "advanced", localOnly: true }).success,

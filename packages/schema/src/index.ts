@@ -25,6 +25,7 @@ export { JsonObject, JsonValue } from "./json-value.js";
 export { migrateWorkflow, WORKFLOW_MIGRATIONS } from "./migrations/migrate-workflow.js";
 export { MODEL_REF_PATTERN, ModelRef, parseModelRef } from "./model-ref.js";
 export {
+  ContainerBody,
   NodeCategory,
   NodeDefinitionMeta,
   NodeLevel,

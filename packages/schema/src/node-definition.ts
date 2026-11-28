@@ -36,6 +36,16 @@ export const PortSpec = z.strictObject({
 });
 export type PortSpec = z.infer<typeof PortSpec>;
 
+/**
+ * Inner ports of a container type (ForEach / Loop, ADR-0010). `outputs` are offered to the child
+ * nodes (ForEach: `item`, `index`); `inputs` are fed by the child nodes (ForEach: `result`).
+ */
+export const ContainerBody = z.strictObject({
+  inputs: z.record(PortName, PortSpec),
+  outputs: z.record(PortName, PortSpec),
+});
+export type ContainerBody = z.infer<typeof ContainerBody>;
+
 /** Declared capabilities of a node/plugin (security §6). */
 export const NodePermissions = z.strictObject({
   network: z.union([z.array(z.string().min(1)), z.literal("*")]).optional(),
@@ -63,6 +73,8 @@ export const NodeDefinitionMeta = z
     icon: z.string().min(1).optional(),
     inputs: z.record(PortName, PortSpec),
     outputs: z.record(PortName, PortSpec),
+    /** Present only on container types: makes the type a parent for `NodeInstance.parentId`. */
+    body: ContainerBody.optional(),
     /** JSON Schema 2020-12 of the node config. */
     configSchema: JsonObject,
     configUi: z.strictObject({ simple: z.array(z.string().min(1)).optional() }).optional(),
@@ -82,6 +94,21 @@ export const NodeDefinitionMeta = z
         message: "Simple nodes must not be localOnly (plugin-sdk §1)",
         path: ["localOnly"],
       });
+    }
+    if (def.body) {
+      // An edge names a port only, so inner and outer port names must not collide.
+      const outer = new Set([...Object.keys(def.inputs), ...Object.keys(def.outputs)]);
+      for (const side of ["inputs", "outputs"] as const) {
+        for (const port of Object.keys(def.body[side])) {
+          if (outer.has(port)) {
+            ctx.addIssue({
+              code: "custom",
+              message: `Body port '${port}' has the same name as an outer port`,
+              path: ["body", side, port],
+            });
+          }
+        }
+      }
     }
   });
 export type NodeDefinitionMeta = z.infer<typeof NodeDefinitionMeta>;

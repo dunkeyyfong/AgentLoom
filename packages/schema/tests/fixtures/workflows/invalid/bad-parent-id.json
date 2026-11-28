@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "id": "bad",
+  "name": "x",
+  "inputs": [],
+  "vars": {},
+  "nodes": [
+    {
+      "id": "ask",
+      "type": "ai.prompt@1",
+      "parentId": "Each",
+      "position": { "x": 0, "y": 0 },
+      "config": {}
+    }
+  ],
+  "edges": []
+}

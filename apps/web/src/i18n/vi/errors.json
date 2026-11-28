@@ -19,6 +19,10 @@
     "title": "Các bước đang nối thành vòng tròn",
     "fix": "Xoá một đường nối quay ngược về bước trước. Muốn lặp lại việc gì, hãy dùng khối \"Với từng mục\"."
   },
+  "GRAPH_INVALID": {
+    "title": "Có đường nối hoặc bước chưa được đặt đúng",
+    "fix": "Xem bước được tô sáng: có thể một đường nối trỏ tới bước hoặc cổng không còn nữa, hoặc một bước bên trong \"Với từng mục\" đang nối thẳng ra bước bên ngoài."
+  },
   "PORT_TYPE_MISMATCH": {
     "title": "Hai bước này không nối thẳng với nhau được",
     "fix": "Thêm bước chuyển đổi được gợi ý vào giữa hai bước."
