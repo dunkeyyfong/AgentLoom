@@ -21,7 +21,6 @@ _(nothing yet)_
 
 ## Needs human decision
 
-- 2026-11-28 · claude-code · Port compatibility in `workflow-schema.md §3` is strict: an `any` **source** cannot feed a typed target (e.g. `logic.if@1` / `logic.loop_until@1` outputs typed `any` → `text` input is rejected), and lists are not element-wise (`list<image>` → `list<file>` / `list<any>` rejected). Implemented exactly as written. Recommendation before M1-01: allow `any` → T with a runtime check, and element-wise list rules. · `packages/schema/src/port-type.ts`
 - 2026-11-28 · planning · ADR-0006 Own engine vs build on Mastra core — requires the 3-day spike task M0-08 · `docs/adr/0006-engine-own-vs-mastra.md`
 
 ## Discovered
@@ -39,3 +38,4 @@ _(nothing yet)_
 - 2026-11-28 · dunkeyyfong + claude-code · M0-09 ADR-0002 Accepted: Apache-2.0 for the whole repo, `LICENSE` + `NOTICE` (Copyright 2026 dunkeyyfong), `license` field in every package · `docs/adr/0002-license.md`
 - 2026-11-28 · claude-code · Local dev Node upgraded to 22.23.5 (nvm default) · —
 - 2026-11-28 · claude-code · M0-03 `packages/schema`: Workflow v1.0, NodeInstance, Edge, PortType + compatibility, FileRef, SubtitleSegment, RetryPolicy, NodeDefinitionMeta, ErrorCode (37) + AgentLoomError/SerializedError, parseWorkflow + migrations, toJsonSchema; 100 tests, 99% line coverage; vi/en/ja error strings; spec clarifications in workflow-schema §7, execution-engine §14, plugin-sdk §1 · `packages/schema/src`
+- 2026-11-28 · claude-code · ADR-0009 (Accepted by Phong): relaxed port compatibility — `any` → T with runtime check, element-wise list rules, `A` → `list<B>` auto-wrap; `checkPortCompatibility` now returns `runtimeCheck` · `packages/schema/src/port-type.ts`, `workflow-schema.md §3`

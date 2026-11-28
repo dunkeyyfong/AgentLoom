@@ -12,7 +12,7 @@ Steps (all errors collected, not fail-fast):
 2. Every `type@N` exists in the registry (`NODE_TYPE_MISSING`, with hint to install plugin).
 3. Each node `config` validates against the node type config schema (`NODE_CONFIG_INVALID`, with field path).
 4. Graph: duplicate ids, dangling edges, cycles (Kahn). Cycles are only allowed inside a ForEach/Loop sub-graph (`GRAPH_CYCLE`).
-5. Port compatibility per `workflow-schema.md §3` (`PORT_TYPE_MISMATCH`, with suggested converter).
+5. Port compatibility per `workflow-schema.md §3` (`PORT_TYPE_MISMATCH`, with suggested converter). Edges with `runtimeCheck: true` (source `any` / `list<any>`) pass here and are checked again before the target node runs (same code, `details.edgeId`).
 6. Required inputs connected or configured (`PORT_REQUIRED`).
 7. Expression refs: syntax (`EXPR_SYNTAX`), unknown roots (`EXPR_UNKNOWN_REF`), non-ancestor nodes (`EXPR_NOT_ANCESTOR`).
 

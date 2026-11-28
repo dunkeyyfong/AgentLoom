@@ -38,26 +38,48 @@ export function portItemType(t: PortType): BasePortType {
   return BasePortType.parse(isListPortType(t) ? t.slice(5, -1) : t);
 }
 
-export type PortCompatibility = { ok: true; wrap: boolean } | { ok: false };
-
 /**
- * Edge compatibility, source → target (workflow-schema §3):
- * identical · anything → `any` · image|audio|video|subtitles → `file` · `T` → `list<T>` (auto-wrap,
- * `wrap: true`) · `subtitles` ↔ `json`. Everything else is incompatible.
+ * - `wrap`: the engine always wraps the value in a one-item list (`T` → `list<U>`).
+ * - `runtimeCheck`: the source is `any` (or `list<any>`), so the real value is checked when the node
+ *   runs (`PORT_TYPE_MISMATCH` on failure). For a list target, a non-array value is wrapped first.
  */
-export function checkPortCompatibility(source: PortType, target: PortType): PortCompatibility {
-  if (source === target || target === "any") return { ok: true, wrap: false };
-  if (target === "file" && FILE_LIKE.has(source)) return { ok: true, wrap: false };
+export type PortCompatibility = { ok: true; wrap: boolean; runtimeCheck: boolean } | { ok: false };
+
+type ItemCompatibility = { ok: true; runtimeCheck: boolean } | { ok: false };
+
+/** Rules for single (non-list) types. */
+function checkItem(source: BasePortType, target: BasePortType): ItemCompatibility {
+  if (source === target || target === "any") return { ok: true, runtimeCheck: false };
+  if (target === "file" && FILE_LIKE.has(source)) return { ok: true, runtimeCheck: false };
   if (
     (source === "subtitles" && target === "json") ||
     (source === "json" && target === "subtitles")
   ) {
-    return { ok: true, wrap: false };
+    return { ok: true, runtimeCheck: false };
   }
-  if (!isListPortType(source) && isListPortType(target) && portItemType(target) === source) {
-    return { ok: true, wrap: true };
-  }
+  if (source === "any") return { ok: true, runtimeCheck: true };
   return { ok: false };
+}
+
+/**
+ * Edge compatibility, source → target (workflow-schema §3, ADR-0009):
+ * identical · anything → `any` · image|audio|video|subtitles → `file` · `subtitles` ↔ `json` ·
+ * `any` → anything (checked at run time) · `list<A>` → `list<B>` when `A` → `B` ·
+ * `A` → `list<B>` when `A` → `B` (auto-wrap). Everything else is incompatible.
+ */
+export function checkPortCompatibility(source: PortType, target: PortType): PortCompatibility {
+  if (source === target || target === "any") return { ok: true, wrap: false, runtimeCheck: false };
+  const sourceIsList = isListPortType(source);
+  const targetIsList = isListPortType(target);
+  if (source === "any") return { ok: true, wrap: false, runtimeCheck: true };
+  if (sourceIsList && !targetIsList) return { ok: false };
+  const item = checkItem(portItemType(source), portItemType(target));
+  if (!item.ok) return { ok: false };
+  return {
+    ok: true,
+    wrap: !sourceIsList && targetIsList,
+    runtimeCheck: item.runtimeCheck,
+  };
 }
 
 export function isPortCompatible(source: PortType, target: PortType): boolean {

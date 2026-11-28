@@ -102,7 +102,15 @@ type SubtitleSegment = {
 };
 ```
 
-Compatibility (source → target): identical types; anything → `any`; `image|audio|video|subtitles` → `file`; `T` → `list<T>` (auto-wrap); `subtitles` ↔ `json`. Everything else is an error; Studio suggests a converter node (`video` → `audio` suggests `video.extract_audio@1`).
+Compatibility (source → target, ADR-0009):
+
+- Item rules: identical types; anything → `any`; `image|audio|video|subtitles` → `file`; `subtitles` ↔ `json`; `any` → anything (checked at run time, see below).
+- Lists are element-wise: `list<A>` → `list<B>` when `A` → `B` (`list<image>` → `list<file>`, `list<text>` → `list<any>`).
+- Auto-wrap: `A` → `list<B>` when `A` → `B`; the engine wraps the value in a one-item list.
+- A list never feeds a single-value port (except `any`).
+- Everything else is an error; Studio suggests a converter node (`video` → `audio` suggests `video.extract_audio@1`).
+
+**Runtime check.** When the source is `any` or `list<any>` (e.g. `logic.if@1` outputs), the edge is accepted at compile time and the engine checks the actual value before the target node runs: for a list target a non-array value is wrapped first, then each item is checked. A mismatch fails the target node with `PORT_TYPE_MISMATCH` (`details: { edgeId, expected, actual }`). `checkPortCompatibility()` in `packages/schema` returns `{ ok, wrap, runtimeCheck }`.
 
 A target port accepts at most one edge unless the node type declares `multiple: true`.
 

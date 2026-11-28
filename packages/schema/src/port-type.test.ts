@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  type BasePortType,
   checkPortCompatibility,
   isListPortType,
   isPortCompatible,
@@ -10,30 +11,33 @@ import {
 const ALL = PortType.options;
 
 /**
- * Independent restatement of workflow-schema §3 as an explicit allow-list (besides identical and
- * `→ any`). Every other pair must be rejected.
+ * Independent restatement of workflow-schema §3 (ADR-0009). Item-level allow-list besides identical
+ * and `→ any`; list rules are derived per element. Every other pair must be rejected.
  */
-const EXTRA_ALLOWED: ReadonlyArray<[PortType, PortType, "wrap" | "plain"]> = [
-  ["image", "file", "plain"],
-  ["audio", "file", "plain"],
-  ["video", "file", "plain"],
-  ["subtitles", "file", "plain"],
-  ["subtitles", "json", "plain"],
-  ["json", "subtitles", "plain"],
-  ["text", "list<text>", "wrap"],
-  ["json", "list<json>", "wrap"],
-  ["image", "list<image>", "wrap"],
-  ["audio", "list<audio>", "wrap"],
-  ["video", "list<video>", "wrap"],
-  ["subtitles", "list<subtitles>", "wrap"],
-  ["file", "list<file>", "wrap"],
-  ["any", "list<any>", "wrap"],
+const ITEM_EXTRA: ReadonlyArray<[BasePortType, BasePortType]> = [
+  ["image", "file"],
+  ["audio", "file"],
+  ["video", "file"],
+  ["subtitles", "file"],
+  ["subtitles", "json"],
+  ["json", "subtitles"],
 ];
 
+function itemRule(s: BasePortType, t: BasePortType): "plain" | "check" | null {
+  if (s === t || t === "any") return "plain";
+  if (ITEM_EXTRA.some(([a, b]) => a === s && b === t)) return "plain";
+  return s === "any" ? "check" : null;
+}
+
 function expected(source: PortType, target: PortType) {
-  if (source === target || target === "any") return { ok: true, wrap: false };
-  const hit = EXTRA_ALLOWED.find(([s, t]) => s === source && t === target);
-  return hit ? { ok: true, wrap: hit[2] === "wrap" } : { ok: false };
+  if (source === target || target === "any") return { ok: true, wrap: false, runtimeCheck: false };
+  if (source === "any") return { ok: true, wrap: false, runtimeCheck: true };
+  const sList = source.startsWith("list<");
+  const tList = target.startsWith("list<");
+  if (sList && !tList) return { ok: false };
+  const rule = itemRule(portItemType(source), portItemType(target));
+  if (rule === null) return { ok: false };
+  return { ok: true, wrap: !sList && tList, runtimeCheck: rule === "check" };
 }
 
 describe("port compatibility (workflow-schema §3)", () => {
@@ -55,6 +59,46 @@ describe("port compatibility (workflow-schema §3)", () => {
 
   it("rejects the documented converter case video → audio", () => {
     expect(isPortCompatible("video", "audio")).toBe(false);
+    expect(isPortCompatible("list<video>", "list<audio>")).toBe(false);
+  });
+
+  it("lets an `any` output (If/Loop) feed a typed input, checked at run time", () => {
+    expect(checkPortCompatibility("any", "text")).toEqual({
+      ok: true,
+      wrap: false,
+      runtimeCheck: true,
+    });
+    expect(checkPortCompatibility("any", "list<image>")).toEqual({
+      ok: true,
+      wrap: false,
+      runtimeCheck: true,
+    });
+    expect(checkPortCompatibility("list<any>", "list<text>")).toEqual({
+      ok: true,
+      wrap: false,
+      runtimeCheck: true,
+    });
+  });
+
+  it("applies item rules element-wise to lists", () => {
+    expect(checkPortCompatibility("list<image>", "list<file>")).toEqual({
+      ok: true,
+      wrap: false,
+      runtimeCheck: false,
+    });
+    expect(isPortCompatible("list<text>", "list<any>")).toBe(true);
+    expect(isPortCompatible("list<subtitles>", "list<json>")).toBe(true);
+    expect(checkPortCompatibility("image", "list<file>")).toEqual({
+      ok: true,
+      wrap: true,
+      runtimeCheck: false,
+    });
+  });
+
+  it("never unwraps a list into a single value", () => {
+    expect(isPortCompatible("list<image>", "image")).toBe(false);
+    expect(isPortCompatible("list<any>", "text")).toBe(false);
+    expect(isPortCompatible("list<image>", "file")).toBe(false);
   });
 });
 
