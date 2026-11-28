@@ -45,6 +45,6 @@ Không đổi hướng thiết kế; nếu thấy spec có vấn đề thì ghi 
 
 ## Việc bạn cần làm trước khi cho agent code
 
-- [ ] Chốt ADR-0002 (license): sửa `Status: Accepted` + ghi quyết định.
+- [x] Chốt ADR-0002 (license): sửa `Status: Accepted` + ghi quyết định.
 - [ ] Cho agent làm spike M0-08 rồi tự bạn chốt ADR-0006.
 - [ ] Khi tài liệu kế hoạch tiếng Việt (Claude Doc) thay đổi, cập nhật `docs/PLAN.md` / spec tương ứng (hoặc nhờ agent làm, kèm link đoạn thay đổi).

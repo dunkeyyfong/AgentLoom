@@ -1,6 +1,8 @@
 {
   "name": "agentloom-monorepo",
   "private": true,
+  "license": "Apache-2.0",
+  "author": "dunkeyyfong",
   "type": "module",
   "packageManager": "pnpm@12.23.0",
   "engines": {

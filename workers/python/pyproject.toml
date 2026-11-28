@@ -4,6 +4,8 @@ version = "0.0.0"
 description = "AgentLoom media worker: ASR, TTS, voice clone, separation, engine installer (docs/specs/media-worker.md)"
 readme = "AGENTS.md"
 requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "dunkeyyfong" }]
 dependencies = []
 
 [project.scripts]

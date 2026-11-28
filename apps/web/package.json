@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "description": "AgentLoom Studio (React + React Flow)",
+  "license": "Apache-2.0",
+  "author": "dunkeyyfong",
   "type": "module",
   "exports": {
     ".": {

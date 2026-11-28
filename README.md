@@ -38,4 +38,4 @@ Start with [`AGENTS.md`](AGENTS.md). The plan is in [`docs/PLAN.md`](docs/PLAN.m
 
 ## License
 
-To be decided — see [`docs/adr/0002-license.md`](docs/adr/0002-license.md).
+[Apache License 2.0](LICENSE) — Copyright 2026 dunkeyyfong. Free to use, modify and use commercially; redistributions must keep [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE) ("Based on AgentLoom by dunkeyyfong"). The AgentLoom name is not licensed for forks. Rationale: [ADR-0002](docs/adr/0002-license.md).

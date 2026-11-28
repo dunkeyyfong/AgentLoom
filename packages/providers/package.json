@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "description": "ModelProvider interface and API / gateway / local adapters",
+  "license": "Apache-2.0",
+  "author": "dunkeyyfong",
   "type": "module",
   "exports": {
     ".": {

@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "description": "Zod schemas and types shared by every package: workflow, ports, node definitions, run events, errors",
+  "license": "Apache-2.0",
+  "author": "dunkeyyfong",
   "type": "module",
   "exports": {
     ".": {

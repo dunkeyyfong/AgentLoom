@@ -115,5 +115,6 @@ CLI flag/format changes (version-gated adapters + weekly real-CLI tests + API fa
 
 ## 10. Open decisions
 
-- ADR-0002 License (Apache-2.0 vs AGPL-3.0 for core; SDKs permissive).
+_Decided:_ ADR-0002 License → Apache-2.0 for the whole repo, attribution via `NOTICE`.
+
 - ADR-0006 Own engine vs Mastra core (3-day spike in M0).

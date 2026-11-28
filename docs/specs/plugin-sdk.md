@@ -1,6 +1,6 @@
 # Spec: Plugin SDK `@agentloom/sdk`
 
-Owner: `packages/sdk`. License: permissive (MIT or Apache-2.0) regardless of ADR-0002. Core nodes are written with this same SDK.
+Owner: `packages/sdk`. License: Apache-2.0 (same as core, ADR-0002); must stay permissive. Core nodes are written with this same SDK.
 
 ## 1. defineNode
 

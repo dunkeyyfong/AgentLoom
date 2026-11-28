@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "description": "{{ }} template expression parser and filters (no eval)",
+  "license": "Apache-2.0",
+  "author": "dunkeyyfong",
   "type": "module",
   "exports": {
     ".": {

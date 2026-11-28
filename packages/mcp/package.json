@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "description": "MCP hub (client) and MCP server exposing published workflows",
+  "license": "Apache-2.0",
+  "author": "dunkeyyfong",
   "type": "module",
   "exports": {
     ".": {

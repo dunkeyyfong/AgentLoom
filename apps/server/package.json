@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "description": "Hono server: REST /api/v1, WebSocket, /mcp, OpenAI-compatible endpoint",
+  "license": "Apache-2.0",
+  "author": "dunkeyyfong",
   "type": "module",
   "exports": {
     ".": {

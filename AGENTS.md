@@ -41,7 +41,7 @@ When two sources disagree, the higher one wins:
 3. Note it in `docs/agent/PROGRESS.md` under "Needs human decision".
 4. Continue only with work that does not depend on the decision, or ask the human.
 
-ADRs with `Status: Proposed` are **not decided**. Do not implement either option unless the human says so. Currently open: **ADR-0002 (license)**, **ADR-0006 (own engine vs Mastra core)**.
+ADRs with `Status: Proposed` are **not decided**. Do not implement either option unless the human says so. Currently open: **ADR-0006 (own engine vs Mastra core)**. (ADR-0002 is Accepted: Apache-2.0 for the whole repo.)
 
 ---
 
