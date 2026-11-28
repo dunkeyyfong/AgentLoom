@@ -61,6 +61,7 @@ throw new AgentLoomError({
 ## Git & PRs
 
 - Branch per task, created from up-to-date `main` before the first edit: `agent/<what-it-does>`, kebab-case, describing the work (`agent/db-drizzle-schema`). **No roadmap ids in branch names** (not `agent/m0-05`); the id goes in the commit body / PR description. Never commit directly on `main`.
+- Merge into `main` only with a merge commit: `git merge --no-ff agent/<name>` (on GitHub: "Create a merge commit", not squash or rebase). No fast-forward merges, so each task shows up as its own branch in the graph.
 - Conventional Commits: `feat(scope): …`, `fix(scope): …`, `docs(spec): …`, `refactor(scope): …`, `test(scope): …`, `chore: …`. Scope = package name without prefix (`engine`, `providers`, `web`).
 - PR description uses `docs/agent/TASK_TEMPLATE.md`. Link roadmap item id (`M2-03`).
 - Changesets for any change to a published package.
