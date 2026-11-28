@@ -1,0 +1,76 @@
+import { describe, expect, it } from "vitest";
+import { NodeDefinitionMeta, nodeTypeRefOf } from "./node-definition.js";
+
+/** Metadata of the `audio.normalize` example in plugin-sdk §1. */
+const normalize = {
+  type: "audio.normalize",
+  version: 1,
+  title: { vi: "Chuẩn hoá âm lượng", en: "Normalize loudness", ja: "ラウドネス正規化" },
+  description: {
+    vi: "Đưa audio về cùng mức to nhỏ, hợp với YouTube/TikTok",
+    en: "Make loudness consistent",
+  },
+  category: "audio",
+  level: "simple",
+  icon: "volume-2",
+  inputs: { audio: { type: "audio", required: true } },
+  outputs: { audio: { type: "audio" } },
+  configSchema: {
+    type: "object",
+    properties: { lufs: { type: "number", minimum: -30, maximum: -5, default: -14 } },
+  },
+  configUi: { simple: ["lufs"] },
+  resources: [],
+  sideEffects: false,
+  cacheable: true,
+  localOnly: false,
+  permissions: { ffmpeg: true },
+  suggestNext: ["video.mux_audio@1", "file.save@1"],
+  examples: [{ title: { vi: "Video YouTube", en: "YouTube video" }, config: { lufs: -14 } }],
+};
+
+describe("NodeDefinitionMeta", () => {
+  it("accepts the plugin-sdk example", () => {
+    const r = NodeDefinitionMeta.safeParse(normalize);
+    expect(r.error?.issues ?? []).toEqual([]);
+    expect(nodeTypeRefOf(NodeDefinitionMeta.parse(normalize))).toBe("audio.normalize@1");
+  });
+
+  it("accepts full permissions and a lesson link", () => {
+    const def = {
+      ...normalize,
+      lessonUrl: "https://example.org/lessons/1",
+      permissions: {
+        network: "*",
+        fs: "workspace",
+        secrets: ["OPENAI_API_KEY"],
+        worker: true,
+        spawn: ["ffmpeg"],
+      },
+    };
+    expect(NodeDefinitionMeta.safeParse(def).success).toBe(true);
+  });
+
+  it.each([
+    ["type with version", { type: "audio.normalize@1" }, "type"],
+    ["version 0", { version: 0 }, "version"],
+    ["title without English", { title: { vi: "Chuẩn hoá" } }, "title.en"],
+    ["unknown category", { category: "misc" }, "category"],
+    ["no examples", { examples: [] }, "examples"],
+    ["bad suggestNext", { suggestNext: ["file.save"] }, "suggestNext.0"],
+    ["bad port type", { inputs: { audio: { type: "sound" } } }, "inputs.audio.type"],
+    ["bad port name", { outputs: { Audio: { type: "audio" } } }, "outputs.Audio"],
+    ["bad permission", { permissions: { fs: "everything" } }, "permissions.fs"],
+    ["simple + localOnly", { localOnly: true }, "localOnly"],
+  ])("rejects %s", (_name, patch, path) => {
+    const r = NodeDefinitionMeta.safeParse({ ...normalize, ...patch });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues.map((i) => i.path.join("."))).toContain(path);
+  });
+
+  it("allows localOnly for advanced nodes (CLI agents)", () => {
+    expect(
+      NodeDefinitionMeta.safeParse({ ...normalize, level: "advanced", localOnly: true }).success,
+    ).toBe(true);
+  });
+});

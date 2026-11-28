@@ -39,6 +39,8 @@ export default defineNode({
 });
 ```
 
+**Serialized metadata.** The registry sends Studio `NodeDefinitionMeta` (`packages/schema`): every field above except `run`/`migrate`, with the Zod `config` replaced by `configSchema` (its JSON Schema 2020-12). `category` is one of the core groups: `trigger input ai cli mcp logic data code file image audio video notify output`. `permissions` follows `security.md §6`.
+
 Validation at registration: unique `type@version`, i18n has `en` at minimum (warn if `vi`/`ja` missing), `level: "simple"` requires defaults for every config field and no `localOnly`.
 
 ## 2. defineProvider

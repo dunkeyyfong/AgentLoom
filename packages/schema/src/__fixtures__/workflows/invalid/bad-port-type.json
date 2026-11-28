@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0",
+  "id": "bad",
+  "name": "x",
+  "inputs": [{ "key": "a", "type": "list<list<text>>" }],
+  "vars": {},
+  "nodes": [],
+  "edges": []
+}

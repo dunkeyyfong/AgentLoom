@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "id": "bad",
+  "name": "x",
+  "inputs": [],
+  "vars": {},
+  "defaults": { "retry": { "max": 11 } },
+  "nodes": [],
+  "edges": []
+}

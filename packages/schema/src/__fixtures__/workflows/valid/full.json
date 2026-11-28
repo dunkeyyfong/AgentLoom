@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0",
+  "id": "video-dub_light",
+  "name": "Dịch và lồng tiếng video",
+  "description": "Every optional field of schema v1.0 is set here.",
+  "mode": "parallel",
+  "concurrency": 2,
+  "inputs": [
+    {
+      "key": "video",
+      "type": "video",
+      "label": { "vi": "Video", "en": "Video", "ja": "動画" },
+      "description": "Video to translate",
+      "required": true
+    },
+    {
+      "key": "target_lang",
+      "type": "text",
+      "label": "Ngôn ngữ đích",
+      "required": false,
+      "default": "vi",
+      "enum": ["vi", "en", "ja"]
+    }
+  ],
+  "outputs": [{ "key": "result", "type": "video", "from": "{{ nodes.mux.output.video }}" }],
+  "vars": {
+    "voice": "vi-VN-HoaiMyNeural",
+    "speed": 1.0,
+    "flags": [true, null],
+    "nested": { "a": 1 }
+  },
+  "defaults": {
+    "model": "openrouter:google/gemini-2.5-flash",
+    "retry": { "max": 3, "backoff": "fixed", "baseMs": 500, "on": ["rate_limit", "quota"] },
+    "timeoutMs": 600000
+  },
+  "nodes": [
+    {
+      "id": "asr",
+      "type": "audio.transcribe@1",
+      "label": "Chuyển giọng nói thành chữ",
+      "position": { "x": 0, "y": 0 },
+      "config": { "audio": "{{ inputs.video }}" },
+      "provider": { "ref": "default", "fallback": ["ollama:qwen3:14b", "claude-cli:sonnet"] },
+      "retry": { "max": 0, "backoff": "exponential", "on": ["timeout"] },
+      "timeoutMs": 1200000,
+      "cache": true
+    },
+    {
+      "id": "agent",
+      "type": "ai.agent@1",
+      "position": { "x": 320, "y": -40.5 },
+      "config": {},
+      "provider": { "ref": "anthropic:claude-sonnet-4-5" },
+      "mcp": { "servers": ["fetch"], "tools": { "fetch": ["fetch"] }, "approval": "ask" },
+      "disabled": true,
+      "pinnedOutput": { "text": "pinned" }
+    },
+    {
+      "id": "mux",
+      "type": "video.mux_audio@1",
+      "position": { "x": 640, "y": 0 },
+      "config": {},
+      "cache": false
+    }
+  ],
+  "edges": [
+    { "id": "e1", "source": "asr", "sourcePort": "text", "target": "agent", "targetPort": "text" },
+    { "id": "e2", "source": "agent", "sourcePort": "text", "target": "mux", "targetPort": "audio" }
+  ],
+  "budget": { "maxCostUsd": 1.5 },
+  "publish": { "mcp": true, "api": true, "slug": "video-dub" },
+  "ui": {
+    "notes": [
+      { "id": "n1", "text": "Bắt đầu ở đây", "position": { "x": -200, "y": 0 } },
+      {
+        "id": "n2",
+        "text": "",
+        "position": { "x": 0, "y": 200 },
+        "size": { "width": 200, "height": 80 }
+      }
+    ],
+    "groups": [{ "id": "g1", "label": "Audio", "nodeIds": ["asr", "agent"] }],
+    "viewport": { "x": 0, "y": 0, "zoom": 1 }
+  },
+  "meta": { "createdWith": "agentloom@0.0.0", "template": "video-dub", "tags": ["video", "dub"] }
+}

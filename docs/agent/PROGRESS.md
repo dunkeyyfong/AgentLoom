@@ -21,10 +21,13 @@ _(nothing yet)_
 
 ## Needs human decision
 
+- 2026-11-28 · claude-code · Port compatibility in `workflow-schema.md §3` is strict: an `any` **source** cannot feed a typed target (e.g. `logic.if@1` / `logic.loop_until@1` outputs typed `any` → `text` input is rejected), and lists are not element-wise (`list<image>` → `list<file>` / `list<any>` rejected). Implemented exactly as written. Recommendation before M1-01: allow `any` → T with a runtime check, and element-wise list rules. · `packages/schema/src/port-type.ts`
 - 2026-11-28 · planning · ADR-0006 Own engine vs build on Mastra core — requires the 3-day spike task M0-08 · `docs/adr/0006-engine-own-vs-mastra.md`
 
 ## Discovered
 
+- 2026-11-28 · claude-code · `RunEvent` and API DTOs are in `packages/schema` scope but not in M0-03; add them with M1-02 (events) / M1-09 + M2-12 (DTOs). · `packages/schema/AGENTS.md`
+- 2026-11-28 · claude-code · Vitest 5 no longer ignores `dist/`; every package test script now runs `vitest run --dir src`. Packages that get tests should copy the schema split (`tsconfig.json` excludes `*.test.ts`, `tsconfig.test.json` noEmit) so tests are not emitted to `dist`. · `packages/schema/tsconfig.test.json`
 - 2026-11-28 · claude-code · `docs/specs/code-sdk.md` imports node factories from `@agentloom/nodes`, but `docs/ARCHITECTURE.md` has no such package (only `nodes-core`/`nodes-media`/`nodes-image`). Decide before M5-01: facade package or re-export from `@agentloom/core`. · `docs/specs/code-sdk.md:20`
 - 2026-11-28 · claude-code · Tooling requires Node ≥ 22.12 (Vite/Vitest 5); root `engines.node` set to `>=22.12`. TypeScript pinned to 6.0.x because TS 7 (native) has no classic compiler API, which dependency-cruiser needs. · `package.json`
 
@@ -35,3 +38,4 @@ _(nothing yet)_
 - 2026-11-28 · claude-code · M0-02 Package skeletons for all 14 packages + 3 apps (`src/index.ts`, `package.json`, `tsconfig.json` with references per ARCHITECTURE §2) and `workers/python` (uv, ruff, mypy strict, pytest) · `packages/*`, `apps/*`, `workers/python`
 - 2026-11-28 · dunkeyyfong + claude-code · M0-09 ADR-0002 Accepted: Apache-2.0 for the whole repo, `LICENSE` + `NOTICE` (Copyright 2026 dunkeyyfong), `license` field in every package · `docs/adr/0002-license.md`
 - 2026-11-28 · claude-code · Local dev Node upgraded to 22.23.5 (nvm default) · —
+- 2026-11-28 · claude-code · M0-03 `packages/schema`: Workflow v1.0, NodeInstance, Edge, PortType + compatibility, FileRef, SubtitleSegment, RetryPolicy, NodeDefinitionMeta, ErrorCode (37) + AgentLoomError/SerializedError, parseWorkflow + migrations, toJsonSchema; 100 tests, 99% line coverage; vi/en/ja error strings; spec clarifications in workflow-schema §7, execution-engine §14, plugin-sdk §1 · `packages/schema/src`

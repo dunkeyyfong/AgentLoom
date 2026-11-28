@@ -18,7 +18,7 @@
   ],
   "scripts": {
     "build": "tsc -b",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --dir src --coverage"
   },
   "dependencies": {
     "zod": "^4.6.7"

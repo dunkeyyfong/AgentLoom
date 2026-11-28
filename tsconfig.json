@@ -5,6 +5,9 @@
       "path": "./packages/schema"
     },
     {
+      "path": "./packages/schema/tsconfig.test.json"
+    },
+    {
       "path": "./packages/expr"
     },
     {

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "id": "bad",
+  "name": "x",
+  "inputs": [],
+  "vars": {},
+  "nodes": [
+    {
+      "id": "a",
+      "type": "ai.prompt@1",
+      "position": { "x": 0, "y": 0 },
+      "config": {},
+      "provider": { "ref": "gpt-4o" }
+    }
+  ],
+  "edges": []
+}

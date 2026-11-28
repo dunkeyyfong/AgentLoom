@@ -1,0 +1,150 @@
+{
+  "WORKFLOW_INVALID": {
+    "title": "This workflow file has mistakes",
+    "fix": "Open it in Studio to see which part is wrong, or re-export it from the app that made it."
+  },
+  "WORKFLOW_SCHEMA_UNSUPPORTED": {
+    "title": "This workflow was made with a newer version",
+    "fix": "Update AgentLoom, then open the file again."
+  },
+  "NODE_TYPE_MISSING": {
+    "title": "A step uses a block that is not installed",
+    "fix": "Install the plugin that provides it, or replace the step with another block."
+  },
+  "NODE_CONFIG_INVALID": {
+    "title": "A step's settings are not filled in correctly",
+    "fix": "Open the highlighted step and check the fields marked in red."
+  },
+  "GRAPH_CYCLE": {
+    "title": "The steps are connected in a loop",
+    "fix": "Remove one of the connections that goes back to an earlier step. To repeat work, use \"For each item\"."
+  },
+  "PORT_TYPE_MISMATCH": {
+    "title": "These two steps cannot be connected directly",
+    "fix": "Add the suggested converter step between them."
+  },
+  "PORT_REQUIRED": {
+    "title": "A step is missing something it needs",
+    "fix": "Connect a previous step to the highlighted input, or fill it in by hand."
+  },
+  "EXPR_SYNTAX": {
+    "title": "A {{ }} variable is written incorrectly",
+    "fix": "Check the braces and the variable name, or insert it again from the variable list."
+  },
+  "EXPR_UNKNOWN_REF": {
+    "title": "A {{ }} variable points to something that does not exist",
+    "fix": "Pick the variable again from the list; the step or input may have been renamed or deleted."
+  },
+  "EXPR_NOT_ANCESTOR": {
+    "title": "A step uses the result of a step that runs later",
+    "fix": "Connect the steps so the one that produces the result runs first."
+  },
+  "PROVIDER_AUTH": {
+    "title": "The AI service did not accept your key",
+    "fix": "Open Providers and paste a valid API key, then test the connection."
+  },
+  "PROVIDER_RATE_LIMIT": {
+    "title": "The AI service asked us to slow down",
+    "fix": "Wait a moment; AgentLoom retries automatically. If it keeps happening, choose another model."
+  },
+  "PROVIDER_QUOTA": {
+    "title": "Your AI account is out of credit or quota",
+    "fix": "Top up your account, or switch this step to another provider or a local model."
+  },
+  "PROVIDER_TIMEOUT": {
+    "title": "The AI service took too long to answer",
+    "fix": "Try again, or pick a faster model for this step."
+  },
+  "PROVIDER_UNAVAILABLE": {
+    "title": "The AI service is not reachable right now",
+    "fix": "Check your internet connection or try again later. You can add a backup model to this step."
+  },
+  "PROVIDER_INVALID_OUTPUT": {
+    "title": "The AI answer did not match the expected format",
+    "fix": "Run the step again, or choose a stronger model."
+  },
+  "MODEL_CAPABILITY_MISSING": {
+    "title": "This model cannot do what the step needs",
+    "fix": "Choose a model with the required ability (for example images or tools)."
+  },
+  "CLI_NOT_INSTALLED": {
+    "title": "The coding agent app is not installed",
+    "fix": "Install it following the guide, then click Check again."
+  },
+  "CLI_NOT_LOGGED_IN": {
+    "title": "You are not signed in to the coding agent",
+    "fix": "Open a terminal, run the agent once and sign in, then click Check again."
+  },
+  "CLI_QUOTA_EXCEEDED": {
+    "title": "Your coding agent plan has reached its limit",
+    "fix": "Wait until your limit resets, or switch this step to an API key."
+  },
+  "CLI_VERSION_UNSUPPORTED": {
+    "title": "Your coding agent version is not supported",
+    "fix": "Update the coding agent app to a supported version."
+  },
+  "CLI_FAILED": {
+    "title": "The coding agent stopped with an error",
+    "fix": "Open the step log to see what happened, then run the step again."
+  },
+  "MCP_SERVER_UNAVAILABLE": {
+    "title": "A connected tool server is not responding",
+    "fix": "Open MCP settings and test the server, or restart it."
+  },
+  "MCP_TOOL_DENIED": {
+    "title": "A tool was blocked",
+    "fix": "Allow this tool in the step settings if you trust it."
+  },
+  "MCP_TOOL_FAILED": {
+    "title": "A tool returned an error",
+    "fix": "Check the tool's input in the step log and try again."
+  },
+  "WORKER_NOT_INSTALLED": {
+    "title": "The media add-on is not installed",
+    "fix": "Open Engines and install the media add-on, or use an online option for this step."
+  },
+  "ENGINE_NOT_INSTALLED": {
+    "title": "The engine for this step is not installed",
+    "fix": "Click Install to add it, or switch the step to the default online engine."
+  },
+  "WORKER_CRASH": {
+    "title": "The media add-on stopped unexpectedly",
+    "fix": "Run the step again. If it repeats, try a smaller file or a lighter engine."
+  },
+  "FFMPEG_FAILED": {
+    "title": "The video or audio could not be processed",
+    "fix": "Check that the file plays normally, then try again."
+  },
+  "BUDGET_EXCEEDED": {
+    "title": "This run reached its spending limit",
+    "fix": "Raise the budget for this workflow, or choose cheaper models."
+  },
+  "RUN_CANCELLED": {
+    "title": "The run was stopped",
+    "fix": "Run it again when you are ready; finished steps can be reused."
+  },
+  "NODE_TIMEOUT": {
+    "title": "A step took too long",
+    "fix": "Try again, or allow this step more time in its advanced settings."
+  },
+  "SECRET_MISSING": {
+    "title": "A step needs a key or password that is not saved",
+    "fix": "Add it in Settings → Secrets, then run again."
+  },
+  "API_KEY_INVALID": {
+    "title": "The API key is not valid",
+    "fix": "Check the key, or create a new one in API keys."
+  },
+  "API_SCOPE_DENIED": {
+    "title": "This API key is not allowed to do that",
+    "fix": "Create a key with the needed permission in API keys."
+  },
+  "API_RATE_LIMITED": {
+    "title": "Too many requests with this API key",
+    "fix": "Wait a moment and try again, or raise the key's limit."
+  },
+  "INTERNAL_ERROR": {
+    "title": "Something went wrong inside AgentLoom",
+    "fix": "Try again. If it keeps happening, report it with the details from Run log."
+  }
+}

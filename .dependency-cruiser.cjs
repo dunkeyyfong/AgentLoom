@@ -68,7 +68,7 @@ module.exports = {
       name: "schema-only-zod",
       comment: "packages/schema: only runtime dependency is zod, and it must run in the browser",
       severity: "error",
-      from: { path: "^packages/schema/" },
+      from: { path: "^packages/schema/", pathNot: "(\\.test\\.ts|/vitest\\.config\\.ts)$" },
       to: {
         dependencyTypes: ["npm", "npm-dev", "npm-optional", "npm-peer", "core"],
         dependencyTypesNot: ["type-only"],

@@ -181,7 +181,20 @@ A target port accepts at most one edge unless the node type declares `multiple: 
 | `embeddings`        | id, owner_kind, owner_id, chunk_text, vector (sqlite-vec / pgvector), meta_json                                                                                |
 | `audit_log`         | id, at, actor, action, target, details_json                                                                                                                    |
 
-## 7. Versioning
+## 7. Validation rules (clarified in M0-03, implemented in `packages/schema`)
+
+These fill gaps the types above leave open. Graph semantics (dangling edges, cycles, port types, expressions) stay with the engine compiler (`execution-engine.md §1`).
+
+- **Identifiers.** Node ids, input/output keys and port names: `^[a-z][a-z0-9_]*$`. Node type refs: `^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*@[1-9][0-9]*$` (version ≥ 1, no leading zero). Model refs: `^[a-z0-9][a-z0-9-]*:\S+$` — provider id is kebab-case; the model part may contain `:` and `/`, split on the first `:` (`ollama:qwen3:14b` → `ollama` + `qwen3:14b`).
+- **`I18nText`** = a non-empty string, or `{ vi?, en?, ja? }` with at least one non-empty entry. Node/provider metadata uses `LocalizedText` (same map, `en` required).
+- **Canvas UI.** `StickyNote = { id; text; position: {x,y}; size?: {width,height} }`, `Group = { id; label?; nodeIds: string[] }`. No effect on execution.
+- **Unknown keys are rejected** at every level, except inside open JSON values (`config`, `vars`, `default`, `enum`, `pinnedOutput`).
+- **Defaults applied on parse** only for fields typed as required-with-default: `mode` (`"sequential"`), `RetryPolicy.max` (2), `.backoff` (`"exponential"`), `.on` (`["rate_limit","timeout","5xx","network"]`). Optional fields (`?`) stay absent; consumers apply their documented defaults.
+- **Uniqueness** of node ids, edge ids, input keys and output keys is checked by the schema.
+- **`FileRef`**: `bytes` integer ≥ 0, `sha256` lowercase hex, `mime` like `audio/wav`. **`SubtitleSegment`**: times are integer ms ≥ 0 and `endMs ≥ startMs`.
+- **Import errors.** `parseWorkflow(json)` migrates then validates and never throws: `WORKFLOW_INVALID` (with `details.issues[] = { path: "nodes[0].type", message }`) or `WORKFLOW_SCHEMA_UNSUPPORTED`.
+
+## 8. Versioning
 
 - `schemaVersion` changes only with a migration function in `packages/schema/src/migrations/`.
 - Studio and API always store the latest schema; importing older files migrates them.

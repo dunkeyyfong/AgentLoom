@@ -1,0 +1,150 @@
+{
+  "WORKFLOW_INVALID": {
+    "title": "File quy trình này có chỗ sai",
+    "fix": "Mở trong Studio để xem phần nào bị sai, hoặc xuất lại file từ ứng dụng đã tạo ra nó."
+  },
+  "WORKFLOW_SCHEMA_UNSUPPORTED": {
+    "title": "Quy trình này được tạo bằng phiên bản mới hơn",
+    "fix": "Cập nhật AgentLoom rồi mở lại file."
+  },
+  "NODE_TYPE_MISSING": {
+    "title": "Một bước dùng khối chưa được cài",
+    "fix": "Cài plugin cung cấp khối đó, hoặc thay bước này bằng khối khác."
+  },
+  "NODE_CONFIG_INVALID": {
+    "title": "Cài đặt của một bước chưa đúng",
+    "fix": "Mở bước đang được đánh dấu và kiểm tra các ô màu đỏ."
+  },
+  "GRAPH_CYCLE": {
+    "title": "Các bước đang nối thành vòng tròn",
+    "fix": "Xoá một đường nối quay ngược về bước trước. Muốn lặp lại việc gì, hãy dùng khối \"Với từng mục\"."
+  },
+  "PORT_TYPE_MISMATCH": {
+    "title": "Hai bước này không nối thẳng với nhau được",
+    "fix": "Thêm bước chuyển đổi được gợi ý vào giữa hai bước."
+  },
+  "PORT_REQUIRED": {
+    "title": "Một bước đang thiếu dữ liệu cần thiết",
+    "fix": "Nối một bước phía trước vào ô đầu vào được đánh dấu, hoặc tự điền vào."
+  },
+  "EXPR_SYNTAX": {
+    "title": "Biến {{ }} bị viết sai",
+    "fix": "Kiểm tra dấu ngoặc và tên biến, hoặc chèn lại biến từ danh sách."
+  },
+  "EXPR_UNKNOWN_REF": {
+    "title": "Biến {{ }} trỏ tới thứ không tồn tại",
+    "fix": "Chọn lại biến từ danh sách; có thể bước hoặc đầu vào đã bị đổi tên hay bị xoá."
+  },
+  "EXPR_NOT_ANCESTOR": {
+    "title": "Một bước đang dùng kết quả của bước chạy sau nó",
+    "fix": "Nối lại các bước để bước tạo ra kết quả chạy trước."
+  },
+  "PROVIDER_AUTH": {
+    "title": "Dịch vụ AI không chấp nhận khoá của bạn",
+    "fix": "Mở mục Nhà cung cấp, dán API key hợp lệ rồi bấm kiểm tra kết nối."
+  },
+  "PROVIDER_RATE_LIMIT": {
+    "title": "Dịch vụ AI yêu cầu chậm lại",
+    "fix": "Đợi một chút, AgentLoom sẽ tự thử lại. Nếu vẫn bị, hãy chọn model khác."
+  },
+  "PROVIDER_QUOTA": {
+    "title": "Tài khoản AI đã hết tiền hoặc hết hạn mức",
+    "fix": "Nạp thêm vào tài khoản, hoặc chuyển bước này sang nhà cung cấp khác hay model chạy trên máy."
+  },
+  "PROVIDER_TIMEOUT": {
+    "title": "Dịch vụ AI trả lời quá lâu",
+    "fix": "Thử lại, hoặc chọn model nhanh hơn cho bước này."
+  },
+  "PROVIDER_UNAVAILABLE": {
+    "title": "Hiện không kết nối được tới dịch vụ AI",
+    "fix": "Kiểm tra mạng hoặc thử lại sau. Bạn có thể thêm model dự phòng cho bước này."
+  },
+  "PROVIDER_INVALID_OUTPUT": {
+    "title": "Câu trả lời của AI không đúng định dạng mong muốn",
+    "fix": "Chạy lại bước này, hoặc chọn model mạnh hơn."
+  },
+  "MODEL_CAPABILITY_MISSING": {
+    "title": "Model này không làm được việc bước cần",
+    "fix": "Chọn model có khả năng phù hợp (ví dụ xem ảnh hoặc dùng công cụ)."
+  },
+  "CLI_NOT_INSTALLED": {
+    "title": "Chưa cài ứng dụng trợ lý lập trình",
+    "fix": "Cài theo hướng dẫn rồi bấm Kiểm tra lại."
+  },
+  "CLI_NOT_LOGGED_IN": {
+    "title": "Bạn chưa đăng nhập trợ lý lập trình",
+    "fix": "Mở terminal, chạy trợ lý một lần và đăng nhập, rồi bấm Kiểm tra lại."
+  },
+  "CLI_QUOTA_EXCEEDED": {
+    "title": "Gói trợ lý lập trình của bạn đã dùng hết hạn mức",
+    "fix": "Đợi tới khi hạn mức được làm mới, hoặc chuyển bước này sang dùng API key."
+  },
+  "CLI_VERSION_UNSUPPORTED": {
+    "title": "Phiên bản trợ lý lập trình chưa được hỗ trợ",
+    "fix": "Cập nhật ứng dụng trợ lý lập trình lên bản được hỗ trợ."
+  },
+  "CLI_FAILED": {
+    "title": "Trợ lý lập trình dừng lại vì lỗi",
+    "fix": "Mở nhật ký của bước để xem chuyện gì đã xảy ra, rồi chạy lại."
+  },
+  "MCP_SERVER_UNAVAILABLE": {
+    "title": "Máy chủ công cụ đã kết nối không phản hồi",
+    "fix": "Mở cài đặt MCP để kiểm tra hoặc khởi động lại máy chủ."
+  },
+  "MCP_TOOL_DENIED": {
+    "title": "Một công cụ đã bị chặn",
+    "fix": "Nếu tin tưởng công cụ này, hãy cho phép nó trong cài đặt của bước."
+  },
+  "MCP_TOOL_FAILED": {
+    "title": "Một công cụ báo lỗi",
+    "fix": "Kiểm tra dữ liệu gửi cho công cụ trong nhật ký của bước rồi thử lại."
+  },
+  "WORKER_NOT_INSTALLED": {
+    "title": "Chưa cài tiện ích xử lý media",
+    "fix": "Mở mục Engine để cài tiện ích media, hoặc chọn cách chạy online cho bước này."
+  },
+  "ENGINE_NOT_INSTALLED": {
+    "title": "Chưa cài engine cho bước này",
+    "fix": "Bấm Cài đặt để thêm, hoặc chuyển bước về engine online mặc định."
+  },
+  "WORKER_CRASH": {
+    "title": "Tiện ích media dừng đột ngột",
+    "fix": "Chạy lại bước này. Nếu vẫn bị, thử file nhỏ hơn hoặc engine nhẹ hơn."
+  },
+  "FFMPEG_FAILED": {
+    "title": "Không xử lý được video hoặc âm thanh",
+    "fix": "Kiểm tra file mở xem bình thường được không, rồi thử lại."
+  },
+  "BUDGET_EXCEEDED": {
+    "title": "Lần chạy này đã chạm mức chi tiêu tối đa",
+    "fix": "Tăng ngân sách cho quy trình, hoặc chọn model rẻ hơn."
+  },
+  "RUN_CANCELLED": {
+    "title": "Lần chạy đã bị dừng",
+    "fix": "Chạy lại khi bạn sẵn sàng; các bước đã xong có thể được dùng lại."
+  },
+  "NODE_TIMEOUT": {
+    "title": "Một bước chạy quá lâu",
+    "fix": "Thử lại, hoặc cho bước này thêm thời gian trong phần cài đặt nâng cao."
+  },
+  "SECRET_MISSING": {
+    "title": "Một bước cần khoá hoặc mật khẩu chưa được lưu",
+    "fix": "Thêm nó trong Cài đặt → Bí mật, rồi chạy lại."
+  },
+  "API_KEY_INVALID": {
+    "title": "API key không hợp lệ",
+    "fix": "Kiểm tra lại key, hoặc tạo key mới trong mục API keys."
+  },
+  "API_SCOPE_DENIED": {
+    "title": "API key này không được phép làm việc đó",
+    "fix": "Tạo key có quyền cần thiết trong mục API keys."
+  },
+  "API_RATE_LIMITED": {
+    "title": "Gửi quá nhiều yêu cầu bằng API key này",
+    "fix": "Đợi một chút rồi thử lại, hoặc nâng giới hạn của key."
+  },
+  "INTERNAL_ERROR": {
+    "title": "AgentLoom gặp lỗi bên trong",
+    "fix": "Thử lại. Nếu vẫn bị, hãy báo lỗi kèm chi tiết trong Nhật ký chạy."
+  }
+}
