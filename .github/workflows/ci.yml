@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # agent/** = one branch per task (AGENTS.md §4 Git): checked on every push, before merging.
+    branches: [main, "agent/**"]
   pull_request:
 
 concurrency:
