@@ -28,7 +28,7 @@ _(nothing yet)_
 - 2026-11-28 · claude-code · Docs site is built in CI but not deployed yet; add GitHub Pages (set `site`/`base` in `apps/docs/astro.config.mjs`) when there is something for users to read. · `apps/docs`
 - 2026-11-28 · claude-code · `embeddings.vector` is raw float32 bytes; the sqlite-vec / pgvector index must come as its own migration with RAG (M5). · `packages/db/src/dialect/*/schema.ts`
 - 2026-11-28 · claude-code · `AGENTLOOM_AUTH=on` is set in Docker, but auth is not enforced yet (Studio login + API keys are M2). The only route today is the public health check, so nothing is exposed; auth must land before any data route ships in Docker. · `apps/server/src/create-app.ts`
-- 2026-11-28 · claude-code · App image is ~480 MB (full workspace + prod deps). Slim it down (e.g. `pnpm deploy`, drop sources) in M5-11. · `Dockerfile`
+- 2026-11-28 · claude-code · App image trimmed from ~480 MB to ~276 MB: fresh `--prod --filter agentloom...` install (plain `install --prod` kept dev packages in `node_modules/.pnpm`). Further slimming (drop sources, `pnpm deploy`) in M5-11. · `Dockerfile`
 
 - 2026-11-28 · claude-code · `RunEvent` and API DTOs are in `packages/schema` scope but not in M0-03; add them with M1-02 (events) / M1-09 + M2-12 (DTOs). · `packages/schema/AGENTS.md`
 - 2026-11-28 · claude-code · Vitest 5 no longer ignores `dist/`; test scripts pass an explicit `--dir` (now `vitest run --dir tests`, see `docs/CONVENTIONS.md §Tests`), and the lib `tsconfig.json` only includes `src` so tests are never emitted to `dist`. · `packages/schema/tsconfig.test.json`

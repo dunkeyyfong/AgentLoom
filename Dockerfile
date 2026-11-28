@@ -20,11 +20,14 @@ COPY . .
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     --mount=type=cache,id=pnpm-meta,target=/root/.cache/pnpm \
     pnpm install --prefer-offline --frozen-lockfile --store-dir /pnpm/store
-RUN pnpm build
-# Drop dev dependencies (TypeScript, Vitest, Biome…) from the final image.
+# Only the server/CLI graph; the docs site (apps/docs) is not part of the image.
+RUN pnpm turbo run build --filter=agentloom...
+# Fresh production-only install of the server/CLI graph. `install --prod` alone keeps dev packages
+# (TypeScript, Vitest, Biome, Astro…) in node_modules/.pnpm, so start from an empty node_modules.
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     --mount=type=cache,id=pnpm-meta,target=/root/.cache/pnpm \
-    pnpm install --prefer-offline --frozen-lockfile --prod --store-dir /pnpm/store
+    rm -rf node_modules apps/*/node_modules packages/*/node_modules \
+ && pnpm install --prefer-offline --frozen-lockfile --prod --filter "agentloom..." --store-dir /pnpm/store
 
 FROM node:22-bookworm-slim AS runtime
 ENV NODE_ENV=production \
