@@ -97,7 +97,9 @@ Use `docs/agent/TASK_TEMPLATE.md` when the human gives you a vague request: turn
 
 - Small, focused commits. Conventional Commits (`feat(engine): …`, `fix(providers): …`, `docs(spec): …`).
 - Never commit `.env`, credentials, model weights, or files under `~/.agentloom`.
-- Never push to `main` directly unless the human asked; use a branch `agent/<short-task-name>`.
+- **Every task gets its own branch** before the first edit, created from up-to-date `main`: `agent/<what-it-does>` in kebab-case (e.g. `agent/db-drizzle-schema`, `agent/docker-compose`). Never work or commit directly on `main`.
+- **Branch names never contain roadmap ids** (`M0-05`, `m1-02`, …). Put the id in the commit body / PR description instead. (Owner's rule, 2026-11-28.)
+- Never push to `main` and never merge a branch into `main` unless the human asked.
 
 ---
 
