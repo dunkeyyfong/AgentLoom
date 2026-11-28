@@ -1,0 +1,8 @@
+---
+description: AgentLoom project rules — always apply
+alwaysApply: true
+---
+
+Follow `AGENTS.md` at the repository root. It defines the source-of-truth hierarchy (ADR > specs > plan > code), the task protocol (read `docs/agent/PROGRESS.md` and the current milestone in `docs/ROADMAP.md` first), hard rules, and the Definition of Done.
+
+When editing files inside a package, also follow that package's nested `AGENTS.md`.
