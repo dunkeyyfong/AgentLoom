@@ -25,9 +25,9 @@ Estimates assume one full-time developer. Total ≈ 23 weeks.
 
 **Exit gate**
 
-- [ ] CI green on Linux, macOS, Windows
-- [ ] Workflow schema + expr have tests (≥ 90% line coverage in those two packages)
-- [ ] ADR-0006 and ADR-0002 status = Accepted
+- [x] CI green on Linux, macOS, Windows
+- [x] Workflow schema + expr have tests (≥ 90% line coverage in those two packages)
+- [x] ADR-0006 and ADR-0002 status = Accepted
 
 ---
 

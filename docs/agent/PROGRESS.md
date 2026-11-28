@@ -9,7 +9,7 @@ Rules:
 
 ## Current milestone
 
-**M0 — Foundation** (see `docs/ROADMAP.md`)
+**M1 — MVP: editor + sequential engine** (see `docs/ROADMAP.md`)
 
 ## In progress
 
@@ -54,3 +54,4 @@ _(nothing)_
 - 2026-11-28 · claude-code · M0-07 (branch `agent/docs-site-and-community-files`): docs site `apps/docs` (Astro Starlight, en default + vi/ja, 5 pages each: home, Docker, develop, concepts, contributing; built in CI), `CONTRIBUTING.md` (branch/merge rules, Conventional Commits, DCO sign-off per ADR-0002), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, private contact via GitHub), `SECURITY.md` (GitHub Security Advisories, 72 h) · `apps/docs`, repo root
 - 2026-11-28 · claude-code · M0-08 spike for ADR-0006: the same 5-node workflow (ForEach + Human review + Save) on a minimal own engine and on Mastra 1.86 workflows; one scenario test passed on both (SIGKILL mid-ForEach then per-item resume, review, cache hit, event `seq`, typed ports); lines of glue, speed, cold start, footprint and licenses written into ADR-0006. Spike code stayed on a throw-away branch, not merged (owner's request) · `docs/adr/0006-engine-own-vs-mastra.md`
 - 2026-11-28 · dunkeyyfong · ADR-0006 Accepted: option 1, own engine, no Mastra code anywhere in the product (hybrid rejected); specs, PLAN and AGENTS files updated · `docs/adr/0006-engine-own-vs-mastra.md`
+- 2026-11-28 · dunkeyyfong · M0 exit gate met and ticked: CI green on ubuntu/macos/windows (run 46157107989), schema + expr 99% line coverage, ADR-0002 + ADR-0006 Accepted · `docs/ROADMAP.md`
