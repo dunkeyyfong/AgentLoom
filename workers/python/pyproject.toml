@@ -1,0 +1,42 @@
+[project]
+name = "agentloom-worker"
+version = "0.0.0"
+description = "AgentLoom media worker: ASR, TTS, voice clone, separation, engine installer (docs/specs/media-worker.md)"
+readme = "AGENTS.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+agentloom-worker = "agentloom_worker.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+  "ruff>=0.9",
+  "mypy>=1.14",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.10"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "agentloom_worker"
+module-root = ""
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

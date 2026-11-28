@@ -1,0 +1,56 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/schema"
+    },
+    {
+      "path": "./packages/expr"
+    },
+    {
+      "path": "./packages/db"
+    },
+    {
+      "path": "./packages/engine"
+    },
+    {
+      "path": "./packages/providers"
+    },
+    {
+      "path": "./packages/cli-agents"
+    },
+    {
+      "path": "./packages/mcp"
+    },
+    {
+      "path": "./packages/sdk"
+    },
+    {
+      "path": "./packages/nodes-core"
+    },
+    {
+      "path": "./packages/nodes-media"
+    },
+    {
+      "path": "./packages/nodes-image"
+    },
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./packages/client"
+    },
+    {
+      "path": "./packages/react"
+    },
+    {
+      "path": "./apps/server"
+    },
+    {
+      "path": "./apps/cli"
+    },
+    {
+      "path": "./apps/web"
+    }
+  ]
+}

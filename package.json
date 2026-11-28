@@ -1,0 +1,28 @@
+{
+  "name": "agentloom-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc -b",
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
+    "depcruise": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "clean": "tsc -b --clean"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/node": "^22.20.7",
+    "dependency-cruiser": "^18.9.0",
+    "turbo": "^2.11.13",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

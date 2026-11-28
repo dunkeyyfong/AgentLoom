@@ -13,8 +13,8 @@ Estimates assume one full-time developer. Total ≈ 23 weeks.
 
 ## M0 — Foundation (weeks 1–2)
 
-- [ ] M0-01 Monorepo: pnpm workspaces, Turborepo, TS project references, Biome, `tsconfig.base.json` strict
-- [ ] M0-02 Package skeletons per `docs/ARCHITECTURE.md §2` (empty `src/index.ts`, `package.json`, nested `AGENTS.md` already provided)
+- [x] M0-01 Monorepo: pnpm workspaces, Turborepo, TS project references, Biome, `tsconfig.base.json` strict
+- [x] M0-02 Package skeletons per `docs/ARCHITECTURE.md §2` (empty `src/index.ts`, `package.json`, nested `AGENTS.md` already provided)
 - [ ] M0-03 `packages/schema`: workflow schema v1.0, port types, node definition, `AgentLoomError` + error codes — per `specs/workflow-schema.md`
 - [ ] M0-04 `packages/expr`: `{{ }}` parser + filters + reference extraction; property-based tests
 - [ ] M0-05 `packages/db`: Drizzle schema for all tables in `specs/workflow-schema.md §Tables`; migrations for SQLite + Postgres

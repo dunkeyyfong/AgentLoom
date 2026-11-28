@@ -1,0 +1,26 @@
+{
+  "name": "@agentloom/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "AgentLoom Studio (React + React Flow)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@agentloom/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@agentloom/schema": "workspace:*",
+    "@agentloom/client": "workspace:*",
+    "@agentloom/react": "workspace:*"
+  }
+}

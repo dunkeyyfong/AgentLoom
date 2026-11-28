@@ -1,0 +1,47 @@
+# deps & build
+node_modules/
+dist/
+*.tsbuildinfo
+.turbo/
+coverage/
+
+# env & secrets — never commit (AGENTS.md §4 Git)
+.env
+.env.*
+!.env.example
+*.pem
+credentials*.json
+
+# local data (default data dir is ~/.agentloom; this guards repo-local overrides)
+.agentloom/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# model weights & media scratch
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.gguf
+*.bin
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# playwright
+playwright-report/
+test-results/
+
+# editors & OS
+.DS_Store
+Thumbs.db
+.idea/
+*.swp

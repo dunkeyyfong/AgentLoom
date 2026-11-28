@@ -1,0 +1,25 @@
+{
+  "name": "@agentloom/cli-agents",
+  "version": "0.0.0",
+  "private": true,
+  "description": "CLI agent adapters: claude, codex, agy, gemini, opencode (spawn-only)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@agentloom/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@agentloom/schema": "workspace:*",
+    "@agentloom/providers": "workspace:*"
+  }
+}

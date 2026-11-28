@@ -1,0 +1,31 @@
+{
+  "name": "@agentloom/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Code-first SDK: defineWorkflow, defineAgent, AgentLoom",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@agentloom/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@agentloom/schema": "workspace:*",
+    "@agentloom/engine": "workspace:*",
+    "@agentloom/providers": "workspace:*",
+    "@agentloom/cli-agents": "workspace:*",
+    "@agentloom/mcp": "workspace:*",
+    "@agentloom/nodes-core": "workspace:*",
+    "@agentloom/nodes-media": "workspace:*",
+    "@agentloom/nodes-image": "workspace:*"
+  }
+}

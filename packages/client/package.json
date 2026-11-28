@@ -1,0 +1,24 @@
+{
+  "name": "@agentloom/client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Typed client for the AgentLoom public API (generated from OpenAPI)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@agentloom/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@agentloom/schema": "workspace:*"
+  }
+}

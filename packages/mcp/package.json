@@ -1,0 +1,24 @@
+{
+  "name": "@agentloom/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MCP hub (client) and MCP server exposing published workflows",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@agentloom/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@agentloom/schema": "workspace:*"
+  }
+}

@@ -24,6 +24,13 @@ _(nothing yet)_
 - 2026-11-28 · planning · ADR-0002 License: Apache-2.0 vs AGPL-3.0 for core · `docs/adr/0002-license.md`
 - 2026-11-28 · planning · ADR-0006 Own engine vs build on Mastra core — requires the 3-day spike task M0-08 · `docs/adr/0006-engine-own-vs-mastra.md`
 
+## Discovered
+
+- 2026-11-28 · claude-code · `docs/specs/code-sdk.md` imports node factories from `@agentloom/nodes`, but `docs/ARCHITECTURE.md` has no such package (only `nodes-core`/`nodes-media`/`nodes-image`). Decide before M5-01: facade package or re-export from `@agentloom/core`. · `docs/specs/code-sdk.md:20`
+- 2026-11-28 · claude-code · Tooling requires Node ≥ 22.12 (Vite/Vitest 5); root `engines.node` set to `>=22.12`. TypeScript pinned to 6.0.x because TS 7 (native) has no classic compiler API, which dependency-cruiser needs. · `package.json`
+
 ## Done
 
 - 2026-11-28 · planning · Master plan written (Vietnamese Claude Doc) and condensed into `docs/PLAN.md`, specs, ADRs, agent instruction files
+- 2026-11-28 · claude-code · M0-01 Monorepo: pnpm workspaces, Turborepo, TS project references (`tsc -b`), Biome, strict `tsconfig.base.json` · `package.json`, `turbo.json`, `tsconfig.base.json`, `biome.json`
+- 2026-11-28 · claude-code · M0-02 Package skeletons for all 14 packages + 3 apps (`src/index.ts`, `package.json`, `tsconfig.json` with references per ARCHITECTURE §2) and `workers/python` (uv, ruff, mypy strict, pytest) · `packages/*`, `apps/*`, `workers/python`

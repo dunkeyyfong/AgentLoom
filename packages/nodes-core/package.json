@@ -1,0 +1,27 @@
+{
+  "name": "@agentloom/nodes-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Core nodes: trigger, input, AI, logic, data, file, output",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@agentloom/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@agentloom/schema": "workspace:*",
+    "@agentloom/sdk": "workspace:*",
+    "@agentloom/providers": "workspace:*",
+    "@agentloom/mcp": "workspace:*"
+  }
+}
