@@ -75,6 +75,13 @@ module.exports = {
         pathNot: "node_modules/zod/",
       },
     },
+    {
+      name: "expr-browser-safe",
+      comment: "packages/expr runs in Studio too (extractRefs): no Node built-ins outside tests",
+      severity: "error",
+      from: { path: "^packages/expr/", pathNot: "(^packages/[^/]+/tests/|/vitest\\.config\\.ts$)" },
+      to: { dependencyTypes: ["core"] },
+    },
     ...layerRules,
   ],
   options: {

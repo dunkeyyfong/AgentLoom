@@ -11,6 +11,9 @@
       "path": "./packages/expr"
     },
     {
+      "path": "./packages/expr/tsconfig.test.json"
+    },
+    {
       "path": "./packages/db"
     },
     {

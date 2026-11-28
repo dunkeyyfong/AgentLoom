@@ -124,6 +124,67 @@ A target port accepts at most one edge unless the node type declares `multiple: 
 - Implementation: hand-written parser in `packages/expr`; no `eval`/`Function`.
 - `extractRefs(template)` returns referenced nodes for dependency checks and Studio highlighting.
 
+### Details (clarified in M0-04)
+
+**API** (`packages/expr`, browser-safe):
+
+- `parseTemplate(source)` → `{ ok, template } | { ok: false, error }`. It never throws.
+- `renderTemplate(template | source, scope, { timeZone })` renders one template.
+- `renderJson(config, scope)` renders every string inside a node config.
+- `extractRefs(template)` returns refs with `span` offsets.
+- `extractJsonRefs(config)` returns `{ refs (with field), errors }` and collects every error.
+- `referencedNodeIds(refs)` returns the distinct node ids.
+
+**Grammar** inside `{{ … }}` (whitespace optional):
+
+```
+expr    := ( path | literal ) ( "|" filter )*
+path    := ROOT ( "." IDENT | "[" INT "]" | "[" STRING "]" )*
+filter  := IDENT ( "(" [ literal ( "," literal )* ] ")" )?
+literal := STRING | NUMBER | true | false | null      // STRING: '…' or "…", escapes \\ \' \" \n \t
+```
+
+- Filter arguments are literals only; a path cannot be an argument.
+- List items use `[0]`, never `.0`. Indices are non-negative integers.
+- A literal `{{` in text is written `{{ "{{" }}`. A `}}` inside a string literal does not close the expression. There is no backslash escape in plain text.
+
+**Root shapes:**
+
+- `inputs.<key>` and `nodes.<id>.output.<port>…`: `<key>`, `<id>` and `<port>` follow the identifier rule in §7.
+- `vars.<key>` or `vars["any key"]`.
+- `item…` takes any path.
+- `index` takes no path.
+- `run.id` and `run.startedAt` only.
+- `env.<NAME>` where `NAME` matches `^[A-Z_][A-Z0-9_]*$`.
+
+**Parse-time errors:**
+
+- Another root or shape → `EXPR_UNKNOWN_REF`.
+- Bad syntax, an unknown filter, or a wrong argument count or type → `EXPR_SYNTAX`.
+- Both carry `details: { offset, line, column, length }`. `renderJson` and `extractJsonRefs` also add `details.field` (e.g. `"args.url"`).
+- The engine compiler checks ancestry (`EXPR_NOT_ANCESTOR`), `item`/`index` outside a ForEach, and that `env` names are exposed.
+
+**Evaluation** never throws:
+
+- Lookups read only own properties of objects and arrays. `__proto__`, `constructor`, `.length` etc. resolve to `undefined`.
+- A missing value is `undefined`.
+- "Exactly one expression" means the whole string is one `{{ … }}`, with no surrounding whitespace.
+- In mixed text, values are stringified this way: strings as-is; numbers/booleans via `String()`; `null`/`undefined` become `""`; objects and arrays become compact JSON.
+
+**Filters** coerce their input instead of failing:
+
+| Filter                     | Behaviour                                                                                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `json(indent?)`            | `JSON.stringify` (`undefined` → `"null"`)                                                                                                                                                  |
+| `trim` / `upper` / `lower` | on the stringified input                                                                                                                                                                   |
+| `truncate(n)`              | first `n` Unicode code points, no ellipsis                                                                                                                                                 |
+| `join(sep = ", ")`         | joins a list (items stringified); other values are stringified                                                                                                                             |
+| `default(v)`               | `v` when the input is `undefined`, `null` or `""`                                                                                                                                          |
+| `length`                   | code points of a string, items of a list, keys of an object, else `0`                                                                                                                      |
+| `date(fmt?)`               | input: ISO string, epoch ms or Date. No `fmt` → ISO 8601 UTC. Tokens `YYYY MM DD HH mm ss SSS` in the render `timeZone` (default `UTC`; the engine passes the user's zone). Invalid → `""` |
+| `first` / `last`           | first/last item of a list or code point of a string, else `undefined`                                                                                                                      |
+| `pick(a, b, …)`            | object with only those own keys, else `undefined`                                                                                                                                          |
+
 ## 5. Example
 
 ```json
