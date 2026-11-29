@@ -18,6 +18,7 @@ import { executeRun } from "./run/execute-run.js";
 import { loadPlan } from "./run/load-plan.js";
 import { RunNotifier } from "./run/run-notifier.js";
 import type { RunStore } from "./run-store.js";
+import type { SecretStore } from "./secret-store.js";
 import type { StartRunRequest } from "./start-run-request.js";
 import type { WorkflowSource } from "./workflow-source.js";
 
@@ -30,6 +31,8 @@ export interface EngineOptions {
   store: RunStore;
   queue: JobQueue;
   workflows: WorkflowSource;
+  /** Encrypted secrets for `ctx.secrets` (`createSqliteSecretStore`). */
+  secrets?: SecretStore;
   /** Model providers for `ctx.llm` (`packages/providers` registry). */
   providers?: ModelProviderResolver;
   /** Node output cache (execution-engine §4); without it nothing is cached. */
@@ -113,6 +116,7 @@ export function createEngine(opts: EngineOptions): Engine {
     store,
     cache: opts.cache,
     providers: opts.providers,
+    secrets: opts.secrets,
     workflows: opts.workflows,
     clock,
     newId,

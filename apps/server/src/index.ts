@@ -11,5 +11,13 @@ export {
   loadConfig,
   ServerConfig,
 } from "./load-config.js";
-export { type RunningServer, startServer } from "./start-server.js";
+export {
+  type Keychain,
+  MASTER_KEY_FILE,
+  type MasterKeyResult,
+  type MasterKeySource,
+  resolveMasterKey,
+} from "./master-key.js";
+export { createOsKeychain } from "./os-keychain.js";
+export { type RunningServer, type StartOptions, startServer } from "./start-server.js";
 export { SERVER_VERSION } from "./version.js";
