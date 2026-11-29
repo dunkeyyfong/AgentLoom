@@ -208,6 +208,21 @@ export function runtimeTypes(calls: string[]): RuntimeType[] {
       },
     },
     {
+      // Structured output through ctx.llm.generateObject with the schema from its config.
+      type: "ai.extract",
+      inputs: { text: { type: "text" } },
+      outputs: { data: { type: "json" }, attempts: { type: "json" } },
+      config: z.object({ schema: z.record(z.string(), z.unknown()) }),
+      run: async (a) => {
+        calls.push(`${a.ctx.nodeId}@${a.ctx.model ?? "-"}`);
+        const r = await a.ctx.llm.generateObject({
+          messages: [{ role: "user", content: String(a.inputs.text ?? "") }],
+          outputSchema: a.config.schema as JsonObject,
+        });
+        return { data: r.object as JsonObject, attempts: r.attempts };
+      },
+    },
+    {
       type: "input.text",
       outputs: { text: { type: "text" } },
       config: z.object({ value: z.string().default("") }),

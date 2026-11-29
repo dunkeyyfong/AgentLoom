@@ -18,7 +18,9 @@ export function node(id: string, type: string, opts: NodeOpts = {}) {
     config: opts.config ?? {},
     ...(opts.parentId ? { parentId: opts.parentId } : {}),
     ...(opts.disabled ? { disabled: true } : {}),
-    ...(opts.provider ? { provider: { ref: opts.provider } } : {}),
+    ...(opts.provider
+      ? { provider: { ref: opts.provider } as { ref: string; fallback?: string[] } }
+      : {}),
   };
 }
 

@@ -5,6 +5,8 @@ export default defineConfig({
     // PGlite (in-process Postgres) runs every migration per test file; Windows CI runners need
     // well over the 5 s default (every-table timed out there on 2026-11-29).
     testTimeout: 30_000,
+    // beforeAll creates PGlite and runs migrations: 10 s default was too short on Windows CI.
+    hookTimeout: 60_000,
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
