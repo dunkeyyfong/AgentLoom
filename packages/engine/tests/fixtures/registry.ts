@@ -42,6 +42,7 @@ function registered(t: FakeType): RegisteredNodeType {
   });
   return {
     meta,
+    run: async () => ({}),
     parseConfig(value) {
       const r = config.safeParse(value);
       if (r.success) return { ok: true, config: r.data as JsonObject };

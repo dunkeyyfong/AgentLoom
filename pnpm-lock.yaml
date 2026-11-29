@@ -342,6 +342,9 @@ importers:
       '@agentloom/schema':
         specifier: workspace:*
         version: link:../schema
+      drizzle-orm:
+        specifier: ^0.45.4
+        version: 0.45.4(@electric-sql/pglite@0.6.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)
     devDependencies:
       fast-check:
         specifier: ^4.11.0

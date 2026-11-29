@@ -40,7 +40,7 @@ const pgTables = new Map(
 describe("schema matches workflow-schema.md §6", () => {
   const spec = specTables();
 
-  it("lists 16 tables in spec order", () => {
+  it("lists 17 tables in spec order", () => {
     expect([...spec.keys()]).toEqual([...TABLE_NAMES]);
   });
 

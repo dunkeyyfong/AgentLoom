@@ -7,6 +7,10 @@
     "title": "This workflow was made with a newer version",
     "fix": "Update AgentLoom, then open the file again."
   },
+  "INPUT_INVALID": {
+    "title": "Some of the starting values are missing or wrong",
+    "fix": "Fill in every required field of the run form, using the kind of value each one asks for (text, a list, a file…)."
+  },
   "NODE_TYPE_MISSING": {
     "title": "A step uses a block that is not installed",
     "fix": "Install the plugin that provides it, or replace the step with another block."

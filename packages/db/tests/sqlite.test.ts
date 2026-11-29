@@ -1,8 +1,10 @@
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import { openSqlite, type SqliteDatabase } from "../src/dialect/sqlite/open-sqlite.js";
 import * as t from "../src/dialect/sqlite/schema.js";
+import { migrationsDir } from "../src/migrations-dir.js";
 import { TABLE_NAMES } from "../src/table-names.js";
 import { tempDir } from "./helpers.js";
 
@@ -113,7 +115,8 @@ describe("openSqlite", () => {
     const migrations = opened.client
       .prepare("select count(*) as n from __drizzle_migrations")
       .get();
-    expect(migrations).toEqual({ n: 1 });
+    const shipped = readdirSync(migrationsDir("sqlite")).filter((f) => f.endsWith(".sql"));
+    expect(migrations).toEqual({ n: shipped.length });
     expect(await opened.db.select().from(t.runs)).toHaveLength(1);
   });
 
