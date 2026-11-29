@@ -10,11 +10,13 @@ import {
   type PortSpec,
 } from "@agentloom/schema";
 import { z } from "zod";
+import type { CacheStore } from "../../src/cache-store.js";
 import type { Clock } from "../../src/clock.js";
 import { createEngine, type Engine, type EngineOptions } from "../../src/create-engine.js";
 import type { JobQueue } from "../../src/job-queue.js";
 import type { NodeRegistry, NodeRunArgs, RegisteredNodeType } from "../../src/node-registry.js";
 import type { RunStore } from "../../src/run-store.js";
+import { createSqliteCacheStore } from "../../src/sqlite-cache-store.js";
 import { createSqliteJobQueue } from "../../src/sqlite-job-queue.js";
 import { createSqliteRunStore } from "../../src/sqlite-run-store.js";
 import type { WorkflowSource } from "../../src/workflow-source.js";
@@ -71,6 +73,8 @@ interface RuntimeType {
   outputs?: Record<string, PortSpec>;
   body?: ContainerBody;
   config?: z.ZodObject;
+  sideEffects?: boolean;
+  cacheable?: boolean;
   run?: (args: NodeRunArgs) => Promise<Record<string, unknown>>;
 }
 
@@ -88,8 +92,8 @@ function registered(t: RuntimeType): RegisteredNodeType {
     ...(t.body ? { body: t.body } : {}),
     configSchema: z.toJSONSchema(config) as unknown as JsonObject,
     resources: [],
-    sideEffects: false,
-    cacheable: true,
+    sideEffects: t.sideEffects ?? false,
+    cacheable: t.cacheable ?? true,
     localOnly: false,
     suggestNext: [],
     examples: [{ title: "default", config: {} }],
@@ -162,6 +166,7 @@ export function runtimeTypes(calls: string[]): RuntimeType[] {
     },
     {
       type: "file.save",
+      sideEffects: true,
       inputs: { content: { type: "any", required: true } },
       outputs: { saved: { type: "any" } },
       run: tracked(async (a) => ({ saved: a.inputs.content })),
@@ -197,6 +202,7 @@ export function runtimeTypes(calls: string[]): RuntimeType[] {
     },
     {
       type: "test.boom",
+      inputs: { text: { type: "any" } },
       outputs: { text: { type: "text" } },
       config: z.object({ plain: z.boolean().default(false) }),
       run: async (a) => {
@@ -217,7 +223,14 @@ export function runtimeTypes(calls: string[]): RuntimeType[] {
       },
     },
     {
+      type: "test.random",
+      cacheable: false,
+      outputs: { value: { type: "json" } },
+      run: tracked(async () => ({ value: 4 })),
+    },
+    {
       type: "test.tick",
+      cacheable: false, // returns its own node id
       inputs: { in: { type: "any", multiple: true } },
       outputs: { out: { type: "any" } },
       run: tracked(async (a) => ({ out: a.ctx.nodeId })),
@@ -254,8 +267,9 @@ export interface Harness {
   store: RunStore;
   queue: JobQueue;
   engine: Engine;
-  /** Saves a workflow document (version 1) the engine can start. */
-  save(doc: { id: string } & Record<string, unknown>): void;
+  cache: CacheStore;
+  /** Saves a workflow document as version 1, or as the draft (version 0). */
+  save(doc: { id: string } & Record<string, unknown>, opts?: { draft?: boolean }): void;
   newEngine(extra?: Partial<EngineOptions>): Engine;
   close(): Promise<void>;
 }
@@ -269,11 +283,13 @@ export function harness(extra: Partial<EngineOptions> = {}): Harness {
   const newId = () => `id${++n}`;
   const store = createSqliteRunStore(db, { clock });
   const queue = createSqliteJobQueue(db, { clock, newId });
+  const cache = createSqliteCacheStore(db, { clock });
   const docs = new Map<string, unknown>();
   const workflows: WorkflowSource = {
     load: async (id, version) => {
-      const doc = docs.get(id);
-      return doc === undefined ? undefined : { doc, version: version === "draft" ? 0 : 1 };
+      const v = version === "draft" || version === 0 ? 0 : 1;
+      const doc = docs.get(`${id}@${v}`) ?? (v === 0 ? docs.get(`${id}@1`) : undefined);
+      return doc === undefined ? undefined : { doc, version: v };
     },
   };
   const newEngine = (more: Partial<EngineOptions> = {}) =>
@@ -282,6 +298,7 @@ export function harness(extra: Partial<EngineOptions> = {}): Harness {
       store,
       queue,
       workflows,
+      cache,
       clock,
       newId,
       workerId: "w1",
@@ -294,9 +311,10 @@ export function harness(extra: Partial<EngineOptions> = {}): Harness {
     calls,
     store,
     queue,
+    cache,
     engine: newEngine(),
-    save(doc) {
-      docs.set(doc.id, doc);
+    save(doc, opts = {}) {
+      docs.set(`${doc.id}@${opts.draft ? 0 : 1}`, doc);
       db.db
         .insert(sqliteSchema.workflows)
         .values({ id: doc.id, name: doc.id, json: {} })

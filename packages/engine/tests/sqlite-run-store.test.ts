@@ -22,6 +22,7 @@ describe("SQLite run store", () => {
       version: 1,
       trigger: "api",
       inputs: {},
+      usePins: false,
       apiKeyId: undefined as never,
     });
     for (let i = 0; i < 5; i++)
@@ -39,6 +40,7 @@ describe("SQLite run store", () => {
       version: 2,
       trigger: "cli",
       inputs: { a: 1 },
+      usePins: true,
     });
     await store.startNodeRun({ id: "x1", runId: "r", nodeId: "x", attempt: 1 });
     await store.finishNodeRun(

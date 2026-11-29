@@ -84,6 +84,8 @@ export const runs = sqliteTable(
     startedAt: timestamp("started_at").notNull().$defaultFn(now),
     finishedAt: timestamp("finished_at"),
     errorCode: text("error_code"),
+    /** Pinned outputs apply to this run (Studio runs; API runs with `usePins`). */
+    usePins: integer("use_pins", { mode: "boolean" }).notNull().default(false),
   },
   (t) => [index("runs_workflow_started_idx").on(t.workflowId, t.startedAt)],
 );

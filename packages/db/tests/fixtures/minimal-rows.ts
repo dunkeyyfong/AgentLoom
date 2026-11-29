@@ -68,7 +68,7 @@ export const EXPECTED_DEFAULTS: Partial<Record<TableName, Record<string, unknown
   workflows: { currentVersion: 1, tags: [] },
   workflow_versions: { published: false, note: null },
   api_keys: { scopesJson: [], allowedOriginsJson: [], revokedAt: null },
-  runs: { costUsd: 0, tokensIn: 0, tokensOut: 0, finishedAt: null },
+  runs: { costUsd: 0, tokensIn: 0, tokensOut: 0, finishedAt: null, usePins: false },
   node_runs: { attempt: 1, tokensIn: 0, costUsd: 0 },
   jobs: { attempts: 0, lockedBy: null },
   cache: { artifactIds: [] },

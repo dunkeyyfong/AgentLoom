@@ -53,6 +53,7 @@ export function createSqliteRunStore(
           status: "queued",
           trigger: run.trigger,
           inputsJson: run.inputs,
+          usePins: run.usePins,
           ...(run.apiKeyId ? { apiKeyId: run.apiKeyId } : {}),
           startedAt: new Date(clock.now()),
         })
@@ -69,6 +70,7 @@ export function createSqliteRunStore(
         status: r.status as RunStatus,
         trigger: r.trigger,
         inputs: r.inputsJson as Record<string, JsonValue>,
+        usePins: r.usePins,
         startedAt: r.startedAt.getTime(),
       };
       if (r.outputsJson !== null) record.outputs = r.outputsJson;
@@ -89,6 +91,25 @@ export function createSqliteRunStore(
         .run();
     },
 
+    async finishRun(id, status, patch = {}) {
+      return db.transaction((tx) => {
+        tx.update(t.runs)
+          .set({
+            status,
+            finishedAt: new Date(clock.now()),
+            ...(patch.outputs === undefined ? {} : { outputsJson: patch.outputs }),
+            ...(patch.errorCode === undefined ? {} : { errorCode: patch.errorCode }),
+          })
+          .where(eq(t.runs.id, id))
+          .run();
+        return append(tx, id, {
+          type: "run.finished",
+          status,
+          ...(patch.outputs === undefined ? {} : { outputs: patch.outputs }),
+        });
+      });
+    },
+
     async startNodeRun(nr) {
       db.insert(t.nodeRuns)
         .values({ ...nr, status: "running", startedAt: new Date(clock.now()) })
@@ -107,6 +128,7 @@ export function createSqliteRunStore(
           .set({
             status: result.status,
             outputJson: result.output ?? null,
+            ...(result.inputHash ? { inputHash: result.inputHash } : {}),
             ...(result.error
               ? { errorCode: result.error.code, errorJson: result.error as unknown as JsonValue }
               : {}),

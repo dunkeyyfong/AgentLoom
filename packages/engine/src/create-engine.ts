@@ -1,20 +1,20 @@
 import {
   AgentLoomError,
-  type JsonObject,
   type JsonValue,
   matchesPortType,
-  parseWorkflow,
   type RunEvent,
   type Workflow,
 } from "@agentloom/schema";
+import type { CacheStore } from "./cache-store.js";
 import { type Clock, sleep, systemClock } from "./clock.js";
 import type { CompileOptions } from "./compile-options.js";
-import { compileWorkflow, isCompileErrors } from "./compile-workflow.js";
 import type { EngineLogger } from "./engine-logger.js";
 import { noopLogger } from "./engine-logger.js";
 import type { JobQueue, LeasedJob } from "./job-queue.js";
 import type { NodeRegistry } from "./node-registry.js";
+import { type RerunOptions, rerunFrom } from "./rerun-from.js";
 import { executeRun } from "./run/execute-run.js";
+import { loadPlan } from "./run/load-plan.js";
 import { RunNotifier } from "./run/run-notifier.js";
 import type { RunStore } from "./run-store.js";
 import type { StartRunRequest } from "./start-run-request.js";
@@ -29,6 +29,8 @@ export interface EngineOptions {
   store: RunStore;
   queue: JobQueue;
   workflows: WorkflowSource;
+  /** Node output cache (execution-engine §4); without it nothing is cached. */
+  cache?: CacheStore;
   clock?: Clock;
   newId?: () => string;
   log?: EngineLogger;
@@ -40,12 +42,11 @@ export interface EngineOptions {
   pollMs?: number;
 }
 
-/**
- * The engine API (execution-engine §2). `resume` (human review) and `rerunFrom` arrive with
- * their milestones (M3, M1-03).
- */
+/** The engine API (execution-engine §2). `resume` (human review) arrives with M3. */
 export interface Engine {
   start(req: StartRunRequest): Promise<{ runId: string }>;
+  /** New run from `nodeId`: earlier results are reused, `overrides` replace upstream outputs. */
+  rerunFrom(runId: string, nodeId: string, opts?: RerunOptions): Promise<{ runId: string }>;
   events(
     runId: string,
     opts?: { sinceSeq?: number; signal?: AbortSignal },
@@ -105,6 +106,7 @@ export function createEngine(opts: EngineOptions): Engine {
   const deps = {
     registry: opts.registry,
     store,
+    cache: opts.cache,
     workflows: opts.workflows,
     clock,
     newId,
@@ -127,11 +129,7 @@ export function createEngine(opts: EngineOptions): Engine {
     keepLease();
     const done = executeRun(deps, job.runId, controller.signal).catch(async (err: unknown) => {
       log.error("run crashed", { runId: job.runId, err: String(err) });
-      await store.setRunStatus(job.runId, "failed", {
-        errorCode: "INTERNAL_ERROR",
-        finished: true,
-      });
-      await store.appendEvent(job.runId, { type: "run.finished", status: "failed" });
+      await store.finishRun(job.runId, "failed", { errorCode: "INTERNAL_ERROR" });
       notifier.notify(job.runId);
     });
     active.set(job.runId, { controller, done });
@@ -146,28 +144,8 @@ export function createEngine(opts: EngineOptions): Engine {
 
   return {
     async start(req) {
-      const loaded = await opts.workflows.load(req.workflowId, req.version ?? "latest");
-      if (!loaded) {
-        throw new AgentLoomError({
-          code: "NOT_FOUND",
-          message: `Workflow '${req.workflowId}' (${req.version ?? "latest"}) not found`,
-          details: { workflowId: req.workflowId },
-        });
-      }
-      const plan = compileWorkflow(loaded.doc, opts.registry, {
-        ...opts.compile,
-        version: loaded.version,
-      });
-      if (isCompileErrors(plan)) {
-        throw new AgentLoomError({
-          code: "WORKFLOW_INVALID",
-          message: `The workflow has ${plan.length} problem(s): ${plan.map((e) => e.code).join(", ")}`,
-          details: { errors: plan.map((e) => e.toJSON() as unknown as JsonObject) },
-        });
-      }
-      const parsed = parseWorkflow(loaded.doc);
-      if (!parsed.ok) throw parsed.error; // compile succeeded, so this cannot happen
-      const inputs = resolveInputs(parsed.workflow, req.inputs);
+      const loaded = await loadPlan(deps, req.workflowId, req.version ?? "latest");
+      const inputs = resolveInputs(loaded.workflow, req.inputs);
       const runId = newId();
       await store.createRun({
         id: runId,
@@ -175,11 +153,16 @@ export function createEngine(opts: EngineOptions): Engine {
         version: loaded.version,
         trigger: req.trigger,
         inputs,
+        // Studio runs use pins; other triggers only when asked (execution-engine §4).
+        usePins: req.usePins ?? req.trigger === "manual",
         ...(req.apiKeyId ? { apiKeyId: req.apiKeyId } : {}),
       });
       await queue.enqueue(runId);
       return { runId };
     },
+
+    rerunFrom: (runId, nodeId, o) =>
+      rerunFrom({ ...deps, queue, now: () => clock.now() }, runId, nodeId, o),
 
     async *events(runId, o = {}) {
       let last = o.sinceSeq ?? 0;
@@ -214,8 +197,7 @@ export function createEngine(opts: EngineOptions): Engine {
         throw new AgentLoomError({ code: "NOT_FOUND", message: `Run '${runId}' not found` });
       if (TERMINAL.has(run.status)) return;
       await queue.cancelRun(runId);
-      await store.setRunStatus(runId, "cancelled", { finished: true });
-      await store.appendEvent(runId, { type: "run.finished", status: "cancelled" });
+      await store.finishRun(runId, "cancelled");
       notifier.notify(runId);
     },
 

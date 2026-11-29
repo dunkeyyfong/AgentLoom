@@ -1,0 +1,1 @@
+ALTER TABLE `runs` ADD `use_pins` integer DEFAULT false NOT NULL;
