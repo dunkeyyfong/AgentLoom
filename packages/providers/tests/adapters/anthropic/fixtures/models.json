@@ -1,0 +1,7 @@
+{
+  "data": [
+    { "type": "model", "id": "claude-sonnet-4-5", "display_name": "Claude Sonnet 4.5" },
+    { "type": "model", "id": "other-model" }
+  ],
+  "has_more": false
+}

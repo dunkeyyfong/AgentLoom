@@ -111,6 +111,37 @@ Rules:
 - **Capabilities.** They are conservative: text only until `listModels` reports more. OpenRouter listings give modalities, `supported_parameters` (`tools`, `structured_outputs`), `context_length` and per-token prices (→ per MTok).
 - **Health.** `healthCheck` = `GET /models` with a 5 s timeout.
 
+**Details (clarified in M1-06): native adapters.** Both share the HTTP client and error table above. Every stream event is Zod-validated, and the key is masked in every error.
+
+- **Anthropic** (`createAnthropicProvider`).
+  - **Request.** `POST {https://api.anthropic.com/v1}/messages` with headers `x-api-key` and `anthropic-version: 2023-06-01`. `max_tokens` is required by the API (default 4096).
+    - `system` text and `system` messages join the `system` field.
+    - Consecutive turns of one role are merged, so turns alternate.
+    - Image parts become base64 `image` blocks; assistant `toolCalls` become `tool_use` blocks; `tool` messages become user `tool_result` blocks.
+    - `outputSchema` is not sent: there is no native JSON-schema output (`jsonSchema: false`; structured output prompts and parses, M1-07).
+  - **Stream.**
+    - `message_start` / `message_delta` give the usage.
+    - `text_delta` → `text-delta`. `input_json_delta` is collected per tool-use block and parsed into `tool-call` events after `message_stop`.
+    - An `error` event (`overloaded_error` → treated as 529) uses the table.
+    - Unknown event types are ignored. A stream without `message_stop` → `PROVIDER_INVALID_OUTPUT`.
+  - **Errors.** 529 → `PROVIDER_UNAVAILABLE`; "credit balance is too low" → `PROVIDER_QUOTA`.
+  - **Capabilities.** `claude-*` models have `vision` and `tools`.
+- **Gemini** (`createGeminiProvider`).
+  - **Request.** `POST {https://generativelanguage.googleapis.com/v1beta}/models/{model}:streamGenerateContent?alt=sse`. The key goes in the `x-goog-api-key` header, never in the URL.
+    - Roles become `user` / `model`; images and audio go as `inlineData`; tool calls as `functionCall`.
+    - A tool result becomes a `functionResponse` named after the call it answers. Gemini matches by name, so the name comes from the earlier `toolCalls` id, else the id is used.
+    - System text goes in `systemInstruction`; tools in `functionDeclarations`.
+    - `generationConfig` carries `temperature`, `maxOutputTokens`, and for `outputSchema`, `responseMimeType: application/json` + `responseJsonSchema`.
+  - **Stream.**
+    - Each SSE event is a `GenerateContentResponse`. Text parts → `text-delta`. `functionCall` parts → `tool-call` with generated ids `call_<n>`, since Gemini sends none.
+    - The last `usageMetadata` gives the usage.
+    - `finishReason` `SAFETY` / `PROHIBITED_CONTENT` / `RECITATION` / `BLOCKLIST` / `SPII` → a `log` warning, then `done` with the text so far.
+    - An `error` object in the stream uses the table. An empty stream → `PROVIDER_INVALID_OUTPUT`.
+  - **Errors.**
+    - A 400 "API key not valid" → `PROVIDER_AUTH`.
+    - 429 / `RESOURCE_EXHAUSTED` → `PROVIDER_RATE_LIMIT`, with `retryAfterMs` taken from `details[].retryDelay` (else `Retry-After`). It is `PROVIDER_QUOTA` instead when the message names a daily or billing limit ("per day", "billing", "limit: 0").
+  - **Models and capabilities.** `listModels` keeps models with `generateContent`; the `id` drops the `models/` prefix. `gemini-*` models have `vision`, `audioIn`, `tools` and `jsonSchema`, plus `contextTokens` = `inputTokenLimit`. Other models stay conservative.
+
 ## 3. Model references and defaults
 
 - `ModelRef = providerId:model`. `"default"` = app default model chosen in the wizard.
