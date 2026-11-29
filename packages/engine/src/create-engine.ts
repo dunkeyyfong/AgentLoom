@@ -1,6 +1,7 @@
 import {
   AgentLoomError,
   type JsonValue,
+  type ModelProviderResolver,
   matchesPortType,
   type RunEvent,
   type Workflow,
@@ -29,6 +30,8 @@ export interface EngineOptions {
   store: RunStore;
   queue: JobQueue;
   workflows: WorkflowSource;
+  /** Model providers for `ctx.llm` (`packages/providers` registry). */
+  providers?: ModelProviderResolver;
   /** Node output cache (execution-engine §4); without it nothing is cached. */
   cache?: CacheStore;
   clock?: Clock;
@@ -109,6 +112,7 @@ export function createEngine(opts: EngineOptions): Engine {
     registry: opts.registry,
     store,
     cache: opts.cache,
+    providers: opts.providers,
     workflows: opts.workflows,
     clock,
     newId,

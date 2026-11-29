@@ -4,6 +4,7 @@ import {
   formatIssuePath,
   type JsonObject,
   JsonValue,
+  type ModelProviderResolver,
   type ModelRef,
   type NodeInstance,
   parseWorkflow,
@@ -17,6 +18,7 @@ import { type Clock, sleep } from "../clock.js";
 import type { CompileOptions } from "../compile-options.js";
 import { compileWorkflow, isCompileErrors } from "../compile-workflow.js";
 import type { EngineLogger } from "../engine-logger.js";
+import { createLlmFacade } from "../llm-facade.js";
 import type { NodeRegistry } from "../node-registry.js";
 import type { RunRecord, RunStore } from "../run-store.js";
 import type { WorkflowSource } from "../workflow-source.js";
@@ -28,6 +30,8 @@ import { DEFAULT_NODE_TIMEOUT_MS, runNode } from "./run-node.js";
 export interface ExecuteDeps {
   registry: NodeRegistry;
   store: RunStore;
+  /** Providers for `ctx.llm`; absent = every `ctx.llm` call fails as unavailable. */
+  providers?: ModelProviderResolver | undefined;
   /** Jitter source for retry backoff. */
   random: () => number;
   /** Node output cache; absent = nothing is cached. */
@@ -367,12 +371,20 @@ async function attemptOnce(
     const result = await runNode(
       type,
       { inputs, config: parsed.config },
-      {
+      (nodeSignal) => ({
         runId,
         nodeId: node.id,
         attempt,
+        signal: nodeSignal,
         ...(model ? { model } : {}),
         log: deps.log.child({ runId, nodeId: node.id, attempt }),
+        llm: createLlmFacade({
+          model,
+          providers: deps.providers,
+          signal: nodeSignal,
+          nodeId: node.id,
+          push,
+        }),
         progress: (fraction, message) =>
           push({
             type: "node.progress",
@@ -386,8 +398,9 @@ async function attemptOnce(
               ? { type: "node.text_delta", nodeId: node.id, text: e.text }
               : { type: "node.log", nodeId: node.id, level: e.level, message: e.message },
           ),
-      },
+      }),
       {
+        nodeId: node.id,
         timeoutMs: node.timeoutMs ?? wf.defaults?.timeoutMs ?? DEFAULT_NODE_TIMEOUT_MS,
         runSignal: signal,
         clock,
