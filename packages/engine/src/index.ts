@@ -1,6 +1,7 @@
 // @agentloom/engine — Workflow compiler, scheduler, SQLite queue, checkpoint, cache, retry.
 // Public surface is re-exported from this file only.
 
+export type { CacheStore } from "./cache-store.js";
 export { type Clock, sleep, systemClock } from "./clock.js";
 export { type CompileError, compileError } from "./compile-error.js";
 export type { CompileOptions } from "./compile-options.js";
@@ -24,6 +25,8 @@ export type {
   RegisteredNodeType,
 } from "./node-registry.js";
 export { suggestConverter } from "./port-converters.js";
+export type { RerunOptions } from "./rerun-from.js";
+export { cacheKey, canonicalJson, inputHash } from "./run/cache-key.js";
 export { DEFAULT_NODE_TIMEOUT_MS } from "./run/run-node.js";
 export type {
   FinishedNode,
@@ -33,6 +36,7 @@ export type {
   RunStatus,
   RunStore,
 } from "./run-store.js";
+export { createSqliteCacheStore } from "./sqlite-cache-store.js";
 export { createSqliteJobQueue } from "./sqlite-job-queue.js";
 export { createSqliteRunStore, EVENTS_PER_RUN } from "./sqlite-run-store.js";
 export type { StartRunRequest } from "./start-run-request.js";

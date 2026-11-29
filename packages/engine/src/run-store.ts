@@ -16,6 +16,8 @@ export interface RunRecord {
   status: RunStatus;
   trigger: string;
   inputs: Record<string, JsonValue>;
+  /** Pinned outputs replace node runs (Studio runs, or `usePins` on the API). */
+  usePins: boolean;
   outputs?: JsonValue;
   /** ms since the epoch */
   startedAt: number;
@@ -29,6 +31,7 @@ export interface NewRun {
   version: number;
   trigger: string;
   inputs: Record<string, JsonValue>;
+  usePins: boolean;
   apiKeyId?: string;
 }
 
@@ -51,6 +54,15 @@ export interface RunStore {
     status: RunStatus,
     patch?: { outputs?: JsonValue; errorCode?: string; finished?: boolean },
   ): Promise<void>;
+  /**
+   * Marks the run terminal and appends its `run.finished` event in one transaction, so a reader
+   * never sees a terminal run without that event.
+   */
+  finishRun(
+    id: string,
+    status: "succeeded" | "failed" | "cancelled",
+    patch?: { outputs?: JsonValue; errorCode?: string },
+  ): Promise<RunEvent>;
   startNodeRun(nodeRun: {
     id: string;
     runId: string;
@@ -60,9 +72,11 @@ export interface RunStore {
   finishNodeRun(
     id: string,
     result: {
-      status: "succeeded" | "failed" | "skipped";
+      status: "succeeded" | "failed" | "skipped" | "cached";
       output?: Record<string, JsonValue> | undefined;
       error?: SerializedError;
+      /** Hash of the node's inputs (`node_runs.input_hash`). */
+      inputHash?: string;
     },
     event: RunEventBody,
   ): Promise<RunEvent>;

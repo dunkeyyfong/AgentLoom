@@ -54,7 +54,10 @@ interface Engine {
   rerunFrom(
     runId: string,
     nodeId: string,
-    opts?: { overrides?: Record<string, JsonValue> },
+    opts?: {
+      overrides?: Record<string, Record<string, JsonValue>>; // nodeId → port → value (M1-03)
+      version?: number | "latest" | "draft"; // default: the source run's version
+    },
   ): Promise<{ runId: string }>;
   cancel(runId: string): Promise<void>;
 }
@@ -100,7 +103,7 @@ Execute `steps` one at a time in `order`. A node starts only when all dependenci
   - A node with any live edge runs.
 - **Disabled nodes** are `skipped` too, but their edges stay live and carry `undefined`.
 - **Resume after a crash.** A re-leased run reuses the latest `succeeded` / `skipped` / `cached` node runs and does not run those nodes again.
-- **Finish.** Workflow `outputs[].from` are rendered into `runs.outputs_json` and the `run.finished` event.
+- **Finish.** Workflow `outputs[].from` are rendered into `runs.outputs_json` and the `run.finished` event. The terminal status and `run.finished` are written in one transaction, so a reader never sees a finished run without its event.
 - **Not yet.** Until For each / Loop execution ships (M3), a plan with containers fails the run with `INTERNAL_ERROR`.
 
 ### Parallel mode
@@ -141,6 +144,25 @@ M1-02 implements `runId`, `nodeId`, `attempt`, `signal`, `log`, `progress` and `
 - Cache key = `sha256(type@N + canonicalJSON(resolvedConfig) + sorted input hashes (FileRef.sha256 or JSON hash) + provider model ref)`. Nodes with `cache: false`, side effects (`file.save`, `notify.*`, `mcp.tool_call` with non-read-only tool) or non-deterministic declaration are never cached.
 - Cache hit → node state `cached`, outputs reused, no slot acquired.
 - Pins: in Studio runs, a node with `pinnedOutput` is not executed; its pinned value is used. API runs ignore pins unless `usePins: true`.
+
+**Details (clarified in M1-03, owner's decisions 2026-11-29):**
+
+- **`rerunFrom(runId, nodeId, { overrides, version })`.**
+  - Loads and compiles `version` (default: the source run's version; a fixed draft is re-run with `version: "draft"`). An unknown run or step → `NOT_FOUND`; compile errors → `WORKFLOW_INVALID`.
+  - _Downstream_ = `nodeId` and every node reachable from it over edges. Those nodes run again.
+  - Every other node that finished in the source run is copied into the new run, with its output. `succeeded` and `cached` nodes are copied as `cached` (`node.cached` event); `skipped` nodes stay `skipped`. Upstream nodes that never finished are not copied; they run normally.
+  - `overrides` replaces outputs of nodes that do not run again: `{ nodeId: { port: value } }`, merged over the copied output. An override can also stand in for a node that never finished. Each key must be a node outside _downstream_ and each port a declared output, and each value must match the port type; otherwise → `INPUT_INVALID` with `details.issues`. To change a config or prompt, edit the draft instead.
+  - The new run keeps the source's inputs, trigger and `usePins`. Its first event is `run.started`, followed by the copied nodes' events, then it is queued.
+- **Cache.**
+  - A node is cacheable when its type is `cacheable`, it has no `sideEffects`, and `node.cache !== false`, and the engine has a `CacheStore`.
+  - Input hash: each input becomes `port=hash`, where hash is `FileRef.sha256` for a file and `sha256(canonical JSON)` for any other value. The pairs are sorted by port, then hashed. It is stored in `node_runs.input_hash`.
+  - Key = `sha256(type@N, canonical JSON of the rendered and parsed config, input hash, model ref)`. The model ref is the node's `provider.ref`; `"default"` resolves to `defaults.model`, then to the server's default model.
+  - **Hit:** the node run is `cached` with a `node.cached` event and no `node.started`, and the output is reused. **Miss:** the output is stored after `node.succeeded`; a failed cache write is logged and never fails the node.
+  - Hits update `cache.last_hit_at`.
+- **Pins.**
+  - `runs.use_pins` is set at `start`: `usePins` from the request, or `true` when `trigger` is `"manual"` (Studio). It survives a re-lease.
+  - When it is set, a node with `pinnedOutput` does not run: the pin, an object of outputs by port, is stored as its output (`succeeded`). A pin that is not an object fails the node with `NODE_CONFIG_INVALID` (`details.field: "pinnedOutput"`).
+  - Pins are applied before the cache.
 
 ## 5. Retry, fallback, structured output
 

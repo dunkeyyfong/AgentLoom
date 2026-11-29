@@ -10,6 +10,7 @@ import {
   serializeError,
   type Workflow,
 } from "@agentloom/schema";
+import type { CacheStore } from "../cache-store.js";
 import type { Clock } from "../clock.js";
 import type { CompileOptions } from "../compile-options.js";
 import { compileWorkflow, isCompileErrors } from "../compile-workflow.js";
@@ -17,12 +18,15 @@ import type { EngineLogger } from "../engine-logger.js";
 import type { NodeRegistry } from "../node-registry.js";
 import type { RunRecord, RunStore } from "../run-store.js";
 import type { WorkflowSource } from "../workflow-source.js";
+import { cacheKey, inputHash } from "./cache-key.js";
 import { gatherInputs, isLive, type RunState } from "./gather-inputs.js";
 import { DEFAULT_NODE_TIMEOUT_MS, runNode } from "./run-node.js";
 
 export interface ExecuteDeps {
   registry: NodeRegistry;
   store: RunStore;
+  /** Node output cache; absent = nothing is cached. */
+  cache?: CacheStore | undefined;
   workflows: WorkflowSource;
   clock: Clock;
   newId: () => string;
@@ -82,17 +86,15 @@ export async function executeRun(
   ) => {
     const now = await store.getRun(runId);
     if (now?.status === "cancelled") return; // cancelled from elsewhere: already finished
-    await store.setRunStatus(runId, status, { ...patch, finished: true });
-    await emit({
-      type: "run.finished",
-      status,
-      ...(patch.outputs === undefined ? {} : { outputs: patch.outputs }),
-    });
+    await store.finishRun(runId, status, patch);
+    deps.notify(runId);
   };
 
   if (run.status === "queued") {
     await store.setRunStatus(runId, "running");
-    await emit({ type: "run.started", runId, at: iso() });
+    // `rerunFrom` writes run.started itself, before the outputs it copies.
+    const [first] = await store.listEvents(runId);
+    if (first?.type !== "run.started") await emit({ type: "run.started", runId, at: iso() });
   }
 
   const loaded = await deps.workflows.load(run.workflowId, run.version);
@@ -172,7 +174,17 @@ async function skipNode(deps: ExecuteDeps, runId: string, node: NodeInstance): P
   deps.notify(runId);
 }
 
-/** Runs one node; returns the error code when it failed, undefined when it succeeded. */
+/** Model ref used in the cache key: the node's provider, `"default"` resolved, else empty. */
+function modelRefOf(deps: ExecuteDeps, wf: Workflow, node: NodeInstance): string {
+  const ref = node.provider?.ref;
+  if (ref === "default") return wf.defaults?.model ?? deps.compile.defaultModel ?? "";
+  return ref ?? "";
+}
+
+/**
+ * Runs one node; returns the error code when it failed, undefined when it succeeded. Order:
+ * pinned output (when the run uses pins) → prepare inputs and config → cache → `run()`.
+ */
 async function runStep(
   deps: ExecuteDeps,
   run: RunRecord,
@@ -194,17 +206,50 @@ async function runStep(
       deps.notify(runId);
     });
   };
+  let started = false;
+  const markStarted = async () => {
+    if (started) return;
+    started = true;
+    await store.appendEvent(runId, {
+      type: "node.started",
+      nodeId: node.id,
+      attempt,
+      at: new Date(clock.now()).toISOString(),
+    });
+    deps.notify(runId);
+  };
+  const succeed = async (
+    status: "succeeded" | "cached",
+    output: Record<string, JsonValue>,
+    hash?: string,
+  ) => {
+    await pending;
+    // Checkpoint and event in one transaction: the output is stored before the event shows.
+    await store.finishNodeRun(
+      nodeRunId,
+      { status, output, ...(hash ? { inputHash: hash } : {}) },
+      { type: status === "cached" ? "node.cached" : "node.succeeded", nodeId: node.id },
+    );
+    deps.notify(runId);
+    state.outputs.set(node.id, output);
+  };
 
   await store.startNodeRun({ id: nodeRunId, runId, nodeId: node.id, attempt });
-  await store.appendEvent(runId, {
-    type: "node.started",
-    nodeId: node.id,
-    attempt,
-    at: new Date(clock.now()).toISOString(),
-  });
-  deps.notify(runId);
-
+  let hash: string | undefined;
   try {
+    if (run.usePins && node.pinnedOutput !== undefined) {
+      const pin = node.pinnedOutput;
+      if (pin === null || typeof pin !== "object" || Array.isArray(pin)) {
+        throw new AgentLoomError({
+          code: "NODE_CONFIG_INVALID",
+          message: `Node '${node.id}': pinned output must be an object of outputs by port`,
+          details: { nodeId: node.id, field: "pinnedOutput" },
+        });
+      }
+      await succeed("succeeded", pin);
+      return undefined;
+    }
+
     const type = deps.registry.get(node.type);
     if (!type)
       throw new AgentLoomError({
@@ -230,7 +275,23 @@ async function runStep(
     for (const port of Object.keys(type.meta.inputs)) {
       if (!(port in inputs) && rendered[port] !== undefined) inputs[port] = rendered[port];
     }
+    hash = inputHash(inputs);
 
+    const cacheable =
+      deps.cache !== undefined &&
+      type.meta.cacheable &&
+      !type.meta.sideEffects &&
+      node.cache !== false;
+    const key = cacheable
+      ? cacheKey(node.type, parsed.config, hash, modelRefOf(deps, wf, node))
+      : undefined;
+    const hit = key ? await deps.cache?.get(key) : undefined;
+    if (hit) {
+      await succeed("cached", hit.output, hash);
+      return undefined;
+    }
+
+    await markStarted();
     const result = await runNode(
       type,
       { inputs, config: parsed.config },
@@ -260,22 +321,20 @@ async function runStep(
       },
     );
     const output = normalizeOutputs(node.id, result);
-    await pending;
-    // Checkpoint and event in one transaction: the output is stored before node.succeeded shows.
-    await store.finishNodeRun(
-      nodeRunId,
-      { status: "succeeded", output },
-      { type: "node.succeeded", nodeId: node.id },
-    );
-    deps.notify(runId);
-    state.outputs.set(node.id, output);
+    await succeed("succeeded", output, hash);
+    if (key) {
+      await deps.cache?.put(key, node.type, output).catch((err: unknown) => {
+        deps.log.warn("cache write failed", { runId, nodeId: node.id, err: String(err) });
+      });
+    }
     return undefined;
   } catch (err) {
     await pending.catch(() => {});
+    await markStarted();
     const error = serializeError(err);
     await store.finishNodeRun(
       nodeRunId,
-      { status: "failed", error },
+      { status: "failed", error, ...(hash ? { inputHash: hash } : {}) },
       { type: "node.failed", nodeId: node.id, error, willRetry: false },
     );
     deps.notify(runId);
