@@ -1,13 +1,30 @@
 import { type SqliteDatabase, sqliteSchema as t } from "@agentloom/db";
-import type { JsonValue, RunEvent, RunEventBody } from "@agentloom/schema";
-import { and, asc, eq, gt, inArray, lte, sql } from "drizzle-orm";
+import type { JsonValue, RunEvent, RunEventBody, SerializedError } from "@agentloom/schema";
+import { and, asc, desc, eq, gt, inArray, lt, lte, sql } from "drizzle-orm";
 import { type Clock, systemClock } from "./clock.js";
-import type { FinishedNode, RunRecord, RunStatus, RunStore } from "./run-store.js";
+import type { FinishedNode, NodeRunRecord, RunRecord, RunStatus, RunStore } from "./run-store.js";
 
 /** Events kept per run (execution-engine §10 ring buffer). */
 export const EVENTS_PER_RUN = 5000;
 
 type Tx = Parameters<Parameters<SqliteDatabase["db"]["transaction"]>[0]>[0];
+
+function toRecord(r: typeof t.runs.$inferSelect): RunRecord {
+  const record: RunRecord = {
+    id: r.id,
+    workflowId: r.workflowId,
+    version: r.version,
+    status: r.status as RunStatus,
+    trigger: r.trigger,
+    inputs: r.inputsJson as Record<string, JsonValue>,
+    usePins: r.usePins,
+    startedAt: r.startedAt.getTime(),
+  };
+  if (r.outputsJson !== null) record.outputs = r.outputsJson;
+  if (r.finishedAt) record.finishedAt = r.finishedAt.getTime();
+  if (r.errorCode) record.errorCode = r.errorCode;
+  return record;
+}
 
 /** `RunStore` on the SQLite tables `runs`, `node_runs`, `run_events` (synchronous transactions). */
 export function createSqliteRunStore(
@@ -62,21 +79,50 @@ export function createSqliteRunStore(
 
     async getRun(id) {
       const r = db.select().from(t.runs).where(eq(t.runs.id, id)).get();
-      if (!r) return undefined;
-      const record: RunRecord = {
-        id: r.id,
-        workflowId: r.workflowId,
-        version: r.version,
-        status: r.status as RunStatus,
-        trigger: r.trigger,
-        inputs: r.inputsJson as Record<string, JsonValue>,
-        usePins: r.usePins,
-        startedAt: r.startedAt.getTime(),
-      };
-      if (r.outputsJson !== null) record.outputs = r.outputsJson;
-      if (r.finishedAt) record.finishedAt = r.finishedAt.getTime();
-      if (r.errorCode) record.errorCode = r.errorCode;
-      return record;
+      return r ? toRecord(r) : undefined;
+    },
+
+    async listRuns(q) {
+      const where = and(
+        q.workflowId ? eq(t.runs.workflowId, q.workflowId) : undefined,
+        q.status ? eq(t.runs.status, q.status) : undefined,
+        q.before ? lt(t.runs.startedAt, new Date(q.before)) : undefined,
+      );
+      return db
+        .select()
+        .from(t.runs)
+        .where(where)
+        .orderBy(desc(t.runs.startedAt))
+        .limit(Math.min(q.limit ?? 50, 200))
+        .all()
+        .map(toRecord);
+    },
+
+    async nodeRunsOf(runId) {
+      return db
+        .select()
+        .from(t.nodeRuns)
+        .where(eq(t.nodeRuns.runId, runId))
+        .orderBy(asc(t.nodeRuns.nodeId), asc(t.nodeRuns.attempt))
+        .all()
+        .map((r) => {
+          const rec: NodeRunRecord = {
+            id: r.id,
+            nodeId: r.nodeId,
+            attempt: r.attempt,
+            status: r.status as NodeRunRecord["status"],
+            tokensIn: r.tokensIn,
+            tokensOut: r.tokensOut,
+            costUsd: r.costUsd,
+          };
+          if (r.outputJson !== null) rec.output = r.outputJson;
+          if (r.errorJson !== null) rec.error = r.errorJson as unknown as SerializedError;
+          if (r.providerUsed) rec.providerUsed = r.providerUsed;
+          if (r.inputHash) rec.inputHash = r.inputHash;
+          if (r.startedAt) rec.startedAt = r.startedAt.getTime();
+          if (r.finishedAt) rec.finishedAt = r.finishedAt.getTime();
+          return rec;
+        });
     },
 
     async setRunStatus(id, status, patch = {}) {

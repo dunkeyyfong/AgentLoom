@@ -53,6 +53,8 @@ export function createFilesFacade(opts: {
   filesDir: string | undefined;
   runId: string;
   nodeId: string;
+  /** Called after each save (the server indexes artifacts for downloads). */
+  onSaved?: ((ref: FileRef) => Promise<void> | void) | undefined;
 }): FilesFacade {
   return {
     async save(name, data, mime) {
@@ -71,7 +73,9 @@ export function createFilesFacade(opts: {
       const path = join(dir, safe);
       const bytes = typeof data === "string" ? Buffer.from(data, "utf8") : Buffer.from(data);
       await writeFile(path, bytes);
-      return fileRefFor(path, bytes, mime ?? mimeOf(safe));
+      const ref = fileRefFor(path, bytes, mime ?? mimeOf(safe));
+      await opts.onSaved?.(ref);
+      return ref;
     },
     read: (ref) => readFile(ref.path),
   };
