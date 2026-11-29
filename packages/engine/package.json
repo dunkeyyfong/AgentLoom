@@ -21,9 +21,10 @@
     "test": "vitest run --dir tests --coverage"
   },
   "dependencies": {
-    "@agentloom/schema": "workspace:*",
-    "@agentloom/expr": "workspace:*",
     "@agentloom/db": "workspace:*",
+    "@agentloom/expr": "workspace:*",
+    "@agentloom/schema": "workspace:*",
+    "ajv": "^8.20.0",
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {

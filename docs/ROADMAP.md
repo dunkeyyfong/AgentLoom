@@ -39,7 +39,7 @@ Estimates assume one full-time developer. Total ≈ 23 weeks.
 - [x] M1-04 Retry policy + error classification; provider fallback chain
 - [x] M1-05 `ModelProvider` interface + OpenAI-compatible adapter (covers OpenRouter, 9Router, LiteLLM, Ollama, LM Studio, vLLM)
 - [x] M1-06 Anthropic + Gemini native adapters
-- [ ] M1-07 Structured output (`outputSchema`) with repair loop
+- [x] M1-07 Structured output (`outputSchema`) with repair loop
 - [ ] M1-08 Credentials: encryption, OS keychain master key, masking
 - [ ] M1-09 Server: Hono app, internal REST for Studio, WebSocket run events
 - [ ] M1-10 Studio shell: layout (palette, canvas, inspector, console), React Flow, Zustand graph store, undo/redo

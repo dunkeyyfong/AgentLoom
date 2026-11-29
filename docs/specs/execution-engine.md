@@ -141,6 +141,7 @@ M1-05 adds `llm: LlmFacade`:
 
 - `stream(req)` runs `ctx.model` through the injected `ModelProviderResolver` (`createEngine({ providers })`) with the node's signal. It validates every event, turns `text-delta` into `node.text_delta` and `log` into `node.log`, and requires a `done`; without one → `PROVIDER_INVALID_OUTPUT`.
 - `generate(req)` → `{ text, output, usage? }`.
+- `generateObject({ ...req, outputSchema })` → `{ object, text, attempts, usage? }`: structured output with the repair loop (§5, M1-07).
 - A node without a provider gets `INTERNAL_ERROR`. A model whose provider is not set up gets `PROVIDER_UNAVAILABLE` (not retryable), so the fallback chain still applies. `emit` takes `{ type: "text_delta", text }` or `{ type: "log", level, message }` and becomes `node.text_delta` / `node.log`. `progress` clamps the fraction to 0..1. The other fields arrive with their tasks (`llm` M1-05, `humanReview` M3, …).
 
 ## 4. Checkpoint, cache, pins
@@ -187,6 +188,14 @@ M1-05 adds `llm: LlmFacade`:
   - **Records.** Each attempt is its own `node_runs` row (`attempt` 1, 2, …) with `provider_used` = the model of that attempt, and its own `node.started`. `node.failed.willRetry` is `true` when another attempt follows (a retry or a fallback model).
   - **Resume.** A resumed run numbers new attempts after the highest stored one. A crash mid-node leaves a `running` row behind and must not reuse its number.
   - **Cache.** Only a result of the node's configured model is stored in the cache; a fallback result is not, so it never answers for the primary model's key.
+- **Details (clarified in M1-07, `ctx.llm.generateObject`):**
+  - **Schema.** `outputSchema` is a JSON Schema 2020-12 object, validated with Ajv. An invalid schema is a node bug → `INTERNAL_ERROR`, raised before the model is called. Named schemas are not supported yet.
+  - **Native or prompt.** When the model's `capabilities().jsonSchema` is true, the request carries `outputSchema` (OpenAI-compatible: `response_format: json_schema`; Gemini: `responseJsonSchema`). Otherwise it is not sent; a system instruction asks for "only one JSON value that matches this JSON Schema", followed by the schema. Anthropic always takes this path. Unknown capabilities are false, so an OpenAI-compatible model whose listing did not report `structured_outputs` does too.
+  - **Parse.** The answer is the whole text, or the inside of a ```json fence, or the outermost `{…}` / `[…]`.
+  - **Repair.** When the answer does not parse or does not validate, the previous answer and a user message with the errors are appended, and the model is asked again, up to 2 times (3 answers in total). Errors are formatted as `path: message`, at most 10. Each repair emits a `node.log` warning.
+  - **Give up.** After 3 bad answers → `PROVIDER_INVALID_OUTPUT` (`errorClass: invalid_output`). The default retry policy does not include `invalid_output`, so the engine does not retry it; but it is a provider error, so the next `provider.fallback` model is tried (§5 fallback).
+  - **Usage** is summed over all answers.
+  - CLI agents (`--json-schema` / `--output-schema`) join with `packages/cli-agents` (M2).
 - `outputSchema` (JSON Schema or named schema): use native structured output when the provider capability exists (`--json-schema` for Claude Code, `--output-schema` for Codex, JSON schema response format for APIs); otherwise prompt + parse. On parse/validation failure, re-ask up to 2 times including the validation error (`invalid_output`).
 
 ## 6. Resource slots
