@@ -1,0 +1,41 @@
+{
+  "title": {
+    "en": "Text template",
+    "vi": "Mẫu chữ",
+    "ja": "テキストテンプレート"
+  },
+  "description": {
+    "en": "Put results from earlier steps into a text",
+    "vi": "Ghép kết quả các bước trước vào một đoạn chữ",
+    "ja": "前のステップの結果を文章に入れます"
+  },
+  "fields": {
+    "template": {
+      "label": {
+        "en": "Template",
+        "vi": "Mẫu",
+        "ja": "テンプレート"
+      },
+      "widget": "prompt"
+    }
+  },
+  "inputs": {
+    "input": {
+      "en": "Values",
+      "vi": "Các giá trị",
+      "ja": "値"
+    }
+  },
+  "outputs": {
+    "text": {
+      "en": "Text",
+      "vi": "Chữ",
+      "ja": "テキスト"
+    }
+  },
+  "examples": {
+    "en": "Email body",
+    "vi": "Nội dung email",
+    "ja": "メール本文"
+  }
+}

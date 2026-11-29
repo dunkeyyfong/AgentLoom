@@ -19,6 +19,7 @@ import { type Clock, sleep } from "../clock.js";
 import type { CompileOptions } from "../compile-options.js";
 import { compileWorkflow, isCompileErrors } from "../compile-workflow.js";
 import type { EngineLogger } from "../engine-logger.js";
+import { createFilesFacade } from "../files-facade.js";
 import { createLlmFacade } from "../llm-facade.js";
 import type { NodeRegistry } from "../node-registry.js";
 import type { RunRecord, RunStore } from "../run-store.js";
@@ -33,6 +34,8 @@ import { DEFAULT_NODE_TIMEOUT_MS, runNode } from "./run-node.js";
 export interface ExecuteDeps {
   registry: NodeRegistry;
   store: RunStore;
+  /** Root folder for node artifacts (`ctx.files`), usually `<dataDir>/files`. */
+  filesDir?: string | undefined;
   /** Encrypted secrets for `ctx.secrets`; absent = every lookup is SECRET_MISSING. */
   secrets?: SecretStore | undefined;
   /** Providers for `ctx.llm`; absent = every `ctx.llm` call fails as unavailable. */
@@ -190,7 +193,9 @@ async function skipNode(deps: ExecuteDeps, runId: string, node: NodeInstance): P
 
 /** The node's model: its provider ref with `"default"` resolved; undefined without a provider. */
 function modelRefOf(deps: ExecuteDeps, wf: Workflow, node: NodeInstance): ModelRef | undefined {
-  const ref = node.provider?.ref;
+  // An AI node without a provider uses the default model (execution-engine §3 details).
+  const isAi = deps.registry.get(node.type)?.meta.category === "ai";
+  const ref = node.provider?.ref ?? (isAi ? "default" : undefined);
   if (ref === "default") return wf.defaults?.model ?? deps.compile.defaultModel;
   return ref;
 }
@@ -210,9 +215,7 @@ async function runStep(
 ): Promise<string | undefined> {
   const policy = resolveRetryPolicy(node, wf);
   const primary = modelRefOf(deps, wf, node);
-  const models: (ModelRef | undefined)[] = node.provider
-    ? [primary, ...(node.provider.fallback ?? [])]
-    : [undefined];
+  const models: (ModelRef | undefined)[] = [primary, ...(node.provider?.fallback ?? [])];
   // A resumed run continues after the attempts it already stored (unique run/node/attempt).
   let attempt = await deps.store.lastAttempt(run.id, node.id);
   let modelIndex = 0;
@@ -387,6 +390,8 @@ async function attemptOnce(
         signal: nodeSignal,
         ...(model ? { model } : {}),
         log: deps.log.child({ runId, nodeId: node.id, attempt }),
+        inputs: run.inputs,
+        files: createFilesFacade({ filesDir: deps.filesDir, runId, nodeId: node.id }),
         secrets: createSecretsFacade({
           nodeId: node.id,
           declared: type.meta.permissions?.secrets ?? [],

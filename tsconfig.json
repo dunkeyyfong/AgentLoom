@@ -41,7 +41,13 @@
       "path": "./packages/sdk"
     },
     {
+      "path": "./packages/sdk/tsconfig.test.json"
+    },
+    {
       "path": "./packages/nodes-core"
+    },
+    {
+      "path": "./packages/nodes-core/tsconfig.test.json"
     },
     {
       "path": "./packages/nodes-media"

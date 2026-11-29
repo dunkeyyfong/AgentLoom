@@ -1,0 +1,53 @@
+{
+  "title": {
+    "en": "Classify",
+    "vi": "Phân loại",
+    "ja": "分類"
+  },
+  "description": {
+    "en": "Put a text into one of the groups you choose",
+    "vi": "Xếp một đoạn chữ vào một trong các nhóm bạn đặt ra",
+    "ja": "文章を指定したグループのどれかに分けます"
+  },
+  "fields": {
+    "labels": {
+      "label": {
+        "en": "Groups",
+        "vi": "Các nhóm",
+        "ja": "グループ"
+      },
+      "help": {
+        "en": "Press Enter after each group",
+        "vi": "Bấm Enter sau mỗi nhóm",
+        "ja": "各グループの後にEnter"
+      }
+    },
+    "instructions": {
+      "label": {
+        "en": "How to decide",
+        "vi": "Cách phân loại",
+        "ja": "判断のしかた"
+      },
+      "widget": "textarea"
+    }
+  },
+  "inputs": {
+    "text": {
+      "en": "Text",
+      "vi": "Đoạn chữ",
+      "ja": "テキスト"
+    }
+  },
+  "outputs": {
+    "label": {
+      "en": "Group",
+      "vi": "Nhóm",
+      "ja": "グループ"
+    }
+  },
+  "examples": {
+    "en": "Feedback mood",
+    "vi": "Cảm xúc phản hồi",
+    "ja": "感想の気分"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "title": {
+    "en": "Run manually",
+    "vi": "Chạy bằng tay",
+    "ja": "手動で実行"
+  },
+  "description": {
+    "en": "Starts the workflow when you press Run, with the values you fill in",
+    "vi": "Bắt đầu quy trình khi bạn bấm Chạy, với các giá trị bạn điền",
+    "ja": "実行ボタンを押すと、入力した値でワークフローを始めます"
+  },
+  "fields": {},
+  "outputs": {
+    "inputs": {
+      "en": "Starting values",
+      "vi": "Giá trị ban đầu",
+      "ja": "開始時の値"
+    }
+  },
+  "examples": {
+    "en": "Start",
+    "vi": "Bắt đầu",
+    "ja": "開始"
+  }
+}

@@ -45,6 +45,21 @@ export default defineNode({
 
 Validation at registration: unique `type@version`, i18n has `en` at minimum (warn if `vi`/`ja` missing), `level: "simple"` requires defaults for every config field and no `localOnly`.
 
+**Details (clarified in M1-13):**
+
+- **What `defineNode(def)` does.** It returns the engine's `RegisteredNodeType`: `{ meta, parseConfig, run }`.
+  - `meta.configSchema` = `z.toJSONSchema(config, { io: "input" })`.
+  - `cacheable` defaults to `!sideEffects`.
+  - Registration fails with a readable `NodeDefinitionError` (all problems listed) when:
+    - the metadata does not validate;
+    - a simple node has a config field without a default;
+    - `configUi.simple` names a field that does not exist, or lists more than 4 fields on a simple node;
+    - an example config does not parse.
+- **`configUi.fields`** (added in M1-13): `{ [jsonPath]: { label?, help?, placeholder?, widget?: "prompt"|"textarea"|"secret"|"file"|"json", options?: { [value]: LocalizedText } } }`, all `LocalizedText`. The Studio uses it for labels and widgets (`studio-ui.md §10.3–10.4`).
+- **`createNodeRegistry(defs)`** gives the engine's `NodeRegistry` plus `list()` (the metadata Studio shows). A duplicate `type@N` is refused.
+- **`@agentloom/sdk/testing`.** `runNode(def, { inputs, config, runInputs, provider, model, secrets, filesDir })` runs a node without the engine, with a real `ctx.llm` facade over `provider`, in-memory secrets and a temp files folder. It returns `{ outputs, events, filesDir }`.
+- **What the SDK re-exports:** `z`, the `NodeContext` types, `fileRefFor` and `mimeOf`.
+
 ## 2. defineProvider
 
 ```ts

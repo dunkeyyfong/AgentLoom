@@ -457,7 +457,7 @@ Each card is focusable (`tabIndex=0`), `role="group"`, `aria-label` = "<order>. 
 
 Lookup order for a field at JSON path `p` of type `T@N`:
 
-1. `meta.configUi.fields[p].label|help|placeholder` (LocalizedText). **This field does not exist yet**: M1-11 must add `configUi.fields: Record<path, { label?, help?, placeholder?, widget?, options?: Record<value, LocalizedText> }>` to `NodeDefinitionMeta` (`packages/schema/src/node-definition.ts`), `plugin-sdk.md §1` and tests, in the same change.
+1. `meta.configUi.fields[p].label|help|placeholder` (LocalizedText). This field was **added in M1-13**: `configUi.fields: Record<path, { label?, help?, placeholder?, widget?, options?: Record<value, LocalizedText> }>` (`packages/schema/src/node-definition.ts`, `plugin-sdk.md §1`). Array item fields use `<array>.<field>` (e.g. `fields.name` in `ai.extract@1`).
 2. i18n `nodes:<type>.fields.<p>.label` (for core nodes shipped with the app).
 3. JSON Schema `title` / `description` (English).
 4. Humanized key (`max_items` → "Max items").

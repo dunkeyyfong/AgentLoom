@@ -45,7 +45,7 @@ Estimates assume one full-time developer. Total ≈ 23 weeks.
 - [ ] M1-10 Studio shell: layout (palette, canvas, inspector, console), React Flow, Zustand graph store, undo/redo
 - [ ] M1-11 Inspector forms generated from node config JSON Schema; Simple/Advanced field split
 - [ ] M1-12 Prompt editor with variable chips, `{{` autocomplete, drag output → prompt
-- [ ] M1-13 Nodes (simple): Manual trigger, Input, Ask AI, Rewrite/Summarize/Translate, Extract data, Classify, If/Switch, Text template, Save file
+- [x] M1-13 Nodes (simple): Manual trigger, Input, Ask AI, Rewrite/Summarize/Translate, Extract data, Classify, If/Switch, Text template, Save file
 - [ ] M1-14 Per-node test run; live node state colors; output previews (text, JSON)
 - [ ] M1-15 First-run wizard: detect Ollama / 9Router / OpenRouter key; pick default model
 - [ ] M1-16 `agentloom start` + `npx agentloom` packaging (native)

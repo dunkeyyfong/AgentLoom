@@ -31,6 +31,8 @@ export interface EngineOptions {
   store: RunStore;
   queue: JobQueue;
   workflows: WorkflowSource;
+  /** Root folder for node artifacts (`ctx.files`), usually `<dataDir>/files`. */
+  filesDir?: string;
   /** Encrypted secrets for `ctx.secrets` (`createSqliteSecretStore`). */
   secrets?: SecretStore;
   /** Model providers for `ctx.llm` (`packages/providers` registry). */
@@ -117,6 +119,7 @@ export function createEngine(opts: EngineOptions): Engine {
     cache: opts.cache,
     providers: opts.providers,
     secrets: opts.secrets,
+    filesDir: opts.filesDir,
     workflows: opts.workflows,
     clock,
     newId,

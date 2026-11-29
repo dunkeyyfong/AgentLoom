@@ -11,6 +11,11 @@
       "@agentloom/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./testing": {
+      "@agentloom/source": "./src/testing.ts",
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
     }
   },
   "files": [
@@ -18,10 +23,11 @@
   ],
   "scripts": {
     "build": "tsc -b",
-    "test": "vitest run --dir tests --passWithNoTests"
+    "test": "vitest run --dir tests --coverage"
   },
   "dependencies": {
     "@agentloom/schema": "workspace:*",
-    "@agentloom/engine": "workspace:*"
+    "@agentloom/engine": "workspace:*",
+    "zod": "^4.6.7"
   }
 }

@@ -60,6 +60,8 @@ Every node definition MUST include: `title` and `description` (vi/en/ja), `examp
 | `notify.telegram@1` `notify.discord@1` `notify.email@1`      | Notify                             | S     | text, file? → —                          | bot token / webhook / SMTP                                      | M4                          |
 | `output.return@1`                                            | Return result                      | S     | any → workflow output                    | —                                                               | M1                          |
 
+**Implemented in M1-13** (`packages/nodes-core`, `CORE_NODES`): `trigger.manual@1` (outputs the run inputs as `inputs: json`), `input.text@1`, `input.file@1` (local path → `FileRef`), `input.url@1`, `ai.prompt@1`, `ai.summarize@1`, `ai.rewrite@1`, `ai.translate@1` (text; subtitles in M3), `ai.extract@1` (fields → strict JSON Schema via `ctx.llm.generateObject`), `ai.classify@1`, `logic.if@1` (outputs `true` / `false`, the other stays inactive), `logic.switch@1` (outputs `case_1`…`case_4` + `otherwise`), `data.template@1`, `file.save@1` (side effect), `output.return@1`. Each node has vi/en/ja title, description, port and field labels in its `i18n.json`.
+
 Simple-mode count target: ~20 visible at once (palette groups collapse the rest by default).
 
 ## Converter suggestions (Studio)

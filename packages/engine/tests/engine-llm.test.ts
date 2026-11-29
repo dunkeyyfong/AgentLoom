@@ -142,4 +142,14 @@ describe("ctx.llm (execution-engine §3)", () => {
       errorCode: "PROVIDER_UNAVAILABLE",
     });
   });
+
+  it("gives an AI node without a provider the default model", async () => {
+    const doc = { ...ask(undefined), defaults: { model: "fake:echo" } };
+    const runId = await run(doc as never);
+    expect(await h.store.getRun(runId)).toMatchObject({
+      status: "succeeded",
+      outputs: { text: "Xin chào" },
+    });
+    expect(attempts(runId)[0]?.providerUsed).toBe("fake:echo");
+  });
 });

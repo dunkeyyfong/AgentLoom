@@ -1,0 +1,38 @@
+{
+  "title": {
+    "en": "Web link",
+    "vi": "Đường link",
+    "ja": "Webリンク"
+  },
+  "description": {
+    "en": "A link to a web page or video",
+    "vi": "Một đường link tới trang web hoặc video",
+    "ja": "Webページや動画へのリンク"
+  },
+  "fields": {
+    "url": {
+      "label": {
+        "en": "Link",
+        "vi": "Đường link",
+        "ja": "リンク"
+      },
+      "placeholder": {
+        "en": "https://…",
+        "vi": "https://…",
+        "ja": "https://…"
+      }
+    }
+  },
+  "outputs": {
+    "url": {
+      "en": "Link",
+      "vi": "Đường link",
+      "ja": "リンク"
+    }
+  },
+  "examples": {
+    "en": "A video link",
+    "vi": "Link video",
+    "ja": "動画リンク"
+  }
+}

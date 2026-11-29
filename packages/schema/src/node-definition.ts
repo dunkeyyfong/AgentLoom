@@ -46,6 +46,28 @@ export const ContainerBody = z.strictObject({
 });
 export type ContainerBody = z.infer<typeof ContainerBody>;
 
+/** Widgets the Studio may use instead of the one it derives from the JSON Schema (studio-ui §10.3). */
+export const FieldWidget = z.enum(["prompt", "textarea", "secret", "file", "json"]);
+export type FieldWidget = z.infer<typeof FieldWidget>;
+
+/** How the Studio labels and renders one config field (studio-ui §10.4). Keys are JSON paths. */
+export const ConfigFieldUi = z.strictObject({
+  label: LocalizedText.optional(),
+  help: LocalizedText.optional(),
+  placeholder: LocalizedText.optional(),
+  widget: FieldWidget.optional(),
+  /** Labels for enum values. */
+  options: z.record(z.string(), LocalizedText).optional(),
+});
+export type ConfigFieldUi = z.infer<typeof ConfigFieldUi>;
+
+export const ConfigUi = z.strictObject({
+  /** Fields shown in Simple mode, in order (≤ 4 for simple nodes). */
+  simple: z.array(z.string().min(1)).optional(),
+  fields: z.record(z.string().min(1), ConfigFieldUi).optional(),
+});
+export type ConfigUi = z.infer<typeof ConfigUi>;
+
 /** Declared capabilities of a node/plugin (security §6). */
 export const NodePermissions = z.strictObject({
   network: z.union([z.array(z.string().min(1)), z.literal("*")]).optional(),
@@ -77,7 +99,7 @@ export const NodeDefinitionMeta = z
     body: ContainerBody.optional(),
     /** JSON Schema 2020-12 of the node config. */
     configSchema: JsonObject,
-    configUi: z.strictObject({ simple: z.array(z.string().min(1)).optional() }).optional(),
+    configUi: ConfigUi.optional(),
     resources: z.array(z.string().min(1)),
     sideEffects: z.boolean(),
     cacheable: z.boolean(),

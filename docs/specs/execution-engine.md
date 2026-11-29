@@ -137,6 +137,13 @@ interface NodeContext {
 
 M1-02 implements `runId`, `nodeId`, `attempt`, `signal`, `log`, `progress` and `emit`. M1-04 adds `model?: ModelRef`: the model for this attempt. It is the node's `provider.ref` (`"default"` resolved) or, once the engine gave up on it, the next `provider.fallback` model. Provider nodes (and `ctx.llm` from M1-05) must call this model.
 
+M1-13 adds `inputs` (the run's workflow inputs, after defaults, read-only) and `files` (M1 subset):
+
+- `save(name, data, mime?)` → `FileRef`. It writes `<filesDir>/<run>/<node>/<safe base name>`, with `filesDir` an engine option, usually `<dataDir>/files` (ARCHITECTURE §4). The MIME type comes from the extension.
+- `read(ref)` → `Buffer`.
+
+An **AI node** (`meta.category === "ai"`) without `provider` uses the default model (`defaults.model`, then the server default), as if `provider.ref` were `"default"`.
+
 M1-08 adds `secrets.get(name)`: only names the node type declares in `permissions.secrets` (`security.md §1` details). Values read are masked in the attempt's logs and error.
 
 M1-05 adds `llm: LlmFacade`:

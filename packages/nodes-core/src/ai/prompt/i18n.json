@@ -1,0 +1,71 @@
+{
+  "title": {
+    "en": "Ask AI",
+    "vi": "Hỏi AI",
+    "ja": "AIに質問"
+  },
+  "description": {
+    "en": "Ask the AI anything and get an answer",
+    "vi": "Hỏi AI bất cứ điều gì và nhận câu trả lời",
+    "ja": "AIに何でも聞いて答えをもらいます"
+  },
+  "fields": {
+    "prompt": {
+      "label": {
+        "en": "What to ask",
+        "vi": "Yêu cầu cho AI",
+        "ja": "AIへのお願い"
+      },
+      "widget": "prompt",
+      "placeholder": {
+        "en": "Explain this in simple words…",
+        "vi": "Giải thích điều này thật dễ hiểu…",
+        "ja": "わかりやすく説明して…"
+      }
+    },
+    "system": {
+      "label": {
+        "en": "How the AI should behave",
+        "vi": "Cách AI nên trả lời",
+        "ja": "AIの話し方"
+      },
+      "widget": "textarea",
+      "help": {
+        "en": "Optional: role, tone, language",
+        "vi": "Tuỳ chọn: vai trò, giọng văn, ngôn ngữ",
+        "ja": "任意：役割、口調、言語"
+      }
+    },
+    "temperature": {
+      "label": {
+        "en": "Creativity",
+        "vi": "Độ sáng tạo",
+        "ja": "創造性"
+      },
+      "help": {
+        "en": "0 = precise, 1 = creative",
+        "vi": "0 = chính xác, 1 = sáng tạo",
+        "ja": "0 = 正確、1 = 創造的"
+      }
+    }
+  },
+  "inputs": {
+    "text": {
+      "en": "Extra text",
+      "vi": "Đoạn chữ kèm theo",
+      "ja": "追加テキスト"
+    }
+  },
+  "outputs": {
+    "text": {
+      "en": "Answer",
+      "vi": "Câu trả lời",
+      "ja": "回答"
+    }
+  },
+  "examples": {
+    "en": "Explain a topic",
+    "vi": "Giải thích một chủ đề",
+    "ja": "テーマを説明"
+  }
+}

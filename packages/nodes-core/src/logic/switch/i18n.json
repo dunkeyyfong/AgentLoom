@@ -1,0 +1,80 @@
+{
+  "title": {
+    "en": "Switch",
+    "vi": "Chia nhánh",
+    "ja": "分岐"
+  },
+  "description": {
+    "en": "Send the value down the path whose case matches",
+    "vi": "Đưa giá trị vào nhánh khớp với nó",
+    "ja": "一致するケースの道へ値を送ります"
+  },
+  "fields": {
+    "value": {
+      "label": {
+        "en": "Value to match",
+        "vi": "Giá trị cần so",
+        "ja": "照合する値"
+      },
+      "widget": "prompt",
+      "help": {
+        "en": "Empty = the incoming value",
+        "vi": "Để trống = dùng giá trị được nối vào",
+        "ja": "空 = 入力された値"
+      }
+    },
+    "cases": {
+      "label": {
+        "en": "Cases (up to 4)",
+        "vi": "Các trường hợp (tối đa 4)",
+        "ja": "ケース（最大4つ）"
+      }
+    },
+    "ignoreCase": {
+      "label": {
+        "en": "Ignore upper/lower case",
+        "vi": "Không phân biệt hoa thường",
+        "ja": "大文字小文字を区別しない"
+      }
+    }
+  },
+  "inputs": {
+    "value": {
+      "en": "Value",
+      "vi": "Giá trị",
+      "ja": "値"
+    }
+  },
+  "outputs": {
+    "case_1": {
+      "en": "Case 1",
+      "vi": "Trường hợp 1",
+      "ja": "ケース1"
+    },
+    "case_2": {
+      "en": "Case 2",
+      "vi": "Trường hợp 2",
+      "ja": "ケース2"
+    },
+    "case_3": {
+      "en": "Case 3",
+      "vi": "Trường hợp 3",
+      "ja": "ケース3"
+    },
+    "case_4": {
+      "en": "Case 4",
+      "vi": "Trường hợp 4",
+      "ja": "ケース4"
+    },
+    "otherwise": {
+      "en": "Otherwise",
+      "vi": "Còn lại",
+      "ja": "その他"
+    }
+  },
+  "examples": {
+    "en": "By label",
+    "vi": "Theo nhóm",
+    "ja": "ラベル別"
+  }
+}

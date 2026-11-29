@@ -1,0 +1,70 @@
+{
+  "title": {
+    "en": "Rewrite",
+    "vi": "Viết lại",
+    "ja": "書き直す"
+  },
+  "description": {
+    "en": "Rewrite a text to be clearer, shorter or friendlier",
+    "vi": "Viết lại một đoạn cho rõ hơn, ngắn hơn hoặc thân thiện hơn",
+    "ja": "文章をわかりやすく、短く、親しみやすく書き直します"
+  },
+  "fields": {
+    "style": {
+      "label": {
+        "en": "Style",
+        "vi": "Kiểu viết",
+        "ja": "スタイル"
+      },
+      "options": {
+        "clearer": {
+          "en": "Clearer",
+          "vi": "Rõ ràng hơn",
+          "ja": "わかりやすく"
+        },
+        "shorter": {
+          "en": "Shorter",
+          "vi": "Ngắn gọn hơn",
+          "ja": "短く"
+        },
+        "friendlier": {
+          "en": "Friendlier",
+          "vi": "Thân thiện hơn",
+          "ja": "親しみやすく"
+        },
+        "formal": {
+          "en": "More formal",
+          "vi": "Trang trọng hơn",
+          "ja": "丁寧に"
+        }
+      }
+    },
+    "instructions": {
+      "label": {
+        "en": "Extra instructions",
+        "vi": "Dặn thêm",
+        "ja": "追加の指示"
+      },
+      "widget": "textarea"
+    }
+  },
+  "inputs": {
+    "text": {
+      "en": "Text",
+      "vi": "Đoạn chữ",
+      "ja": "テキスト"
+    }
+  },
+  "outputs": {
+    "text": {
+      "en": "Rewritten text",
+      "vi": "Bản viết lại",
+      "ja": "書き直した文章"
+    }
+  },
+  "examples": {
+    "en": "Make it clearer",
+    "vi": "Viết cho rõ hơn",
+    "ja": "わかりやすく"
+  }
+}

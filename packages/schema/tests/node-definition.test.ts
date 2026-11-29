@@ -94,6 +94,28 @@ describe("NodeDefinitionMeta", () => {
     ]);
   });
 
+  it("accepts per-field UI labels, widgets and option labels", () => {
+    const def = {
+      ...normalize,
+      configUi: {
+        simple: ["lufs"],
+        fields: {
+          lufs: {
+            label: { en: "Loudness", vi: "Độ to" },
+            help: { en: "Target loudness" },
+            widget: "textarea",
+            options: { "-14": { en: "YouTube" } },
+          },
+        },
+      },
+    };
+    expect(NodeDefinitionMeta.safeParse(def).error?.issues ?? []).toEqual([]);
+    expect(
+      NodeDefinitionMeta.safeParse({ ...def, configUi: { fields: { lufs: { widget: "slider" } } } })
+        .success,
+    ).toBe(false);
+  });
+
   it("allows localOnly for advanced nodes (CLI agents)", () => {
     expect(
       NodeDefinitionMeta.safeParse({ ...normalize, level: "advanced", localOnly: true }).success,
