@@ -46,20 +46,20 @@ Until images are published (ROADMAP M5-11) the repo's `docker-compose.yml` adds 
 
 ## 3. Environment variables
 
-| Var                    | Default                 | Meaning                                                                                      |
-| ---------------------- | ----------------------- | -------------------------------------------------------------------------------------------- |
-| `AGENTLOOM_PORT`       | `4777`                  | Studio + API + `/mcp` + `/v1`                                                                |
-| `AGENTLOOM_HOST`       | `127.0.0.1`             | Non-loopback requires `AGENTLOOM_AUTH=on`                                                    |
-| `AGENTLOOM_AUTH`       | `off` (native loopback) | `on` enables Studio login + API key enforcement                                              |
-| `AGENTLOOM_DATA_DIR`   | `~/.agentloom`          | All data                                                                                     |
-| `AGENTLOOM_DB_URL`     | SQLite in data dir      | `postgres://…`                                                                               |
-| `AGENTLOOM_REDIS_URL`  | —                       | Enables BullMQ queue                                                                         |
-| `AGENTLOOM_MASTER_KEY` | OS keychain             | 32-byte base64 key for secrets                                                               |
-| `AGENTLOOM_STORAGE`    | `local`                 | `s3` (+ `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`) |
-| `AGENTLOOM_WORKER_URL` | auto-spawn              | External worker URL                                                                          |
-| `AGENTLOOM_LOG_LEVEL`  | `info`                  | pino level                                                                                   |
-| `AGENTLOOM_TELEMETRY`  | `off`                   | Anonymous usage stats opt-in                                                                 |
-| `AGENTLOOM_LIVE`       | —                       | Tests: enable live provider/CLI tests                                                        |
+| Var                    | Default                                  | Meaning                                                                                      |
+| ---------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `AGENTLOOM_PORT`       | `4777`                                   | Studio + API + `/mcp` + `/v1`                                                                |
+| `AGENTLOOM_HOST`       | `127.0.0.1`                              | Non-loopback requires `AGENTLOOM_AUTH=on`                                                    |
+| `AGENTLOOM_AUTH`       | `off` (native loopback)                  | `on` enables Studio login + API key enforcement                                              |
+| `AGENTLOOM_DATA_DIR`   | `~/.agentloom`                           | All data                                                                                     |
+| `AGENTLOOM_DB_URL`     | SQLite in data dir                       | `postgres://…`                                                                               |
+| `AGENTLOOM_REDIS_URL`  | —                                        | Enables BullMQ queue                                                                         |
+| `AGENTLOOM_MASTER_KEY` | OS keychain, else `<dataDir>/master.key` | 32-byte base64 key for secrets (`openssl rand -base64 32`); required for `serve --headless`  |
+| `AGENTLOOM_STORAGE`    | `local`                                  | `s3` (+ `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`) |
+| `AGENTLOOM_WORKER_URL` | auto-spawn                               | External worker URL                                                                          |
+| `AGENTLOOM_LOG_LEVEL`  | `info`                                   | pino level                                                                                   |
+| `AGENTLOOM_TELEMETRY`  | `off`                                    | Anonymous usage stats opt-in                                                                 |
+| `AGENTLOOM_LIVE`       | —                                        | Tests: enable live provider/CLI tests                                                        |
 
 `config.yaml` mirrors these plus `slots`, `exposedEnv`, `language`, `retentionDays` (runs/workspaces, default 7 for workspaces, 30 for runs).
 

@@ -27,6 +27,7 @@ async function main(): Promise<number> {
       process.stdout.write(
         `AgentLoom is running at ${server.url}\nData folder: ${config.dataDir}\n`,
       );
+      if (server.masterKeyWarning) process.stderr.write(`Warning: ${server.masterKeyWarning}\n`);
       const shutdown = (): void => {
         server.close().then(
           () => process.exit(0),

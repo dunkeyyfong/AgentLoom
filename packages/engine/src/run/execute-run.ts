@@ -6,6 +6,7 @@ import {
   JsonValue,
   type ModelProviderResolver,
   type ModelRef,
+  maskSecrets,
   type NodeInstance,
   parseWorkflow,
   type RunEventBody,
@@ -21,6 +22,8 @@ import type { EngineLogger } from "../engine-logger.js";
 import { createLlmFacade } from "../llm-facade.js";
 import type { NodeRegistry } from "../node-registry.js";
 import type { RunRecord, RunStore } from "../run-store.js";
+import type { SecretStore } from "../secret-store.js";
+import { createSecretsFacade, maskError } from "../secrets/secrets-facade.js";
 import type { WorkflowSource } from "../workflow-source.js";
 import { cacheKey, inputHash } from "./cache-key.js";
 import { gatherInputs, isLive, type RunState } from "./gather-inputs.js";
@@ -30,6 +33,8 @@ import { DEFAULT_NODE_TIMEOUT_MS, runNode } from "./run-node.js";
 export interface ExecuteDeps {
   registry: NodeRegistry;
   store: RunStore;
+  /** Encrypted secrets for `ctx.secrets`; absent = every lookup is SECRET_MISSING. */
+  secrets?: SecretStore | undefined;
   /** Providers for `ctx.llm`; absent = every `ctx.llm` call fails as unavailable. */
   providers?: ModelProviderResolver | undefined;
   /** Jitter source for retry backoff. */
@@ -274,11 +279,15 @@ async function attemptOnce(
   const runId = run.id;
   const nodeRunId = deps.newId();
   const used = model ? { providerUsed: model } : {};
+  // Secret values this attempt read; masked in its logs and its error (security.md §1).
+  const revealed: string[] = [];
+  const mask = (text: string) => (revealed.length > 0 ? maskSecrets(text, revealed) : text);
   // Events pushed by the node are written in order, before its final event.
   let pending = Promise.resolve();
   const push = (body: RunEventBody) => {
+    const safe = body.type === "node.log" ? { ...body, message: mask(body.message) } : body;
     pending = pending.then(async () => {
-      await store.appendEvent(runId, body);
+      await store.appendEvent(runId, safe);
       deps.notify(runId);
     });
   };
@@ -378,6 +387,12 @@ async function attemptOnce(
         signal: nodeSignal,
         ...(model ? { model } : {}),
         log: deps.log.child({ runId, nodeId: node.id, attempt }),
+        secrets: createSecretsFacade({
+          nodeId: node.id,
+          declared: type.meta.permissions?.secrets ?? [],
+          store: deps.secrets,
+          revealed,
+        }),
         llm: createLlmFacade({
           model,
           providers: deps.providers,
@@ -418,7 +433,7 @@ async function attemptOnce(
   } catch (err) {
     await pending.catch(() => {});
     await markStarted();
-    const error = serializeError(err);
+    const error = maskError(serializeError(err), mask);
     await store.finishNodeRun(
       nodeRunId,
       { status: "failed", error, ...(hash ? { inputHash: hash } : {}), ...used },

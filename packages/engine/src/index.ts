@@ -38,8 +38,17 @@ export type {
   RunStatus,
   RunStore,
 } from "./run-store.js";
+export type { SecretStore, SecretSummary } from "./secret-store.js";
+export {
+  MASTER_KEY_BYTES,
+  openSecret,
+  type SealedSecret,
+  sealSecret,
+} from "./secrets/secret-cipher.js";
+export type { SecretsFacade } from "./secrets/secrets-facade.js";
 export { createSqliteCacheStore } from "./sqlite-cache-store.js";
 export { createSqliteJobQueue } from "./sqlite-job-queue.js";
 export { createSqliteRunStore, EVENTS_PER_RUN } from "./sqlite-run-store.js";
+export { createSqliteSecretStore } from "./sqlite-secret-store.js";
 export type { StartRunRequest } from "./start-run-request.js";
 export type { WorkflowSource } from "./workflow-source.js";

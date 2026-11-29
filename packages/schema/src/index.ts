@@ -22,6 +22,7 @@ export {
 } from "./identifiers.js";
 export { toJsonSchema } from "./json-schema.js";
 export { JsonObject, JsonValue } from "./json-value.js";
+export { maskSecrets, secretHint } from "./mask-secrets.js";
 export { matchesPortType } from "./matches-port-type.js";
 export { migrateWorkflow, WORKFLOW_MIGRATIONS } from "./migrations/migrate-workflow.js";
 export { MODEL_REF_PATTERN, ModelRef, parseModelRef } from "./model-ref.js";

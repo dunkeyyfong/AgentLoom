@@ -79,6 +79,7 @@ interface RuntimeType {
   config?: z.ZodObject;
   sideEffects?: boolean;
   cacheable?: boolean;
+  permissions?: { secrets?: string[] };
   run?: (args: NodeRunArgs) => Promise<Record<string, unknown>>;
 }
 
@@ -98,6 +99,7 @@ function registered(t: RuntimeType): RegisteredNodeType {
     resources: [],
     sideEffects: t.sideEffects ?? false,
     cacheable: t.cacheable ?? true,
+    ...(t.permissions ? { permissions: t.permissions } : {}),
     localOnly: false,
     suggestNext: [],
     examples: [{ title: "default", config: {} }],
@@ -220,6 +222,24 @@ export function runtimeTypes(calls: string[]): RuntimeType[] {
           outputSchema: a.config.schema as JsonObject,
         });
         return { data: r.object as JsonObject, attempts: r.attempts };
+      },
+    },
+    {
+      // Reads a declared secret; can log it or fail with it in the message (masking tests).
+      type: "test.secret",
+      permissions: { secrets: ["API_TOKEN"] },
+      cacheable: false,
+      outputs: { length: { type: "json" } },
+      config: z.object({
+        name: z.string(),
+        log: z.boolean().default(false),
+        fail: z.boolean().default(false),
+      }),
+      run: async (a) => {
+        const v = await a.ctx.secrets.get(String(a.config.name));
+        if (a.config.log) a.ctx.emit({ type: "log", level: "info", message: `using ${v}` });
+        if (a.config.fail) throw new Error(`upstream rejected ${v}`);
+        return { length: v.length };
       },
     },
     {

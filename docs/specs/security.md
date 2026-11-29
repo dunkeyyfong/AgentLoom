@@ -9,6 +9,25 @@ Applies to every package. Biggest risks: an AI agent damaging the user's machine
 - Masked in logs/errors: values of known secrets + regex for common key formats.
 - Plugins access only secrets they declare in `permissions.secrets`.
 
+**Details (clarified in M1-08, owner's decisions 2026-11-29):**
+
+- **Where the code lives.** `packages/engine` owns the `SecretStore` interface and its SQLite implementation (`createSqliteSecretStore`, table `credentials`), plus `ctx.secrets`. `apps/server` resolves the master key at startup.
+- **Encryption.** AES-256-GCM with the 32-byte master key, a random 12-byte IV per save and a 16-byte tag. The credential `id` is bound as additional data, so a ciphertext cannot be moved to another row. A wrong key or a changed row → `CONFIG_INVALID` (`details.setting: AGENTLOOM_MASTER_KEY`).
+- **Secret names** (`SecretRef`) match `^[A-Za-z_][A-Za-z0-9_.-]{0,127}$` and are unique; saving a name again replaces the old secret.
+- **The store's API.**
+  - `list()` returns `{ id, name, providerKind, hint: "••••abcd", createdAt }`, never a value. Values shorter than 8 characters show only `••••`.
+  - `reveal(name)` is for the engine and adapters only.
+- **Master key**, tried in this order:
+  1. `AGENTLOOM_MASTER_KEY` (32 bytes, base64; anything else → `CONFIG_INVALID` at startup).
+  2. The OS keychain via `@napi-rs/keyring` (service `agentloom`, account `master-key`). It is created there on first start. An invalid value found there is reported and never replaced.
+  3. When the machine has no usable keychain (Docker, WSL, Linux without Secret Service): the file `<dataDir>/master.key`, mode `0600`, created on first start. The CLI prints a warning naming the file.
+  - Headless mode (`serve --headless`) accepts only `AGENTLOOM_MASTER_KEY` and refuses to start without it.
+  - In Docker the fallback file lives in the `/data` volume; set `AGENTLOOM_MASTER_KEY` to keep the key outside it.
+- **`ctx.secrets.get(name)`.**
+  - Only names in the node type's `permissions.secrets`; any other name → `INTERNAL_ERROR` (a node bug).
+  - A declared name that was never saved → `SECRET_MISSING` (`details.name`).
+  - Every value a node reads is masked (`••••`) in that attempt's `node.log` events and in its error (message, hint and details), through `maskSecrets` in `packages/schema`, which providers use too.
+
 ## 2. Network exposure
 
 - Default bind `127.0.0.1:4777`. Binding elsewhere requires `AGENTLOOM_AUTH=on` (password login for Studio, API keys for API) — enforced at startup.

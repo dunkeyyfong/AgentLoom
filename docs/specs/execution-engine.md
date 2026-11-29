@@ -137,6 +137,8 @@ interface NodeContext {
 
 M1-02 implements `runId`, `nodeId`, `attempt`, `signal`, `log`, `progress` and `emit`. M1-04 adds `model?: ModelRef`: the model for this attempt. It is the node's `provider.ref` (`"default"` resolved) or, once the engine gave up on it, the next `provider.fallback` model. Provider nodes (and `ctx.llm` from M1-05) must call this model.
 
+M1-08 adds `secrets.get(name)`: only names the node type declares in `permissions.secrets` (`security.md §1` details). Values read are masked in the attempt's logs and error.
+
 M1-05 adds `llm: LlmFacade`:
 
 - `stream(req)` runs `ctx.model` through the injected `ModelProviderResolver` (`createEngine({ providers })`) with the node's signal. It validates every event, turns `text-delta` into `node.text_delta` and `log` into `node.log`, and requires a `done`; without one → `PROVIDER_INVALID_OUTPUT`.
