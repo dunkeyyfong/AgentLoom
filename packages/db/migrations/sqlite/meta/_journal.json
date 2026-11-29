@@ -15,6 +15,13 @@
       "when": 1795933564073,
       "tag": "0001_run_events",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795934620533,
+      "tag": "0002_runs_use_pins",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1 @@
+ALTER TABLE "runs" ADD COLUMN "use_pins" boolean DEFAULT false NOT NULL;

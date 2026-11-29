@@ -93,6 +93,8 @@ export const runs = pgTable(
     startedAt: timestamp("started_at").notNull().$defaultFn(now),
     finishedAt: timestamp("finished_at"),
     errorCode: text("error_code"),
+    /** Pinned outputs apply to this run (Studio runs; API runs with `usePins`). */
+    usePins: boolean("use_pins").notNull().default(false),
   },
   (t) => [index("runs_workflow_started_idx").on(t.workflowId, t.startedAt)],
 );
