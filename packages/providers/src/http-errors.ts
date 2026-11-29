@@ -45,6 +45,8 @@ export type ErrorClassifier = (ctx: {
   code: string;
   body: string;
   details: { providerId: string; status: number };
+  /** From the `Retry-After` header, when present. */
+  retryAfterMs: number | undefined;
 }) => AgentLoomError | undefined;
 
 /**
@@ -65,7 +67,14 @@ export function httpError(opts: {
   const up = upstreamError(opts.body);
   const message = maskSecrets(`${providerId}: HTTP ${status}: ${up.message}`, opts.secrets);
   const details = { providerId, status };
-  const own = opts.classify?.({ status, message, code: up.code, body: opts.body, details });
+  const own = opts.classify?.({
+    status,
+    message,
+    code: up.code,
+    body: opts.body,
+    details,
+    retryAfterMs: parseRetryAfter(opts.retryAfter, opts.now),
+  });
   if (own) return own;
   if (status === 401 || status === 403)
     return new AgentLoomError({ code: "PROVIDER_AUTH", message, details });

@@ -1,0 +1,12 @@
+{
+  "models": [
+    {
+      "name": "models/gemini-2.5-flash",
+      "displayName": "Gemini 2.5 Flash",
+      "inputTokenLimit": 1048576,
+      "supportedGenerationMethods": ["generateContent", "countTokens"]
+    },
+    { "name": "models/text-embedding-004", "supportedGenerationMethods": ["embedContent"] },
+    { "name": "models/gemma-3-27b-it", "supportedGenerationMethods": ["generateContent"] }
+  ]
+}
