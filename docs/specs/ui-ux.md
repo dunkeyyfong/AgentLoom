@@ -1,6 +1,6 @@
 # Spec: Studio UI/UX
 
-Owner: `apps/web`. North star: **a person who never used automation builds and runs a 3-node workflow in the first 10 minutes without docs.**
+Owner: `apps/web`. **Detailed, binding build spec: [`studio-ui.md`](studio-ui.md)** (screens, node card, inspector, tokens, data contract, acceptance criteria). This file stays the short product spec. North star: **a person who never used automation builds and runs a 3-node workflow in the first 10 minutes without docs.**
 
 ## 1. First-run wizard (3 steps)
 
