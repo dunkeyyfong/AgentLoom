@@ -2,6 +2,9 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
+    // PGlite (in-process Postgres) runs every migration per test file; Windows CI runners need
+    // well over the 5 s default (every-table timed out there on 2026-11-29).
+    testTimeout: 30_000,
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
