@@ -1,3 +1,4 @@
+import type { ModelRef } from "@agentloom/schema";
 import type { EngineLogger } from "./engine-logger.js";
 
 /** What a node can push while it runs; becomes `node.text_delta` / `node.log` events. */
@@ -13,6 +14,11 @@ export interface NodeContext {
   runId: string;
   nodeId: string;
   attempt: number;
+  /**
+   * Model for this attempt: the node's `provider.ref` (`"default"` resolved) or, after the
+   * engine gave up on it, the next `provider.fallback` model. Absent for nodes without a provider.
+   */
+  model?: ModelRef;
   /** Aborted on cancel or timeout; long work must stop when it fires. */
   signal: AbortSignal;
   log: EngineLogger;

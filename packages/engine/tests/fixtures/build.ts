@@ -30,7 +30,7 @@ export function edge(id: string, from: string, to: string) {
 }
 
 export function workflow(parts: {
-  nodes: ReturnType<typeof node>[];
+  nodes: (ReturnType<typeof node> & Record<string, unknown>)[];
   edges?: ReturnType<typeof edge>[];
   inputs?: { key: string; type: string }[];
   vars?: JsonObject;

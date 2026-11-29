@@ -419,6 +419,7 @@ describe("engine: cancel and timeout", () => {
     h.save(slowDoc("test.slow@1", { config: {} }));
     const doc = slowDoc("test.slow@1");
     (doc.nodes[0] as Record<string, unknown>).timeoutMs = 5000;
+    (doc.nodes[0] as Record<string, unknown>).retry = { max: 0 }; // NODE_TIMEOUT is retryable
     h.save(doc);
     const { runId } = await h.engine.start({
       workflowId: "test-wf",

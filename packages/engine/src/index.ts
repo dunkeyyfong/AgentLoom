@@ -27,6 +27,7 @@ export type {
 export { suggestConverter } from "./port-converters.js";
 export type { RerunOptions } from "./rerun-from.js";
 export { cacheKey, canonicalJson, inputHash } from "./run/cache-key.js";
+export { DEFAULT_RETRY_BASE_MS, MAX_RETRY_DELAY_MS } from "./run/retry-policy.js";
 export { DEFAULT_NODE_TIMEOUT_MS } from "./run/run-node.js";
 export type {
   FinishedNode,

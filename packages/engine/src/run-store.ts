@@ -77,9 +77,13 @@ export interface RunStore {
       error?: SerializedError;
       /** Hash of the node's inputs (`node_runs.input_hash`). */
       inputHash?: string;
+      /** Model this attempt used (`node_runs.provider_used`). */
+      providerUsed?: string;
     },
     event: RunEventBody,
   ): Promise<RunEvent>;
+  /** Highest attempt number stored for a node of a run; 0 when it never started. */
+  lastAttempt(runId: string, nodeId: string): Promise<number>;
   /** Nodes of a run that already finished (latest attempt wins). */
   finishedNodes(runId: string): Promise<Map<string, FinishedNode>>;
   appendEvent(runId: string, event: RunEventBody): Promise<RunEvent>;

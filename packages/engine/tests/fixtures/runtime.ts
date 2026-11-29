@@ -55,6 +55,10 @@ export class FakeClock implements Clock {
   pending(): number {
     return this.timers.size;
   }
+  /** Due times of the pending timers, soonest first. */
+  dueTimes(): number[] {
+    return [...this.timers.values()].map((t) => t.at).sort((a, b) => a - b);
+  }
 }
 
 /** Lets pending promises and SQLite calls settle (real event loop). */
@@ -130,7 +134,66 @@ export function runtimeTypes(calls: string[]): RuntimeType[] {
       track(a);
       return fn(a);
     };
+  const tries = new Map<string, number>();
+  const failure = (
+    code: string,
+    retryable: boolean | undefined,
+    errorClass: string | undefined,
+    retryAfterMs: number | undefined,
+  ) =>
+    new AgentLoomError({
+      code: code as never,
+      message: `fake ${code}`,
+      ...(retryable === undefined ? {} : { retryable }),
+      ...(errorClass === undefined ? {} : { errorClass: errorClass as never }),
+      ...(retryAfterMs === undefined ? {} : { details: { retryAfterMs } }),
+    });
+  const errorConfig = {
+    code: z.string().default("PROVIDER_UNAVAILABLE"),
+    retryable: z.boolean().optional(),
+    errorClass: z.string().optional(),
+    retryAfterMs: z.number().optional(),
+  };
   return [
+    {
+      // Fails its first `fails` calls (per node), then succeeds; logs `node@attempt`.
+      type: "test.flaky",
+      outputs: { text: { type: "text" } },
+      config: z.object({ fails: z.number().int().default(0), ...errorConfig }),
+      run: async (a) => {
+        const n = (tries.get(a.ctx.nodeId) ?? 0) + 1;
+        tries.set(a.ctx.nodeId, n);
+        calls.push(`${a.ctx.nodeId}@${a.ctx.attempt}`);
+        const c = a.config as {
+          fails: number;
+          code: string;
+          retryable?: boolean;
+          errorClass?: string;
+          retryAfterMs?: number;
+        };
+        if (n <= c.fails) throw failure(c.code, c.retryable, c.errorClass, c.retryAfterMs);
+        return { text: "ok" };
+      },
+    },
+    {
+      // Provider-style node: fails for the models in `failFor`; logs `node@model`.
+      type: "test.model",
+      outputs: { text: { type: "text" } },
+      config: z.object({ failFor: z.array(z.string()).default([]), ...errorConfig }),
+      run: async (a) => {
+        calls.push(`${a.ctx.nodeId}@${a.ctx.model ?? "-"}`);
+        const c = a.config as {
+          failFor: string[];
+          code: string;
+          retryable?: boolean;
+          errorClass?: string;
+          retryAfterMs?: number;
+        };
+        if (c.failFor.includes(a.ctx.model ?? "-"))
+          throw failure(c.code, c.retryable, c.errorClass, c.retryAfterMs);
+        return { text: a.ctx.model ?? "-" };
+      },
+    },
     {
       type: "input.text",
       outputs: { text: { type: "text" } },

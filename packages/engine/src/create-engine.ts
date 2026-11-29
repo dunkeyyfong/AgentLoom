@@ -33,6 +33,8 @@ export interface EngineOptions {
   cache?: CacheStore;
   clock?: Clock;
   newId?: () => string;
+  /** Jitter for retry backoff, in [0, 1); tests pass a fixed one. */
+  random?: () => number;
   log?: EngineLogger;
   compile?: CompileOptions;
   /** Values for `{{ env.NAME }}`; only names in `compile.exposedEnv` are passed on. */
@@ -110,6 +112,7 @@ export function createEngine(opts: EngineOptions): Engine {
     workflows: opts.workflows,
     clock,
     newId,
+    random: opts.random ?? Math.random,
     log,
     compile: opts.compile ?? {},
     env,
@@ -178,7 +181,11 @@ export function createEngine(opts: EngineOptions): Engine {
           const run = await store.getRun(runId);
           if (!run)
             throw new AgentLoomError({ code: "NOT_FOUND", message: `Run '${runId}' not found` });
-          if (TERMINAL.has(run.status)) return;
+          if (TERMINAL.has(run.status)) {
+            // The run may have finished after the read above: its run.finished is stored by now.
+            for (const event of await store.listEvents(runId, last)) yield event;
+            return;
+          }
         }
         if (o.signal?.aborted) return;
         await notifier.wait(runId, seen, pollMs, o.signal);
