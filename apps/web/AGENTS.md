@@ -1,6 +1,6 @@
 # AGENTS.md — apps/web (Studio)
 
-Read first: `docs/specs/ui-ux.md` (whole), `docs/specs/templates.md §4` (lessons), `docs/specs/node-catalog.md` (levels), `docs/CONVENTIONS.md §UI`.
+Read first: **`docs/specs/studio-ui.md` (whole — the detailed, binding build spec; follow it exactly)**, `docs/specs/ui-ux.md` (whole), `docs/specs/templates.md §4` (lessons), `docs/specs/node-catalog.md` (levels), `docs/CONVENTIONS.md §UI`.
 
 ## Scope
 
