@@ -129,6 +129,7 @@ export function createSqliteRunStore(
             status: result.status,
             outputJson: result.output ?? null,
             ...(result.inputHash ? { inputHash: result.inputHash } : {}),
+            ...(result.providerUsed ? { providerUsed: result.providerUsed } : {}),
             ...(result.error
               ? { errorCode: result.error.code, errorJson: result.error as unknown as JsonValue }
               : {}),
@@ -138,6 +139,15 @@ export function createSqliteRunStore(
           .run();
         return append(tx, row.runId, event);
       });
+    },
+
+    async lastAttempt(runId, nodeId) {
+      const row = db
+        .select({ n: sql<number | null>`max(${t.nodeRuns.attempt})` })
+        .from(t.nodeRuns)
+        .where(and(eq(t.nodeRuns.runId, runId), eq(t.nodeRuns.nodeId, nodeId)))
+        .get();
+      return row?.n ?? 0;
     },
 
     async finishedNodes(runId) {

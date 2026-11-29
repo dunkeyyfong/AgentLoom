@@ -135,7 +135,7 @@ interface NodeContext {
 }
 ```
 
-M1-02 implements `runId`, `nodeId`, `attempt`, `signal`, `log`, `progress` and `emit`. `emit` takes `{ type: "text_delta", text }` or `{ type: "log", level, message }` and becomes `node.text_delta` / `node.log`. `progress` clamps the fraction to 0..1. The other fields arrive with their tasks (`llm` M1-05, `humanReview` M3, …).
+M1-02 implements `runId`, `nodeId`, `attempt`, `signal`, `log`, `progress` and `emit`. M1-04 adds `model?: ModelRef`: the model for this attempt. It is the node's `provider.ref` (`"default"` resolved) or, once the engine gave up on it, the next `provider.fallback` model. Provider nodes (and `ctx.llm` from M1-05) must call this model. `emit` takes `{ type: "text_delta", text }` or `{ type: "log", level, message }` and becomes `node.text_delta` / `node.log`. `progress` clamps the fraction to 0..1. The other fields arrive with their tasks (`llm` M1-05, `humanReview` M3, …).
 
 ## 4. Checkpoint, cache, pins
 
@@ -169,6 +169,18 @@ M1-02 implements `runId`, `nodeId`, `attempt`, `signal`, `log`, `progress` and `
 - Errors are classified into `ErrorClass` by the thrower (`AgentLoomError.retryable` + class).
 - Retry with exponential backoff + full jitter: `sleep = random(0, base * 2^attempt)`, capped 60 s; honour `retryAfterMs` when given.
 - After retries exhausted on a provider error, try next `provider.fallback` model; `node_runs.provider_used` records which.
+- **Details (clarified in M1-04):**
+  - **Policy.** `node.retry`, then `defaults.retry`, then the schema defaults: `max` 2, `exponential`, `baseMs` 1000, `on` = rate_limit / timeout / 5xx / network.
+  - **When to retry.** An attempt is retried when its error is `retryable` and its `errorClass` is in `on`, until `max` retries on the current model are used. Errors without a class (config, port, internal) are never retried.
+  - **Wait.** The wait after the _n_-th failed try on a model is:
+    - `details.retryAfterMs` when the error gives a positive number (honoured as is);
+    - otherwise `baseMs` for `fixed`;
+    - otherwise `random() × baseMs × 2^(n−1)` for `exponential` (full jitter).
+    - Computed waits are capped at 60 s. Time and randomness come from the injected `Clock` and `random`. Cancelling the run during a wait stops it at once (run `cancelled`).
+  - **Fallback.** Provider errors are the `PROVIDER_*` codes and `MODEL_CAPABILITY_MISSING`. When the retries on a model are used up (or the provider error is not retryable, e.g. `PROVIDER_AUTH`), the next model in `provider.fallback` is tried at once, with its own retry budget. Other errors never fall back.
+  - **Records.** Each attempt is its own `node_runs` row (`attempt` 1, 2, …) with `provider_used` = the model of that attempt, and its own `node.started`. `node.failed.willRetry` is `true` when another attempt follows (a retry or a fallback model).
+  - **Resume.** A resumed run numbers new attempts after the highest stored one. A crash mid-node leaves a `running` row behind and must not reuse its number.
+  - **Cache.** Only a result of the node's configured model is stored in the cache; a fallback result is not, so it never answers for the primary model's key.
 - `outputSchema` (JSON Schema or named schema): use native structured output when the provider capability exists (`--json-schema` for Claude Code, `--output-schema` for Codex, JSON schema response format for APIs); otherwise prompt + parse. On parse/validation failure, re-ask up to 2 times including the validation error (`invalid_output`).
 
 ## 6. Resource slots

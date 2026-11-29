@@ -4,14 +4,16 @@ import {
   formatIssuePath,
   type JsonObject,
   JsonValue,
+  type ModelRef,
   type NodeInstance,
   parseWorkflow,
   type RunEventBody,
+  type SerializedError,
   serializeError,
   type Workflow,
 } from "@agentloom/schema";
 import type { CacheStore } from "../cache-store.js";
-import type { Clock } from "../clock.js";
+import { type Clock, sleep } from "../clock.js";
 import type { CompileOptions } from "../compile-options.js";
 import { compileWorkflow, isCompileErrors } from "../compile-workflow.js";
 import type { EngineLogger } from "../engine-logger.js";
@@ -20,11 +22,14 @@ import type { RunRecord, RunStore } from "../run-store.js";
 import type { WorkflowSource } from "../workflow-source.js";
 import { cacheKey, inputHash } from "./cache-key.js";
 import { gatherInputs, isLive, type RunState } from "./gather-inputs.js";
+import { isProviderError, resolveRetryPolicy, retryDelay, shouldRetry } from "./retry-policy.js";
 import { DEFAULT_NODE_TIMEOUT_MS, runNode } from "./run-node.js";
 
 export interface ExecuteDeps {
   registry: NodeRegistry;
   store: RunStore;
+  /** Jitter source for retry backoff. */
+  random: () => number;
   /** Node output cache; absent = nothing is cached. */
   cache?: CacheStore | undefined;
   workflows: WorkflowSource;
@@ -174,16 +179,16 @@ async function skipNode(deps: ExecuteDeps, runId: string, node: NodeInstance): P
   deps.notify(runId);
 }
 
-/** Model ref used in the cache key: the node's provider, `"default"` resolved, else empty. */
-function modelRefOf(deps: ExecuteDeps, wf: Workflow, node: NodeInstance): string {
+/** The node's model: its provider ref with `"default"` resolved; undefined without a provider. */
+function modelRefOf(deps: ExecuteDeps, wf: Workflow, node: NodeInstance): ModelRef | undefined {
   const ref = node.provider?.ref;
-  if (ref === "default") return wf.defaults?.model ?? deps.compile.defaultModel ?? "";
-  return ref ?? "";
+  if (ref === "default") return wf.defaults?.model ?? deps.compile.defaultModel;
+  return ref;
 }
 
 /**
- * Runs one node; returns the error code when it failed, undefined when it succeeded. Order:
- * pinned output (when the run uses pins) → prepare inputs and config → cache → `run()`.
+ * Runs one node with its retry policy and fallback models (execution-engine §5); returns the
+ * error code of the last attempt when it failed, undefined when it succeeded.
  */
 async function runStep(
   deps: ExecuteDeps,
@@ -194,10 +199,77 @@ async function runStep(
   nodes: Map<string, NodeInstance>,
   signal: AbortSignal,
 ): Promise<string | undefined> {
+  const policy = resolveRetryPolicy(node, wf);
+  const primary = modelRefOf(deps, wf, node);
+  const models: (ModelRef | undefined)[] = node.provider
+    ? [primary, ...(node.provider.fallback ?? [])]
+    : [undefined];
+  // A resumed run continues after the attempts it already stored (unique run/node/attempt).
+  let attempt = await deps.store.lastAttempt(run.id, node.id);
+  let modelIndex = 0;
+  let failures = 0;
+  for (;;) {
+    attempt += 1;
+    let next: "retry" | "fallback" | undefined;
+    let lastError: SerializedError | undefined;
+    const failed = await attemptOnce(
+      deps,
+      { run, wf, node, state, nodes, signal },
+      { attempt, model: models[modelIndex], primary: modelIndex === 0 },
+      (error) => {
+        lastError = error;
+        failures += 1;
+        if (
+          error.code !== "RUN_CANCELLED" &&
+          shouldRetry(error, policy) &&
+          failures <= policy.max
+        ) {
+          next = "retry";
+        } else if (isProviderError(error.code) && modelIndex + 1 < models.length) {
+          next = "fallback";
+        }
+        return next !== undefined;
+      },
+    );
+    if (failed === undefined || next === undefined || lastError === undefined) return failed;
+    if (next === "fallback") {
+      modelIndex += 1;
+      failures = 0;
+      continue;
+    }
+    try {
+      await sleep(deps.clock, retryDelay(policy, failures, lastError, deps.random), signal);
+    } catch {
+      return "RUN_CANCELLED";
+    }
+  }
+}
+
+interface AttemptScope {
+  run: RunRecord;
+  wf: Workflow;
+  node: NodeInstance;
+  state: RunState;
+  nodes: Map<string, NodeInstance>;
+  signal: AbortSignal;
+}
+
+/**
+ * One attempt of a node. Order: pinned output (when the run uses pins) → prepare inputs and
+ * config → cache → `run()`. `willRetry` decides the `node.failed` flag when the attempt fails.
+ */
+async function attemptOnce(
+  deps: ExecuteDeps,
+  scope: AttemptScope,
+  how: { attempt: number; model: ModelRef | undefined; primary: boolean },
+  willRetry: (error: SerializedError) => boolean,
+): Promise<string | undefined> {
+  const { run, wf, node, state, nodes, signal } = scope;
+  const { attempt, model } = how;
   const { store, clock } = deps;
   const runId = run.id;
-  const attempt = 1; // retries: M1-04
   const nodeRunId = deps.newId();
+  const used = model ? { providerUsed: model } : {};
   // Events pushed by the node are written in order, before its final event.
   let pending = Promise.resolve();
   const push = (body: RunEventBody) => {
@@ -227,7 +299,7 @@ async function runStep(
     // Checkpoint and event in one transaction: the output is stored before the event shows.
     await store.finishNodeRun(
       nodeRunId,
-      { status, output, ...(hash ? { inputHash: hash } : {}) },
+      { status, output, ...(hash ? { inputHash: hash } : {}), ...used },
       { type: status === "cached" ? "node.cached" : "node.succeeded", nodeId: node.id },
     );
     deps.notify(runId);
@@ -283,7 +355,7 @@ async function runStep(
       !type.meta.sideEffects &&
       node.cache !== false;
     const key = cacheable
-      ? cacheKey(node.type, parsed.config, hash, modelRefOf(deps, wf, node))
+      ? cacheKey(node.type, parsed.config, hash, modelRefOf(deps, wf, node) ?? "")
       : undefined;
     const hit = key ? await deps.cache?.get(key) : undefined;
     if (hit) {
@@ -299,7 +371,8 @@ async function runStep(
         runId,
         nodeId: node.id,
         attempt,
-        log: deps.log.child({ runId, nodeId: node.id }),
+        ...(model ? { model } : {}),
+        log: deps.log.child({ runId, nodeId: node.id, attempt }),
         progress: (fraction, message) =>
           push({
             type: "node.progress",
@@ -322,7 +395,8 @@ async function runStep(
     );
     const output = normalizeOutputs(node.id, result);
     await succeed("succeeded", output, hash);
-    if (key) {
+    // Only the configured model's result answers for its key; a fallback result is not cached.
+    if (key && how.primary) {
       await deps.cache?.put(key, node.type, output).catch((err: unknown) => {
         deps.log.warn("cache write failed", { runId, nodeId: node.id, err: String(err) });
       });
@@ -334,8 +408,8 @@ async function runStep(
     const error = serializeError(err);
     await store.finishNodeRun(
       nodeRunId,
-      { status: "failed", error, ...(hash ? { inputHash: hash } : {}) },
-      { type: "node.failed", nodeId: node.id, error, willRetry: false },
+      { status: "failed", error, ...(hash ? { inputHash: hash } : {}), ...used },
+      { type: "node.failed", nodeId: node.id, error, willRetry: willRetry(error) },
     );
     deps.notify(runId);
     deps.log.warn("node failed", { runId, nodeId: node.id, code: error.code });
