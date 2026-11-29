@@ -1,6 +1,7 @@
 import { type ExprScope, renderJson, renderTemplate } from "@agentloom/expr";
 import {
   AgentLoomError,
+  type FileRef,
   formatIssuePath,
   type JsonObject,
   JsonValue,
@@ -36,6 +37,10 @@ export interface ExecuteDeps {
   store: RunStore;
   /** Root folder for node artifacts (`ctx.files`), usually `<dataDir>/files`. */
   filesDir?: string | undefined;
+  /** Called for every artifact a node saves. */
+  onArtifact?: ((runId: string, nodeId: string, ref: FileRef) => Promise<void> | void) | undefined;
+  /** Current default model (changes with settings); checked after `compile.defaultModel`. */
+  defaultModel?: (() => ModelRef | undefined) | undefined;
   /** Encrypted secrets for `ctx.secrets`; absent = every lookup is SECRET_MISSING. */
   secrets?: SecretStore | undefined;
   /** Providers for `ctx.llm`; absent = every `ctx.llm` call fails as unavailable. */
@@ -196,7 +201,8 @@ function modelRefOf(deps: ExecuteDeps, wf: Workflow, node: NodeInstance): ModelR
   // An AI node without a provider uses the default model (execution-engine §3 details).
   const isAi = deps.registry.get(node.type)?.meta.category === "ai";
   const ref = node.provider?.ref ?? (isAi ? "default" : undefined);
-  if (ref === "default") return wf.defaults?.model ?? deps.compile.defaultModel;
+  if (ref === "default")
+    return wf.defaults?.model ?? deps.compile.defaultModel ?? deps.defaultModel?.();
   return ref;
 }
 
@@ -391,7 +397,12 @@ async function attemptOnce(
         ...(model ? { model } : {}),
         log: deps.log.child({ runId, nodeId: node.id, attempt }),
         inputs: run.inputs,
-        files: createFilesFacade({ filesDir: deps.filesDir, runId, nodeId: node.id }),
+        files: createFilesFacade({
+          filesDir: deps.filesDir,
+          runId,
+          nodeId: node.id,
+          onSaved: deps.onArtifact ? (ref) => deps.onArtifact?.(runId, node.id, ref) : undefined,
+        }),
         secrets: createSecretsFacade({
           nodeId: node.id,
           declared: type.meta.permissions?.secrets ?? [],

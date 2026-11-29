@@ -1,7 +1,9 @@
 import {
   AgentLoomError,
+  type FileRef,
   type JsonValue,
   type ModelProviderResolver,
+  type ModelRef,
   matchesPortType,
   type RunEvent,
   type Workflow,
@@ -33,6 +35,10 @@ export interface EngineOptions {
   workflows: WorkflowSource;
   /** Root folder for node artifacts (`ctx.files`), usually `<dataDir>/files`. */
   filesDir?: string;
+  /** Called for every artifact a node saves (e.g. to index `artifacts`). */
+  onArtifact?: (runId: string, nodeId: string, ref: FileRef) => Promise<void> | void;
+  /** Current default model, read on each run (settings can change it). */
+  defaultModel?: () => ModelRef | undefined;
   /** Encrypted secrets for `ctx.secrets` (`createSqliteSecretStore`). */
   secrets?: SecretStore;
   /** Model providers for `ctx.llm` (`packages/providers` registry). */
@@ -120,6 +126,8 @@ export function createEngine(opts: EngineOptions): Engine {
     providers: opts.providers,
     secrets: opts.secrets,
     filesDir: opts.filesDir,
+    onArtifact: opts.onArtifact,
+    defaultModel: opts.defaultModel,
     workflows: opts.workflows,
     clock,
     newId,

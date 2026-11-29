@@ -35,6 +35,23 @@ export interface NewRun {
   apiKeyId?: string;
 }
 
+/** One `node_runs` row as the Studio shows it (run detail, previews). */
+export interface NodeRunRecord {
+  id: string;
+  nodeId: string;
+  attempt: number;
+  status: NodeRunStatus;
+  output?: JsonValue;
+  error?: SerializedError;
+  providerUsed?: string;
+  inputHash?: string;
+  startedAt?: number;
+  finishedAt?: number;
+  tokensIn: number;
+  tokensOut: number;
+  costUsd: number;
+}
+
 /** A node's last finished state, used to resume a run without running it again. */
 export interface FinishedNode {
   status: "succeeded" | "skipped" | "cached";
@@ -86,6 +103,15 @@ export interface RunStore {
   lastAttempt(runId: string, nodeId: string): Promise<number>;
   /** Nodes of a run that already finished (latest attempt wins). */
   finishedNodes(runId: string): Promise<Map<string, FinishedNode>>;
+  /** Newest first; `before` = only runs started before this time (ms) for paging. */
+  listRuns(query: {
+    workflowId?: string;
+    status?: RunStatus;
+    limit?: number;
+    before?: number;
+  }): Promise<RunRecord[]>;
+  /** Every attempt of every node of a run, by node then attempt. */
+  nodeRunsOf(runId: string): Promise<NodeRunRecord[]>;
   appendEvent(runId: string, event: RunEventBody): Promise<RunEvent>;
   listEvents(runId: string, sinceSeq?: number): Promise<RunEvent[]>;
 }

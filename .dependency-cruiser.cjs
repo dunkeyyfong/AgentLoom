@@ -18,6 +18,8 @@ const allowed = {
   "packages/nodes-image": ["schema", "sdk", "providers", "mcp"],
   "packages/core": [
     "schema",
+    "db",
+    "sdk",
     "engine",
     "providers",
     "cli-agents",

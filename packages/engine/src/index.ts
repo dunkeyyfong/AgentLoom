@@ -40,6 +40,7 @@ export { DEFAULT_NODE_TIMEOUT_MS } from "./run/run-node.js";
 export type {
   FinishedNode,
   NewRun,
+  NodeRunRecord,
   NodeRunStatus,
   RunRecord,
   RunStatus,

@@ -18,16 +18,16 @@
   ],
   "scripts": {
     "build": "tsc -b",
-    "test": "vitest run --dir tests --passWithNoTests"
+    "test": "vitest run --dir tests --coverage"
   },
   "dependencies": {
     "@agentloom/schema": "workspace:*",
     "@agentloom/engine": "workspace:*",
     "@agentloom/providers": "workspace:*",
-    "@agentloom/cli-agents": "workspace:*",
-    "@agentloom/mcp": "workspace:*",
     "@agentloom/nodes-core": "workspace:*",
-    "@agentloom/nodes-media": "workspace:*",
-    "@agentloom/nodes-image": "workspace:*"
+    "@agentloom/db": "workspace:*",
+    "@agentloom/sdk": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "zod": "^4.6.7"
   }
 }

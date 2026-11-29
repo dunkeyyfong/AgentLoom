@@ -90,4 +90,59 @@ describe("SQLite run store", () => {
     ).rejects.toThrow();
     await db.close();
   });
+
+  it("lists runs newest first with filters and paging, and every node run of a run", async () => {
+    const { db, store } = setup();
+    const clock = new FakeClock();
+    const paged = createSqliteRunStore(db, { clock });
+    for (const id of ["a", "b", "c"]) {
+      await paged.createRun({
+        id,
+        workflowId: "wf",
+        version: 0,
+        trigger: "manual",
+        inputs: {},
+        usePins: true,
+      });
+      clock.advance(1000);
+    }
+    await paged.setRunStatus("b", "failed");
+    expect((await paged.listRuns({})).map((r) => r.id)).toEqual(["c", "b", "a"]);
+    expect((await paged.listRuns({ status: "failed" })).map((r) => r.id)).toEqual(["b"]);
+    const c = await paged.getRun("c");
+    expect(
+      (await paged.listRuns({ before: c?.startedAt ?? 0, limit: 1 })).map((r) => r.id),
+    ).toEqual(["b"]);
+    expect(await paged.listRuns({ workflowId: "other" })).toEqual([]);
+    await paged.startNodeRun({ id: "n1", runId: "a", nodeId: "x", attempt: 1 });
+    await paged.finishNodeRun(
+      "n1",
+      {
+        status: "failed",
+        error: { code: "NODE_TIMEOUT", message: "t", retryable: true },
+        providerUsed: "fake:echo",
+        inputHash: "h",
+      },
+      {
+        type: "node.failed",
+        nodeId: "x",
+        error: { code: "NODE_TIMEOUT", message: "t", retryable: true },
+        willRetry: true,
+      },
+    );
+    await paged.startNodeRun({ id: "n2", runId: "a", nodeId: "x", attempt: 2 });
+    expect(await paged.nodeRunsOf("a")).toEqual([
+      expect.objectContaining({
+        id: "n1",
+        attempt: 1,
+        status: "failed",
+        providerUsed: "fake:echo",
+        inputHash: "h",
+        error: expect.objectContaining({ code: "NODE_TIMEOUT" }),
+      }),
+      expect.objectContaining({ id: "n2", attempt: 2, status: "running", tokensIn: 0 }),
+    ]);
+    void store;
+    await db.close();
+  });
 });

@@ -1,7 +1,8 @@
 // @agentloom/server — Hono server: REST /api/v1, WebSocket, /mcp, OpenAI-compatible endpoint.
 // Public surface is re-exported from this file only.
 
-export { type AppEnv, type CreateAppOptions, createApp } from "./create-app.js";
+export type { AppEnv } from "./app-env.js";
+export { type CreateAppOptions, createApp } from "./create-app.js";
 export { type ErrorResponseBody, errorResponseBody } from "./error-response.js";
 export {
   type ConfigOverrides,

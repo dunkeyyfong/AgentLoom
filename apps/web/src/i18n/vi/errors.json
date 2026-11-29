@@ -143,6 +143,14 @@
     "title": "API key không hợp lệ",
     "fix": "Kiểm tra lại key, hoặc tạo key mới trong mục API keys."
   },
+  "AUTH_REQUIRED": {
+    "title": "Bạn cần đăng nhập",
+    "fix": "Nhập mật khẩu Studio. Lần đầu mở, hãy đặt một mật khẩu cho AgentLoom này."
+  },
+  "ORIGIN_NOT_ALLOWED": {
+    "title": "Đã chặn yêu cầu từ một trang web khác",
+    "fix": "Hãy mở AgentLoom bằng địa chỉ của chính nó (ví dụ http://127.0.0.1:4777). Muốn dùng từ trang khác, hãy nhờ người quản lý AgentLoom này cho phép trang đó."
+  },
   "API_SCOPE_DENIED": {
     "title": "API key này không được phép làm việc đó",
     "fix": "Tạo key có quyền cần thiết trong mục API keys."

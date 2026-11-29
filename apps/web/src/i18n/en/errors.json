@@ -143,6 +143,14 @@
     "title": "The API key is not valid",
     "fix": "Check the key, or create a new one in API keys."
   },
+  "AUTH_REQUIRED": {
+    "title": "Please sign in",
+    "fix": "Enter the Studio password. On the first visit, choose a password for this AgentLoom."
+  },
+  "ORIGIN_NOT_ALLOWED": {
+    "title": "Blocked a request from another website",
+    "fix": "Open AgentLoom from its own address (for example http://127.0.0.1:4777). To use it from another site, ask whoever runs this AgentLoom to allow that site."
+  },
   "API_SCOPE_DENIED": {
     "title": "This API key is not allowed to do that",
     "fix": "Create a key with the needed permission in API keys."

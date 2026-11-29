@@ -11,25 +11,19 @@
       "path": "../schema"
     },
     {
+      "path": "../db"
+    },
+    {
       "path": "../engine"
     },
     {
       "path": "../providers"
     },
     {
-      "path": "../cli-agents"
-    },
-    {
-      "path": "../mcp"
+      "path": "../sdk"
     },
     {
       "path": "../nodes-core"
-    },
-    {
-      "path": "../nodes-media"
-    },
-    {
-      "path": "../nodes-image"
     }
   ]
 }
