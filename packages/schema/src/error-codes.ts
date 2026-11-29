@@ -8,6 +8,7 @@ import type { ErrorClass } from "./error-class.js";
 export const ERROR_CODES = [
   "WORKFLOW_INVALID",
   "WORKFLOW_SCHEMA_UNSUPPORTED",
+  "INPUT_INVALID",
   "NODE_TYPE_MISSING",
   "NODE_CONFIG_INVALID",
   "GRAPH_CYCLE",

@@ -22,6 +22,7 @@ export {
 } from "./identifiers.js";
 export { toJsonSchema } from "./json-schema.js";
 export { JsonObject, JsonValue } from "./json-value.js";
+export { matchesPortType } from "./matches-port-type.js";
 export { migrateWorkflow, WORKFLOW_MIGRATIONS } from "./migrations/migrate-workflow.js";
 export { MODEL_REF_PATTERN, ModelRef, parseModelRef } from "./model-ref.js";
 export {
@@ -61,6 +62,12 @@ export {
 } from "./port-type.js";
 export { Position } from "./position.js";
 export { DEFAULT_RETRY_ON, RetryPolicy } from "./retry-policy.js";
+export {
+  ReviewRequest,
+  RunEvent,
+  type RunEventBody,
+  type RunEventType,
+} from "./run-event.js";
 export { SubtitleSegment } from "./subtitle-segment.js";
 export { CURRENT_SCHEMA_VERSION, Workflow } from "./workflow.js";
 export { WorkflowInput } from "./workflow-input.js";

@@ -7,6 +7,10 @@
     "title": "Quy trình này được tạo bằng phiên bản mới hơn",
     "fix": "Cập nhật AgentLoom rồi mở lại file."
   },
+  "INPUT_INVALID": {
+    "title": "Một vài giá trị đầu vào bị thiếu hoặc sai",
+    "fix": "Điền đủ các ô bắt buộc trong form chạy, đúng loại giá trị mỗi ô yêu cầu (chữ, danh sách, tệp…)."
+  },
   "NODE_TYPE_MISSING": {
     "title": "Một bước dùng khối chưa được cài",
     "fix": "Cài plugin cung cấp khối đó, hoặc thay bước này bằng khối khác."
