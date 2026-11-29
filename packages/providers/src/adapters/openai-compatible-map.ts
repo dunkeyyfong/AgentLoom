@@ -7,7 +7,7 @@ import {
   TEXT_ONLY_CAPABILITIES,
 } from "@agentloom/schema";
 import { z } from "zod";
-import { invalidOutput } from "./openai-compatible-errors.js";
+import { invalidOutput } from "../http-errors.js";
 
 /** Reads a local file (image parts are sent as data URLs). Injected so tests need no disk. */
 export type ReadFile = (path: string) => Promise<Uint8Array>;

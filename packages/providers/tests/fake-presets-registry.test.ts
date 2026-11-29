@@ -1,7 +1,7 @@
 import type { ProviderEvent } from "@agentloom/schema";
 import { describe, expect, it } from "vitest";
 import { createFakeProvider } from "../src/adapters/fake.js";
-import { maskSecrets, parseRetryAfter } from "../src/adapters/openai-compatible-errors.js";
+import { maskSecrets, parseRetryAfter } from "../src/http-errors.js";
 import { findPreset, PROVIDER_PRESETS } from "../src/presets.js";
 import { createProviderRegistry } from "../src/provider-registry.js";
 import { sseData } from "../src/sse.js";
