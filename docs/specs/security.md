@@ -31,6 +31,11 @@ Applies to every package. Biggest risks: an AI agent damaging the user's machine
 ## 2. Network exposure
 
 - Default bind `127.0.0.1:4777`. Binding elsewhere requires `AGENTLOOM_AUTH=on` (password login for Studio, API keys for API) — enforced at startup.
+- **Studio login (clarified in M1-09).**
+  - With `AGENTLOOM_AUTH=on`, every `/api/studio/*` route except `/api/studio/auth*` needs a session cookie (`agentloom_session`: `HttpOnly`, `SameSite=Strict`, 7 days).
+  - The first visit sets the password (`POST /api/studio/auth/setup`, ≥ 8 characters, only while none is set), or `AGENTLOOM_PASSWORD` sets it on start. It is stored as a scrypt hash with a random salt in `<dataDir>/auth.json` (mode 0600), never in plain text.
+  - Sessions are random 32-byte tokens kept in memory: a restart signs everyone out. Wrong password → `AUTH_REQUIRED`.
+- **Origin check (clarified in M1-09).** A browser request to `/api/studio/*` (REST and the WebSocket) whose `Origin` is neither this server's own host nor listed in `AGENTLOOM_ALLOWED_ORIGINS` (comma-separated) is refused with `403 ORIGIN_NOT_ALLOWED`, also with auth off, so another website cannot start runs or read run events on `127.0.0.1` (CSRF / cross-site WebSocket). Requests without `Origin` (curl, SDKs) pass. The Vite dev proxy must forward a same-host origin (or the dev origin must be listed).
 - CORS: Studio same-origin; API keys may define `allowedOrigins`.
 - `/mcp` validates `Origin`; non-loopback requires bearer token with `mcp` scope.
 - Webhook triggers require a secret path segment or HMAC header; rate-limited.
