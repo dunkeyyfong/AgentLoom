@@ -1,0 +1,114 @@
+{
+  "title": {
+    "en": "If",
+    "vi": "Nếu",
+    "ja": "もし"
+  },
+  "description": {
+    "en": "Choose a path depending on a condition",
+    "vi": "Đi theo một trong hai nhánh tuỳ điều kiện",
+    "ja": "条件によって進む道を選びます"
+  },
+  "fields": {
+    "left": {
+      "label": {
+        "en": "Value to check",
+        "vi": "Giá trị cần xét",
+        "ja": "確認する値"
+      },
+      "widget": "prompt",
+      "help": {
+        "en": "Empty = the incoming value",
+        "vi": "Để trống = dùng giá trị được nối vào",
+        "ja": "空 = 入力された値"
+      }
+    },
+    "operator": {
+      "label": {
+        "en": "Condition",
+        "vi": "Điều kiện",
+        "ja": "条件"
+      },
+      "options": {
+        "equals": {
+          "en": "is",
+          "vi": "bằng",
+          "ja": "等しい"
+        },
+        "not_equals": {
+          "en": "is not",
+          "vi": "khác",
+          "ja": "等しくない"
+        },
+        "contains": {
+          "en": "contains",
+          "vi": "có chứa",
+          "ja": "含む"
+        },
+        "not_contains": {
+          "en": "does not contain",
+          "vi": "không chứa",
+          "ja": "含まない"
+        },
+        "is_empty": {
+          "en": "is empty",
+          "vi": "trống",
+          "ja": "空"
+        },
+        "is_not_empty": {
+          "en": "is not empty",
+          "vi": "không trống",
+          "ja": "空でない"
+        },
+        "greater_than": {
+          "en": "is greater than",
+          "vi": "lớn hơn",
+          "ja": "より大きい"
+        },
+        "less_than": {
+          "en": "is less than",
+          "vi": "nhỏ hơn",
+          "ja": "より小さい"
+        }
+      }
+    },
+    "right": {
+      "label": {
+        "en": "Compare with",
+        "vi": "So sánh với",
+        "ja": "比較する値"
+      }
+    },
+    "ignoreCase": {
+      "label": {
+        "en": "Ignore upper/lower case",
+        "vi": "Không phân biệt hoa thường",
+        "ja": "大文字小文字を区別しない"
+      }
+    }
+  },
+  "inputs": {
+    "value": {
+      "en": "Value",
+      "vi": "Giá trị",
+      "ja": "値"
+    }
+  },
+  "outputs": {
+    "true": {
+      "en": "Yes",
+      "vi": "Đúng",
+      "ja": "はい"
+    },
+    "false": {
+      "en": "No",
+      "vi": "Sai",
+      "ja": "いいえ"
+    }
+  },
+  "examples": {
+    "en": "Has text",
+    "vi": "Có nội dung",
+    "ja": "内容がある"
+  }
+}

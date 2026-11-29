@@ -377,18 +377,25 @@ importers:
 
   packages/nodes-core:
     dependencies:
-      '@agentloom/mcp':
-        specifier: workspace:*
-        version: link:../mcp
-      '@agentloom/providers':
-        specifier: workspace:*
-        version: link:../providers
       '@agentloom/schema':
         specifier: workspace:*
         version: link:../schema
       '@agentloom/sdk':
         specifier: workspace:*
         version: link:../sdk
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@agentloom/db':
+        specifier: workspace:*
+        version: link:../db
+      '@agentloom/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@agentloom/providers':
+        specifier: workspace:*
+        version: link:../providers
 
   packages/nodes-image:
     dependencies:
@@ -459,6 +466,9 @@ importers:
       '@agentloom/schema':
         specifier: workspace:*
         version: link:../schema
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
 packages:
 

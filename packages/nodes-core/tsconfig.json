@@ -5,19 +5,13 @@
     "outDir": "dist",
     "types": ["node"]
   },
-  "include": ["src"],
+  "include": ["src", "src/**/*.json"],
   "references": [
     {
       "path": "../schema"
     },
     {
       "path": "../sdk"
-    },
-    {
-      "path": "../providers"
-    },
-    {
-      "path": "../mcp"
     }
   ]
 }

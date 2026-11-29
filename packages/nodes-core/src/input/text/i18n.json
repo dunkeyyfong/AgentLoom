@@ -1,0 +1,38 @@
+{
+  "title": {
+    "en": "Text",
+    "vi": "Đoạn chữ",
+    "ja": "テキスト"
+  },
+  "description": {
+    "en": "A piece of text you type in",
+    "vi": "Một đoạn chữ bạn tự gõ vào",
+    "ja": "自分で入力するテキスト"
+  },
+  "fields": {
+    "value": {
+      "label": {
+        "en": "Text",
+        "vi": "Nội dung",
+        "ja": "内容"
+      },
+      "placeholder": {
+        "en": "Type something…",
+        "vi": "Gõ nội dung…",
+        "ja": "入力してください…"
+      }
+    }
+  },
+  "outputs": {
+    "text": {
+      "en": "Text",
+      "vi": "Chữ",
+      "ja": "テキスト"
+    }
+  },
+  "examples": {
+    "en": "A question",
+    "vi": "Một câu hỏi",
+    "ja": "質問"
+  }
+}

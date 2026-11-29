@@ -1,0 +1,86 @@
+{
+  "title": {
+    "en": "Summarize",
+    "vi": "Tóm tắt",
+    "ja": "要約"
+  },
+  "description": {
+    "en": "Turn a long text into a short summary",
+    "vi": "Rút một đoạn dài thành bản tóm tắt ngắn",
+    "ja": "長い文章を短くまとめます"
+  },
+  "fields": {
+    "length": {
+      "label": {
+        "en": "Length",
+        "vi": "Độ dài",
+        "ja": "長さ"
+      },
+      "options": {
+        "short": {
+          "en": "A few sentences",
+          "vi": "Vài câu",
+          "ja": "数文"
+        },
+        "medium": {
+          "en": "A paragraph",
+          "vi": "Một đoạn",
+          "ja": "1段落"
+        },
+        "bullets": {
+          "en": "Bullet points",
+          "vi": "Gạch đầu dòng",
+          "ja": "箇条書き"
+        }
+      }
+    },
+    "language": {
+      "label": {
+        "en": "Language",
+        "vi": "Ngôn ngữ",
+        "ja": "言語"
+      },
+      "options": {
+        "same": {
+          "en": "Same as the text",
+          "vi": "Giống đoạn gốc",
+          "ja": "元の文章と同じ"
+        },
+        "vi": {
+          "en": "Vietnamese",
+          "vi": "Tiếng Việt",
+          "ja": "ベトナム語"
+        },
+        "en": {
+          "en": "English",
+          "vi": "Tiếng Anh",
+          "ja": "英語"
+        },
+        "ja": {
+          "en": "Japanese",
+          "vi": "Tiếng Nhật",
+          "ja": "日本語"
+        }
+      }
+    }
+  },
+  "inputs": {
+    "text": {
+      "en": "Text",
+      "vi": "Đoạn chữ",
+      "ja": "テキスト"
+    }
+  },
+  "outputs": {
+    "text": {
+      "en": "Summary",
+      "vi": "Bản tóm tắt",
+      "ja": "要約"
+    }
+  },
+  "examples": {
+    "en": "Short summary",
+    "vi": "Tóm tắt ngắn",
+    "ja": "短い要約"
+  }
+}

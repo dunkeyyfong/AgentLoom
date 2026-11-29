@@ -1,0 +1,40 @@
+{
+  "title": {
+    "en": "Return result",
+    "vi": "Trả kết quả",
+    "ja": "結果を返す"
+  },
+  "description": {
+    "en": "The final result of the workflow, shown at the end and returned to apps",
+    "vi": "Kết quả cuối của quy trình, hiện ở cuối và trả về cho ứng dụng",
+    "ja": "ワークフローの最終結果"
+  },
+  "fields": {
+    "name": {
+      "label": {
+        "en": "Result name",
+        "vi": "Tên kết quả",
+        "ja": "結果の名前"
+      }
+    }
+  },
+  "inputs": {
+    "value": {
+      "en": "Result",
+      "vi": "Kết quả",
+      "ja": "結果"
+    }
+  },
+  "outputs": {
+    "value": {
+      "en": "Result",
+      "vi": "Kết quả",
+      "ja": "結果"
+    }
+  },
+  "examples": {
+    "en": "Final answer",
+    "vi": "Câu trả lời cuối",
+    "ja": "最終回答"
+  }
+}

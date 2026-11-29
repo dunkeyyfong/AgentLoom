@@ -1,0 +1,40 @@
+{
+  "title": {
+    "en": "Save file",
+    "vi": "Lưu tệp",
+    "ja": "ファイルに保存"
+  },
+  "description": {
+    "en": "Save a result as a file you can open later",
+    "vi": "Lưu kết quả thành tệp để mở sau",
+    "ja": "結果をファイルに保存します"
+  },
+  "fields": {
+    "name": {
+      "label": {
+        "en": "File name",
+        "vi": "Tên tệp",
+        "ja": "ファイル名"
+      }
+    }
+  },
+  "inputs": {
+    "content": {
+      "en": "What to save",
+      "vi": "Nội dung cần lưu",
+      "ja": "保存する内容"
+    }
+  },
+  "outputs": {
+    "file": {
+      "en": "Saved file",
+      "vi": "Tệp đã lưu",
+      "ja": "保存したファイル"
+    }
+  },
+  "examples": {
+    "en": "Save as text",
+    "vi": "Lưu thành tệp chữ",
+    "ja": "テキストで保存"
+  }
+}

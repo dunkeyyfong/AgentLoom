@@ -1,0 +1,88 @@
+{
+  "title": {
+    "en": "Extract data",
+    "vi": "Lấy thông tin",
+    "ja": "データ抽出"
+  },
+  "description": {
+    "en": "Pull the facts you need out of a text as a table of fields",
+    "vi": "Lấy ra các thông tin bạn cần từ một đoạn chữ",
+    "ja": "文章から必要な情報を取り出します"
+  },
+  "fields": {
+    "fields": {
+      "label": {
+        "en": "Fields to extract",
+        "vi": "Các thông tin cần lấy",
+        "ja": "取り出す項目"
+      },
+      "help": {
+        "en": "Name each piece of information and say what it is",
+        "vi": "Đặt tên cho từng thông tin và mô tả nó",
+        "ja": "各項目に名前と説明を付けます"
+      }
+    },
+    "fields.name": {
+      "label": {
+        "en": "Name",
+        "vi": "Tên",
+        "ja": "名前"
+      }
+    },
+    "fields.type": {
+      "label": {
+        "en": "Kind",
+        "vi": "Loại",
+        "ja": "種類"
+      },
+      "options": {
+        "text": {
+          "en": "Text",
+          "vi": "Chữ",
+          "ja": "テキスト"
+        },
+        "number": {
+          "en": "Number",
+          "vi": "Số",
+          "ja": "数値"
+        },
+        "yes_no": {
+          "en": "Yes / no",
+          "vi": "Có / không",
+          "ja": "はい / いいえ"
+        },
+        "list": {
+          "en": "List of texts",
+          "vi": "Danh sách chữ",
+          "ja": "テキストのリスト"
+        }
+      }
+    },
+    "fields.description": {
+      "label": {
+        "en": "What it is",
+        "vi": "Mô tả",
+        "ja": "説明"
+      }
+    }
+  },
+  "inputs": {
+    "text": {
+      "en": "Text",
+      "vi": "Đoạn chữ",
+      "ja": "テキスト"
+    }
+  },
+  "outputs": {
+    "data": {
+      "en": "Extracted data",
+      "vi": "Thông tin lấy được",
+      "ja": "抽出したデータ"
+    }
+  },
+  "examples": {
+    "en": "Name and email",
+    "vi": "Tên và email",
+    "ja": "名前とメール"
+  }
+}

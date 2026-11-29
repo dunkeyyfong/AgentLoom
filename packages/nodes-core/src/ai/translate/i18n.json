@@ -1,0 +1,101 @@
+{
+  "title": {
+    "en": "Translate",
+    "vi": "Dịch",
+    "ja": "翻訳"
+  },
+  "description": {
+    "en": "Translate a text into another language",
+    "vi": "Dịch một đoạn sang ngôn ngữ khác",
+    "ja": "文章を別の言語に翻訳します"
+  },
+  "fields": {
+    "targetLanguage": {
+      "label": {
+        "en": "Translate into",
+        "vi": "Dịch sang",
+        "ja": "翻訳先"
+      },
+      "options": {
+        "vi": {
+          "en": "Vietnamese",
+          "vi": "Tiếng Việt",
+          "ja": "ベトナム語"
+        },
+        "en": {
+          "en": "English",
+          "vi": "Tiếng Anh",
+          "ja": "英語"
+        },
+        "ja": {
+          "en": "Japanese",
+          "vi": "Tiếng Nhật",
+          "ja": "日本語"
+        },
+        "zh": {
+          "en": "Chinese",
+          "vi": "Tiếng Trung",
+          "ja": "中国語"
+        },
+        "ko": {
+          "en": "Korean",
+          "vi": "Tiếng Hàn",
+          "ja": "韓国語"
+        },
+        "fr": {
+          "en": "French",
+          "vi": "Tiếng Pháp",
+          "ja": "フランス語"
+        },
+        "de": {
+          "en": "German",
+          "vi": "Tiếng Đức",
+          "ja": "ドイツ語"
+        },
+        "es": {
+          "en": "Spanish",
+          "vi": "Tiếng Tây Ban Nha",
+          "ja": "スペイン語"
+        }
+      }
+    },
+    "tone": {
+      "label": {
+        "en": "Tone",
+        "vi": "Giọng văn",
+        "ja": "口調"
+      },
+      "options": {
+        "natural": {
+          "en": "Natural",
+          "vi": "Tự nhiên",
+          "ja": "自然"
+        },
+        "formal": {
+          "en": "Formal",
+          "vi": "Trang trọng",
+          "ja": "丁寧"
+        }
+      }
+    }
+  },
+  "inputs": {
+    "text": {
+      "en": "Text",
+      "vi": "Đoạn chữ",
+      "ja": "テキスト"
+    }
+  },
+  "outputs": {
+    "text": {
+      "en": "Translation",
+      "vi": "Bản dịch",
+      "ja": "翻訳"
+    }
+  },
+  "examples": {
+    "en": "Into Vietnamese",
+    "vi": "Sang tiếng Việt",
+    "ja": "ベトナム語へ"
+  }
+}

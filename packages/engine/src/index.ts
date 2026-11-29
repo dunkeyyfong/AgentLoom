@@ -15,8 +15,15 @@ export {
 } from "./create-engine.js";
 export { type EngineLogger, noopLogger } from "./engine-logger.js";
 export type { ExecutionPlan, PlanStep } from "./execution-plan.js";
+export { createFilesFacade, type FilesFacade, fileRefFor, mimeOf } from "./files-facade.js";
 export type { JobQueue, LeasedJob } from "./job-queue.js";
-export { createLlmFacade, type LlmFacade, type LlmRequest, type LlmResult } from "./llm-facade.js";
+export {
+  createLlmFacade,
+  type LlmFacade,
+  type LlmObjectResult,
+  type LlmRequest,
+  type LlmResult,
+} from "./llm-facade.js";
 export type { NodeContext, NodeEmit } from "./node-context.js";
 export type {
   ConfigIssue,

@@ -1,0 +1,39 @@
+{
+  "title": {
+    "en": "File",
+    "vi": "Tệp",
+    "ja": "ファイル"
+  },
+  "description": {
+    "en": "A file from your computer",
+    "vi": "Một tệp trên máy của bạn",
+    "ja": "パソコン内のファイル"
+  },
+  "fields": {
+    "path": {
+      "label": {
+        "en": "File path",
+        "vi": "Đường dẫn tệp",
+        "ja": "ファイルのパス"
+      },
+      "widget": "file",
+      "placeholder": {
+        "en": "/home/me/notes.txt",
+        "vi": "/home/toi/ghi-chu.txt",
+        "ja": "/home/me/notes.txt"
+      }
+    }
+  },
+  "outputs": {
+    "file": {
+      "en": "File",
+      "vi": "Tệp",
+      "ja": "ファイル"
+    }
+  },
+  "examples": {
+    "en": "A text file",
+    "vi": "Một tệp chữ",
+    "ja": "テキストファイル"
+  }
+}

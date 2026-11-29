@@ -27,7 +27,10 @@ export { matchesPortType } from "./matches-port-type.js";
 export { migrateWorkflow, WORKFLOW_MIGRATIONS } from "./migrations/migrate-workflow.js";
 export { MODEL_REF_PATTERN, ModelRef, parseModelRef } from "./model-ref.js";
 export {
+  ConfigFieldUi,
+  ConfigUi,
   ContainerBody,
+  FieldWidget,
   NodeCategory,
   NodeDefinitionMeta,
   NodeLevel,
