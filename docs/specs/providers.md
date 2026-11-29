@@ -80,9 +80,41 @@ Rules:
 - Adapters MUST validate upstream responses with Zod; unknown fields ignored, missing required fields → `PROVIDER_INVALID_OUTPUT`.
 - HTTP 401/403 → `PROVIDER_AUTH`; 429 → `PROVIDER_RATE_LIMIT` (parse `retry-after`); 402/insufficient credits → `PROVIDER_QUOTA`; 5xx → `PROVIDER_UNAVAILABLE`.
 
+**Details (clarified in M1-05):**
+
+- **Where the types live.** The types above are in `packages/schema` (`provider.ts`): `ProviderEvent`, `ChatMessage` and `ToolSpec` as Zod schemas, the rest type-only. The engine takes a `ModelProviderResolver` (`resolve(ref) → { provider, model }`) by injection. `packages/providers` builds one with `createProviderRegistry`.
+- **Shapes:**
+  - `ChatMessage = { role: "system" | "user" | "assistant" | "tool"; content: string | ({ type: "text"; text } | { type: "image"; file: FileRef })[]; toolCalls?: { id, name, args }[]; toolCallId? }`;
+  - `ToolSpec = { name, description?, inputSchema }`;
+  - `HealthResult = { ok, latencyMs?, error?: SerializedError }`.
+- **Done and tool calls.** `done.output` is the full text for chat models. Tool calls are collected over the stream and emitted as `tool-call` events (args parsed from JSON) before `done`.
+- **OpenAI-compatible adapter** (`createOpenAiCompatibleProvider`):
+  - Calls `POST {baseUrl}/chat/completions` with `stream: true` and `stream_options.include_usage`.
+  - Image parts are sent as base64 data URLs read from `FileRef.path`; `outputSchema` becomes `response_format: { type: "json_schema" }`.
+  - A stream must end with `[DONE]` or a `finish_reason`.
+  - `usage` events carry tokens, plus `costUsd` when the upstream returns `usage.cost` (OpenRouter).
+- **Error mapping** (every error has `details: { providerId, status }`):
+
+  | Upstream                                                                             | Code                      | Notes                                                            |
+  | ------------------------------------------------------------------------------------ | ------------------------- | ---------------------------------------------------------------- |
+  | 401, 403                                                                             | `PROVIDER_AUTH`           |                                                                  |
+  | 402, or a message/code like `insufficient_quota` / insufficient credits (any status) | `PROVIDER_QUOTA`          |                                                                  |
+  | 429                                                                                  | `PROVIDER_RATE_LIMIT`     | `details.retryAfterMs` from `Retry-After` (seconds or HTTP date) |
+  | 408, 504                                                                             | `PROVIDER_TIMEOUT`        |                                                                  |
+  | other 5xx, or an `error` object inside the stream                                    | `PROVIDER_UNAVAILABLE`    |                                                                  |
+  | other 4xx                                                                            | `PROVIDER_UNAVAILABLE`    | `retryable: false`, so a fallback model is still tried           |
+  | network failure                                                                      | `PROVIDER_UNAVAILABLE`    | `errorClass: "network"`                                          |
+  | malformed / cut-off stream, bad tool arguments, bad model list                       | `PROVIDER_INVALID_OUTPUT` |                                                                  |
+
+- **Cancel.** When the caller's signal aborts, the adapter rethrows the signal's reason (the engine's `RUN_CANCELLED` / `NODE_TIMEOUT`) instead of a provider error.
+- **Secrets.** Error messages mask the configured API key and common key formats (`sk-…`, `Bearer …`) as `••••` (security §1).
+- **Capabilities.** They are conservative: text only until `listModels` reports more. OpenRouter listings give modalities, `supported_parameters` (`tools`, `structured_outputs`), `context_length` and per-token prices (→ per MTok).
+- **Health.** `healthCheck` = `GET /models` with a 5 s timeout.
+
 ## 3. Model references and defaults
 
 - `ModelRef = providerId:model`. `"default"` = app default model chosen in the wizard.
+- Gateway and local presets (`PROVIDER_PRESETS`: openrouter, 9router, litellm, ollama, lmstudio, vllm) are plain data `{ id, displayName, kind, billing, baseUrl, needsKey }` for the one OpenAI-compatible adapter. No per-gateway code.
 - Model picker filters by capabilities the node type requires (e.g. `image.generate` requires `imageOut`).
 - Labels in UI: Free / Subscription / Pay-per-token (with estimated price) / On device.
 

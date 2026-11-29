@@ -14,16 +14,16 @@ export const DEFAULT_NODE_TIMEOUT_MS = 10 * 60 * 1000;
 export async function runNode(
   type: RegisteredNodeType,
   args: { inputs: Record<string, unknown>; config: JsonObject },
-  ctx: Omit<NodeContext, "signal">,
-  limits: { timeoutMs: number; runSignal: AbortSignal; clock: Clock },
+  makeCtx: (signal: AbortSignal) => NodeContext,
+  limits: { nodeId: string; timeoutMs: number; runSignal: AbortSignal; clock: Clock },
 ): Promise<Record<string, unknown>> {
   const controller = new AbortController();
   const timer = limits.clock.setTimeout(() => {
     controller.abort(
       new AgentLoomError({
         code: "NODE_TIMEOUT",
-        message: `Node '${ctx.nodeId}' took longer than ${limits.timeoutMs} ms`,
-        details: { nodeId: ctx.nodeId, timeoutMs: limits.timeoutMs },
+        message: `Node '${limits.nodeId}' took longer than ${limits.timeoutMs} ms`,
+        details: { nodeId: limits.nodeId, timeoutMs: limits.timeoutMs },
       }),
     );
   }, limits.timeoutMs);
@@ -43,7 +43,7 @@ export async function runNode(
     const work = type.run({
       inputs: args.inputs,
       config: args.config,
-      ctx: { ...ctx, signal: controller.signal },
+      ctx: makeCtx(controller.signal),
     });
     // A node that settles after losing the race must not become an unhandled rejection.
     work.catch(() => {});

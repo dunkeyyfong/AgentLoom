@@ -61,6 +61,22 @@ export {
   portItemType,
 } from "./port-type.js";
 export { Position } from "./position.js";
+export {
+  type Capabilities,
+  ChatMessage,
+  ContentPart,
+  type HealthResult,
+  type ModelInfo,
+  type ModelProvider,
+  type ModelProviderResolver,
+  type ProviderBilling,
+  ProviderEvent,
+  type ProviderKind,
+  type ProviderRequest,
+  TEXT_ONLY_CAPABILITIES,
+  ToolCall,
+  ToolSpec,
+} from "./provider.js";
 export { DEFAULT_RETRY_ON, RetryPolicy } from "./retry-policy.js";
 export {
   ReviewRequest,

@@ -135,7 +135,13 @@ interface NodeContext {
 }
 ```
 
-M1-02 implements `runId`, `nodeId`, `attempt`, `signal`, `log`, `progress` and `emit`. M1-04 adds `model?: ModelRef`: the model for this attempt. It is the node's `provider.ref` (`"default"` resolved) or, once the engine gave up on it, the next `provider.fallback` model. Provider nodes (and `ctx.llm` from M1-05) must call this model. `emit` takes `{ type: "text_delta", text }` or `{ type: "log", level, message }` and becomes `node.text_delta` / `node.log`. `progress` clamps the fraction to 0..1. The other fields arrive with their tasks (`llm` M1-05, `humanReview` M3, …).
+M1-02 implements `runId`, `nodeId`, `attempt`, `signal`, `log`, `progress` and `emit`. M1-04 adds `model?: ModelRef`: the model for this attempt. It is the node's `provider.ref` (`"default"` resolved) or, once the engine gave up on it, the next `provider.fallback` model. Provider nodes (and `ctx.llm` from M1-05) must call this model.
+
+M1-05 adds `llm: LlmFacade`:
+
+- `stream(req)` runs `ctx.model` through the injected `ModelProviderResolver` (`createEngine({ providers })`) with the node's signal. It validates every event, turns `text-delta` into `node.text_delta` and `log` into `node.log`, and requires a `done`; without one → `PROVIDER_INVALID_OUTPUT`.
+- `generate(req)` → `{ text, output, usage? }`.
+- A node without a provider gets `INTERNAL_ERROR`. A model whose provider is not set up gets `PROVIDER_UNAVAILABLE` (not retryable), so the fallback chain still applies. `emit` takes `{ type: "text_delta", text }` or `{ type: "log", level, message }` and becomes `node.text_delta` / `node.log`. `progress` clamps the fraction to 0..1. The other fields arrive with their tasks (`llm` M1-05, `humanReview` M3, …).
 
 ## 4. Checkpoint, cache, pins
 

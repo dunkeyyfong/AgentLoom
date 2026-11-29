@@ -195,6 +195,19 @@ export function runtimeTypes(calls: string[]): RuntimeType[] {
       },
     },
     {
+      // Calls its model through ctx.llm with the text input as the user message.
+      type: "ai.ask",
+      inputs: { text: { type: "text" } },
+      outputs: { text: { type: "text" }, usage: { type: "json" } },
+      run: async (a) => {
+        calls.push(`${a.ctx.nodeId}@${a.ctx.model ?? "-"}`);
+        const r = await a.ctx.llm.generate({
+          messages: [{ role: "user", content: String(a.inputs.text ?? "") }],
+        });
+        return { text: r.text, usage: r.usage ?? null };
+      },
+    },
+    {
       type: "input.text",
       outputs: { text: { type: "text" } },
       config: z.object({ value: z.string().default("") }),
