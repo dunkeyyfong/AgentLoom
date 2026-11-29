@@ -35,6 +35,10 @@ export const MINIMAL_ROWS: ReadonlyArray<[TableName, Record<string, unknown>]> =
     },
   ],
   ["jobs", { id: "job", runId: "run", status: "queued" }],
+  [
+    "run_events",
+    { runId: "run", seq: 1, type: "run.started", eventJson: { seq: 1, type: "run.started" } },
+  ],
   ["cache", { key: "k", nodeType: "ai.generate@1", outputJson: { text: "hi" } }],
   [
     "credentials",

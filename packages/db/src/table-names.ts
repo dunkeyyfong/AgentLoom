@@ -1,4 +1,4 @@
-/** The 16 tables of workflow-schema.md §6, in spec order. */
+/** The 17 tables of workflow-schema.md §6, in spec order. */
 export const TABLE_NAMES = [
   "workflows",
   "workflow_versions",
@@ -6,6 +6,7 @@ export const TABLE_NAMES = [
   "node_runs",
   "artifacts",
   "jobs",
+  "run_events",
   "cache",
   "credentials",
   "providers",

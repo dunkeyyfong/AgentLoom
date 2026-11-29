@@ -34,7 +34,7 @@ describe.each([
     await setup();
     for (const [name, row] of MINIMAL_ROWS) {
       const table = tables.get(name) as AnyTable;
-      // biome-ignore lint/suspicious/noExplicitAny: one loop over 16 differently typed tables
+      // biome-ignore lint/suspicious/noExplicitAny: one loop over 17 differently typed tables
       await (db as any).insert(table).values(row);
       // biome-ignore lint/suspicious/noExplicitAny: same as above
       const [stored] = await (db as any).select().from(table);

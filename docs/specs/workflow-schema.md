@@ -248,6 +248,7 @@ literal := STRING | NUMBER | true | false | null      // STRING: '…' or "…",
 | `node_runs`         | id, run_id, node_id, attempt, status, input_hash, output_json, error_code, error_json, provider_used, tokens_in, tokens_out, cost_usd, started_at, finished_at |
 | `artifacts`         | id, run_id, node_id, kind, path, mime, bytes, sha256, meta_json                                                                                                |
 | `jobs`              | id, run_id, status, locked_by, lease_until, run_after, attempts                                                                                                |
+| `run_events`        | run_id, seq, type, event_json, at                                                                                                                              |
 | `cache`             | key, node_type, output_json, artifact_ids, created_at, last_hit_at                                                                                             |
 | `credentials`       | id, provider_kind, name, ciphertext, iv, tag, created_at                                                                                                       |
 | `providers`         | id, kind, base_url, credential_id, settings_json, models_cache_json, enabled                                                                                   |
@@ -287,9 +288,9 @@ literal := STRING | NUMBER | true | false | null      // STRING: '…' or "…",
   - counters and costs → 0, `attempt` → 1, `current_version` → 1;
   - `published` → false, `enabled` → true.
   - `runs.started_at` is set when the run is created, i.e. queued.
-- **Keys.** The primary key is `id`, except `workflow_versions (workflow_id, version)`, `agents (id, version)` and `cache (key)`.
+- **Keys.** The primary key is `id`, except `workflow_versions (workflow_id, version)`, `agents (id, version)`, `cache (key)` and `run_events (run_id, seq)`.
 - **Foreign keys:**
-  - cascade delete: `workflow_versions`, `runs` → `workflows`; `node_runs`, `artifacts`, `jobs` → `runs`; `messages` → `threads`;
+  - cascade delete: `workflow_versions`, `runs` → `workflows`; `node_runs`, `artifacts`, `jobs`, `run_events` → `runs`; `messages` → `threads`;
   - set null: `runs.api_key_id` → `api_keys`, `providers.credential_id` → `credentials`.
 - **Indexes:**
   - `runs (workflow_id, started_at)`;
@@ -301,6 +302,7 @@ literal := STRING | NUMBER | true | false | null      // STRING: '…' or "…",
   - `messages (thread_id, created_at)`;
   - `embeddings (owner_kind, owner_id)`;
   - `audit_log (at)`.
+- **Run events** (clarified in M1-02). `run_events` keeps each `RunEvent` of a run (`event_json` = the event, `type` copied out for queries) for replay with `sinceSeq` (execution-engine §10). The engine deletes the oldest rows beyond 5,000 per run.
 - **Vectors.** `embeddings.vector` is stored as raw float32 bytes for now. The sqlite-vec / pgvector index is added by a later migration with RAG (M5), so a plain Postgres works without the pgvector extension.
 
 ## 7. Validation rules (clarified in M0-03, implemented in `packages/schema`)

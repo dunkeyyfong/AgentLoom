@@ -146,6 +146,21 @@ export const jobs = sqliteTable(
   (t) => [index("jobs_status_run_after_idx").on(t.status, t.runAfter)],
 );
 
+/** Run event log for replay (execution-engine §10): one row per event, last 5,000 per run. */
+export const runEvents = sqliteTable(
+  "run_events",
+  {
+    runId: text("run_id")
+      .notNull()
+      .references(() => runs.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    type: text("type").notNull(),
+    eventJson: json("event_json").notNull(),
+    at: timestamp("at").notNull().$defaultFn(now),
+  },
+  (t) => [primaryKey({ columns: [t.runId, t.seq] })],
+);
+
 export const cache = sqliteTable("cache", {
   key: text("key").primaryKey(),
   nodeType: text("node_type").notNull(),
