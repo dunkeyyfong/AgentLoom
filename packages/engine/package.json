@@ -23,7 +23,8 @@
   "dependencies": {
     "@agentloom/schema": "workspace:*",
     "@agentloom/expr": "workspace:*",
-    "@agentloom/db": "workspace:*"
+    "@agentloom/db": "workspace:*",
+    "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
     "fast-check": "^4.11.0",

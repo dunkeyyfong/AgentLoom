@@ -79,6 +79,30 @@ Node run: `pending → running → succeeded | failed | skipped | cached`.
 
 Execute `steps` one at a time in `order`. A node starts only when all dependencies are `succeeded | cached | skipped`. Branch nodes (If/Switch) mark non-chosen downstream nodes `skipped` (transitively, unless they have another non-skipped parent → Merge semantics).
 
+**Details (clarified in M1-02):**
+
+- **`start`.**
+  - It loads the workflow (`WorkflowSource`, `version` default `"latest"`) and compiles it. Compile errors throw `WORKFLOW_INVALID` with `details.errors` (the serialized `CompileError`s); an unknown workflow throws `NOT_FOUND`.
+  - It checks `inputs`: unknown keys, missing required inputs, values that do not match their port type or `enum` all throw `INPUT_INVALID` with `details.issues`. Defaults are applied and stored in `runs.inputs_json`.
+  - It creates the run (`queued`) and enqueues a job.
+- **Inputs of a node.**
+  - Values arrive over its incoming edges, in edge order. A `multiple` port receives an array; other ports receive the single value.
+  - `A` → `list<B>` values are wrapped. On `runtimeCheck` edges the value must match the target type (`matchesPortType`), else the node fails with `PORT_TYPE_MISMATCH` (`details: { edgeId, expected, actual }`).
+  - An unconnected port falls back to the rendered config value under the port name.
+- **Config.** `{{ }}` in the config is rendered with `inputs`, `vars`, `nodes` (outputs so far), `run` and `env`, then `parseConfig` validates it; failure → `NODE_CONFIG_INVALID`.
+- **Outputs.**
+  - A node returns an object of outputs by port. An `undefined` value is stored as `null` (the port stays active).
+  - A port missing from the result is **inactive**.
+  - A result that is not a JSON object fails the node (`INTERNAL_ERROR`).
+- **Branches and Merge.**
+  - An edge is dead when its source node was skipped (not disabled) or its source port is inactive.
+  - A node with at least one incoming edge and all of them dead is `skipped` (`node.skipped`), which carries on downstream.
+  - A node with any live edge runs.
+- **Disabled nodes** are `skipped` too, but their edges stay live and carry `undefined`.
+- **Resume after a crash.** A re-leased run reuses the latest `succeeded` / `skipped` / `cached` node runs and does not run those nodes again.
+- **Finish.** Workflow `outputs[].from` are rendered into `runs.outputs_json` and the `run.finished` event.
+- **Not yet.** Until For each / Loop execution ships (M3), a plan with containers fails the run with `INTERNAL_ERROR`.
+
 ### Parallel mode
 
 Same graph, up to `concurrency` nodes at once, subject to slots.
@@ -107,6 +131,8 @@ interface NodeContext {
   humanReview(request: ReviewRequest): Promise<ReviewResult>; // suspends run
 }
 ```
+
+M1-02 implements `runId`, `nodeId`, `attempt`, `signal`, `log`, `progress` and `emit`. `emit` takes `{ type: "text_delta", text }` or `{ type: "log", level, message }` and becomes `node.text_delta` / `node.log`. `progress` clamps the fraction to 0..1. The other fields arrive with their tasks (`llm` M1-05, `humanReview` M3, …).
 
 ## 4. Checkpoint, cache, pins
 
@@ -198,9 +224,26 @@ type RunEvent =
 
 `seq` is monotonic per run; clients reconnect with `sinceSeq`. Events are persisted (ring buffer per run, last 5,000) for replay.
 
+**Details (clarified in M1-02):**
+
+- `RunEvent` is a Zod union in `packages/schema`. Events are stored in `run_events` (workflow-schema §6), and `seq` is allocated inside the same transaction as the write.
+- A node's final event (`node.succeeded` / `node.failed` / `node.skipped`) is written in the same transaction as its `node_runs` row, so the checkpoint is stored before the event is visible.
+- `engine.events(runId, { sinceSeq, signal })` replays stored events after `sinceSeq`, then follows the run live. It ends after `run.finished`, or straight away when the run is already terminal. Events from other processes are picked up by polling.
+
 ## 11. Queue
 
 `JobQueue` interface (`enqueue`, `lease(workerId, leaseMs)`, `complete`, `fail`, `extend`). SQLite implementation uses `jobs` with lease timeout 60 s, renewed every 20 s. On server restart, expired leases return to `queued`; the run resumes from its last checkpoint.
+
+**Details (clarified in M1-02):**
+
+- Job statuses are `queued`, `leased`, `done`, `failed` and `cancelled`.
+- `lease` takes the oldest due job, ordered by `run_after`. A due job is `queued` with `run_after` ≤ now, or `leased` with an expired `lease_until` (an expired lease is re-leased directly, with no separate sweep). `attempts` counts leases.
+- `fail(job, { retryAt })` queues the job again; without `retryAt` it is `failed`.
+- `cancelRun(runId)` cancels the run's jobs that are not done.
+- `engine.cancel` behaves as follows:
+  - it aborts a run executing in this process;
+  - otherwise it cancels the run's jobs and marks the run `cancelled`, and a worker in another process stops before its next node.
+- `engine.drain()` processes due jobs until none is left (tests, `agentloom run`). `engine.runWorker({ signal })` loops and sleeps `pollMs` when idle.
 
 ## 12. Budget
 
@@ -212,6 +255,6 @@ manual (Studio form) · cron (`croner`; Studio uses a calendar picker in Simple 
 
 ## 14. Error codes (initial set — extend in `packages/schema/src/errors.ts`)
 
-`NODE_TYPE_MISSING`, `NODE_CONFIG_INVALID`, `GRAPH_CYCLE`, `PORT_TYPE_MISMATCH`, `PORT_REQUIRED`, `EXPR_SYNTAX`, `EXPR_UNKNOWN_REF`, `EXPR_NOT_ANCESTOR`, `PROVIDER_AUTH`, `PROVIDER_RATE_LIMIT`, `PROVIDER_QUOTA`, `PROVIDER_TIMEOUT`, `PROVIDER_UNAVAILABLE`, `PROVIDER_INVALID_OUTPUT`, `MODEL_CAPABILITY_MISSING`, `CLI_NOT_INSTALLED`, `CLI_NOT_LOGGED_IN`, `CLI_QUOTA_EXCEEDED`, `CLI_VERSION_UNSUPPORTED`, `CLI_FAILED`, `MCP_SERVER_UNAVAILABLE`, `MCP_TOOL_DENIED`, `MCP_TOOL_FAILED`, `WORKER_NOT_INSTALLED`, `ENGINE_NOT_INSTALLED`, `WORKER_CRASH`, `FFMPEG_FAILED`, `BUDGET_EXCEEDED`, `RUN_CANCELLED`, `NODE_TIMEOUT`, `SECRET_MISSING`, `API_KEY_INVALID`, `API_SCOPE_DENIED`, `API_RATE_LIMITED`, `GRAPH_INVALID` (compile step 4: dangling edge, unknown port, port with many edges, bad `parentId`, edge crossing a container boundary; `details.reason`), `WORKFLOW_INVALID` (document fails schema validation, compile step 1 / import), `WORKFLOW_SCHEMA_UNSUPPORTED` (unknown or newer `schemaVersion`), `CONFIG_INVALID` (server/CLI settings rejected at startup, e.g. non-loopback host without auth), `NOT_FOUND` (unknown route or resource id), `INTERNAL_ERROR` (any non-`AgentLoomError` thrown; message kept, stack dropped).
+`NODE_TYPE_MISSING`, `NODE_CONFIG_INVALID`, `GRAPH_CYCLE`, `PORT_TYPE_MISMATCH`, `PORT_REQUIRED`, `EXPR_SYNTAX`, `EXPR_UNKNOWN_REF`, `EXPR_NOT_ANCESTOR`, `PROVIDER_AUTH`, `PROVIDER_RATE_LIMIT`, `PROVIDER_QUOTA`, `PROVIDER_TIMEOUT`, `PROVIDER_UNAVAILABLE`, `PROVIDER_INVALID_OUTPUT`, `MODEL_CAPABILITY_MISSING`, `CLI_NOT_INSTALLED`, `CLI_NOT_LOGGED_IN`, `CLI_QUOTA_EXCEEDED`, `CLI_VERSION_UNSUPPORTED`, `CLI_FAILED`, `MCP_SERVER_UNAVAILABLE`, `MCP_TOOL_DENIED`, `MCP_TOOL_FAILED`, `WORKER_NOT_INSTALLED`, `ENGINE_NOT_INSTALLED`, `WORKER_CRASH`, `FFMPEG_FAILED`, `BUDGET_EXCEEDED`, `RUN_CANCELLED`, `NODE_TIMEOUT`, `SECRET_MISSING`, `API_KEY_INVALID`, `API_SCOPE_DENIED`, `API_RATE_LIMITED`, `GRAPH_INVALID` (compile step 4: dangling edge, unknown port, port with many edges, bad `parentId`, edge crossing a container boundary; `details.reason`), `WORKFLOW_INVALID` (document fails schema validation, compile step 1 / import), `WORKFLOW_SCHEMA_UNSUPPORTED` (unknown or newer `schemaVersion`), `INPUT_INVALID` (`start` inputs missing, unknown, or not matching their port type; `details.issues`), `CONFIG_INVALID` (server/CLI settings rejected at startup, e.g. non-loopback host without auth), `NOT_FOUND` (unknown route or resource id), `INTERNAL_ERROR` (any non-`AgentLoomError` thrown; message kept, stack dropped).
 
 `errorCodeDefaults(code)` gives the default `retryable` / `ErrorClass` per code (e.g. `PROVIDER_RATE_LIMIT` → retryable, `rate_limit`; `PROVIDER_QUOTA` → not retryable, `quota`); the thrower may override both. Wire form is `SerializedError = { code, message, hint?, retryable, errorClass?, details? }` — never a stack or cause.
