@@ -14,7 +14,8 @@
       "!.turbo",
       "!packages/db/migrations",
       "!apps/docs/.astro",
-      "!apps/docs/src/content"
+      "!apps/docs/src/content",
+      "!apps/web/mock-public"
     ]
   },
   "formatter": {
@@ -54,5 +55,10 @@
         }
       }
     }
-  ]
+  ],
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  }
 }

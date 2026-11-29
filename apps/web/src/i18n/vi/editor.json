@@ -1,0 +1,113 @@
+{
+  "screenTooSmall": "Màn hình hơi nhỏ — hãy mở trên máy tính",
+  "topBar": {
+    "menu": "Menu",
+    "newWorkflow": "Quy trình mới",
+    "openWorkflow": "Mở quy trình khác…",
+    "rename": "Đổi tên quy trình",
+    "saving": "Đang lưu…",
+    "saved": "Đã lưu",
+    "saveFailed": "Chưa lưu được — thử lại",
+    "run": "Chạy",
+    "runSoon": "Chạy thử sẽ có ở bản sau",
+    "undoWith": "Hoàn tác: {{label}}",
+    "redoWith": "Làm lại: {{label}}",
+    "nothingToUndo": "Không có gì để hoàn tác",
+    "nothingToRedo": "Không có gì để làm lại",
+    "publishSoon": "Xuất bản — sắp có"
+  },
+  "palette": {
+    "title": "Các khối",
+    "collapse": "Thu gọn danh sách khối",
+    "expand": "Mở danh sách khối",
+    "advancedChip": "Nâng cao",
+    "addHint": "Bấm để thêm, hoặc kéo vào khung vẽ",
+    "group": {
+      "recent": "Dùng gần đây",
+      "start": "Bắt đầu",
+      "askAi": "Hỏi AI",
+      "files": "Tệp",
+      "data": "Dữ liệu",
+      "logic": "Logic",
+      "media": "Video & âm thanh",
+      "images": "Ảnh",
+      "notify": "Gửi thông báo",
+      "cli": "Trợ lý lập trình",
+      "mcp": "Công cụ MCP",
+      "code": "Code"
+    }
+  },
+  "canvas": {
+    "label": "Khung vẽ quy trình",
+    "emptyTitle": "Quy trình này chưa có bước nào",
+    "emptyDrag": "Kéo một bước từ bên trái vào đây",
+    "emptyTemplate": "Bắt đầu từ mẫu",
+    "templateSoon": "Mẫu sẽ có ở bản sau",
+    "edgeReplaced": "Đã thay đường nối cũ",
+    "refusedCycle": "Không thể nối: sẽ tạo thành vòng lặp",
+    "refusedIncompatible": "Hai ô này không nối được với nhau"
+  },
+  "node": {
+    "optional": "(tuỳ chọn)",
+    "multiple": "Nhận nhiều đường nối",
+    "requiredMissing": "Cần nối hoặc điền dữ liệu cho ô này",
+    "defaultModel": "Model mặc định",
+    "skippedNote": "Bị bỏ qua (nhánh không chạy)",
+    "disabled": "Đang tắt",
+    "pinned": "Đã ghim kết quả",
+    "localOnly": "Chỉ chạy trên máy của bạn",
+    "aria": "{{order}}. {{title}}, {{state}}",
+    "ariaNoOrder": "{{title}}, {{state}}",
+    "unknownType": "Khối không có sẵn"
+  },
+  "inspector": {
+    "title": "Cài đặt",
+    "workflow": "Quy trình",
+    "workflowName": "Tên",
+    "workflowDescription": "Mô tả",
+    "stepCount_other": "{{count}} bước",
+    "formsSoon": "Các ô cài đặt của bước này sẽ có ở bản sau.",
+    "edge": "Đường nối",
+    "edgeFrom": "Từ",
+    "edgeTo": "Tới",
+    "deleteEdge": "Xoá đường nối",
+    "deleteStep": "Xoá bước",
+    "typeId": "Mã khối"
+  },
+  "console": {
+    "title": "Kết quả",
+    "open": "Mở bảng kết quả",
+    "close": "Thu bảng kết quả",
+    "empty": "Bấm Chạy để xem kết quả ở đây"
+  },
+  "resize": {
+    "inspector": "Kéo để đổi độ rộng bảng cài đặt",
+    "console": "Kéo để đổi chiều cao bảng kết quả"
+  },
+  "command": {
+    "addNode": "Thêm bước",
+    "removeNodes_other": "Xoá {{count}} mục",
+    "moveNodes_other": "Di chuyển {{count}} bước",
+    "updateNodeConfig": "Sửa cài đặt",
+    "renameNode": "Đổi tên bước",
+    "connect": "Nối hai bước",
+    "replaceEdge": "Thay đường nối",
+    "disconnect_other": "Xoá {{count}} đường nối",
+    "toggleDisabled_other": "Bật/tắt {{count}} bước",
+    "updateWorkflowMeta": "Sửa thông tin quy trình"
+  },
+  "workflows": {
+    "title": "Quy trình của bạn",
+    "new": "Quy trình mới",
+    "defaultName": "Quy trình mới",
+    "empty": "Bạn chưa có quy trình nào. Tạo một quy trình để bắt đầu.",
+    "updated": "Sửa {{time}}",
+    "lastRun": "Lần chạy gần nhất: {{state}}",
+    "neverRun": "Chưa chạy lần nào",
+    "confirmDelete": "Xoá quy trình “{{name}}”? Không thể hoàn tác.",
+    "copyName": "{{name}} (bản sao)",
+    "imported": "Đã nhập quy trình",
+    "exported": "Đã xuất tệp JSON",
+    "importFailed": "Tệp này không phải quy trình AgentLoom hợp lệ"
+  }
+}

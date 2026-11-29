@@ -34,7 +34,7 @@ const allowed = {
   "apps/server": ["schema", "core", "mcp"],
   "apps/cli": ["schema", "core", "server"],
   // Studio talks to the server over HTTP/WS only.
-  "apps/web": ["schema", "client", "react"],
+  "apps/web": ["schema", "expr", "client", "react"],
   "apps/docs": [], // static docs site: no workspace imports
 };
 

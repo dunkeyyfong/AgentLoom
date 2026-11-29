@@ -3,14 +3,15 @@
   "compilerOptions": {
     "rootDir": ".",
     "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "customConditions": ["@agentloom/source"],
     "tsBuildInfoFile": "dist/.test.tsbuildinfo",
-    "types": ["node"],
+    "types": ["node", "vite/client"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
     "resolveJsonModule": true
   },
-  "include": ["tests"],
-  "references": [
-    {
-      "path": "./tsconfig.json"
-    }
-  ]
+  "include": ["tests", "vite.config.ts", "vitest.config.ts"],
+  "references": [{ "path": "./tsconfig.json" }]
 }

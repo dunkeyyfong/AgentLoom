@@ -1,0 +1,59 @@
+{
+  "appName": "AgentLoom",
+  "nav": {
+    "label": "メインナビゲーション",
+    "workflows": "ワークフロー",
+    "runs": "実行履歴",
+    "templates": "テンプレート",
+    "providers": "AIプロバイダー",
+    "settings": "設定",
+    "help": "ヘルプ"
+  },
+  "mode": {
+    "label": "表示モード",
+    "simple": "シンプル",
+    "advanced": "詳細"
+  },
+  "portType": {
+    "text": "テキスト",
+    "json": "データ",
+    "image": "画像",
+    "audio": "音声",
+    "video": "動画",
+    "subtitles": "字幕",
+    "file": "ファイル",
+    "any": "何でも",
+    "listOf": "{{type}}のリスト"
+  },
+  "state": {
+    "idle": "未実行",
+    "pending": "待機中",
+    "running": "実行中",
+    "succeeded": "完了",
+    "failed": "エラー",
+    "cached": "結果を再利用",
+    "skipped": "スキップ",
+    "waiting": "確認待ち"
+  },
+  "action": {
+    "open": "開く",
+    "delete": "削除",
+    "duplicate": "複製",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "retry": "再試行",
+    "undo": "元に戻す",
+    "redo": "やり直す",
+    "exportJson": "JSONを書き出す",
+    "importJson": "JSONを読み込む",
+    "backToList": "ワークフロー一覧へ"
+  },
+  "comingSoon": {
+    "title": "近日公開",
+    "body": "この機能は準備中です。今後のバージョンで追加されます。"
+  },
+  "loading": "読み込み中…",
+  "time": {
+    "justNow": "たった今"
+  }
+}
