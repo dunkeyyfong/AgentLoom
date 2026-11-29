@@ -1,15 +1,14 @@
-import { readFile as fsReadFile } from "node:fs/promises";
 import type { ModelInfo, ModelProvider } from "@agentloom/schema";
-import { checkHealth, createHttpClient, readJson, sseJson } from "../http-client.js";
-import { httpError, invalidOutput } from "../http-errors.js";
+import { checkHealth, createHttpClient, readJson, sseJson } from "../../http-client.js";
+import { httpError, invalidOutput } from "../../http-errors.js";
+import { type ReadFile, readLocalFile } from "../../read-file.js";
 import {
   AnthropicAccumulator,
   AnthropicEvent,
   anthropicCapabilities,
   toAnthropicBody,
   toAnthropicModels,
-} from "./anthropic-map.js";
-import type { ReadFile } from "./openai-compatible-map.js";
+} from "./map.js";
 
 export interface AnthropicOptions {
   /** Sent as `x-api-key`; never logged or put in errors. */
@@ -26,7 +25,7 @@ export interface AnthropicOptions {
 /** Native Anthropic Messages API adapter (providers.md §1: `api` kind). */
 export function createAnthropicProvider(opts: AnthropicOptions): ModelProvider {
   const id = "anthropic";
-  const readFile = opts.readFile ?? ((p: string) => fsReadFile(p));
+  const readFile = opts.readFile ?? readLocalFile;
   const secrets = [opts.apiKey];
   const http = createHttpClient({
     providerId: id,

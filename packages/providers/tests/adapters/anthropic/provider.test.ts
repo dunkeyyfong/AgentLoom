@@ -3,7 +3,7 @@ import type { ProviderEvent, ProviderRequest } from "@agentloom/schema";
 import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { createAnthropicProvider } from "../src/adapters/anthropic.js";
+import { createAnthropicProvider } from "../../../src/adapters/anthropic/provider.js";
 
 const BASE = "https://anthropic.test/v1";
 const KEY = "sk-ant-api03-SECRETSECRETSECRET";
@@ -52,7 +52,7 @@ const run = (r = req()) => collect(provider().run(r, new AbortController().signa
 
 describe("Anthropic adapter", () => {
   it("streams text, usage and one done; sends the auth headers and max_tokens", async () => {
-    const seen = answer(fixture("anthropic-text.sse"));
+    const seen = answer(fixture("text.sse"));
     expect(await run()).toEqual([
       { type: "text-delta", text: "Xin " },
       { type: "text-delta", text: "chào" },
@@ -70,7 +70,7 @@ describe("Anthropic adapter", () => {
   });
 
   it("collects tool use and maps system, images, tool calls, tool results and tools", async () => {
-    const seen = answer(fixture("anthropic-tool.sse"));
+    const seen = answer(fixture("tool.sse"));
     const file = {
       kind: "file",
       id: "f",
@@ -136,10 +136,10 @@ describe("Anthropic adapter", () => {
   });
 
   it.each([
-    ["anthropic-overloaded.sse", "PROVIDER_UNAVAILABLE", "Overloaded"],
-    ["anthropic-cut.sse", "PROVIDER_INVALID_OUTPUT", "message_stop"],
-    ["anthropic-bad.sse", "PROVIDER_INVALID_OUTPUT", "unexpected shape"],
-    ["anthropic-bad-tool.sse", "PROVIDER_INVALID_OUTPUT", "not JSON"],
+    ["overloaded.sse", "PROVIDER_UNAVAILABLE", "Overloaded"],
+    ["cut.sse", "PROVIDER_INVALID_OUTPUT", "message_stop"],
+    ["bad.sse", "PROVIDER_INVALID_OUTPUT", "unexpected shape"],
+    ["bad-tool.sse", "PROVIDER_INVALID_OUTPUT", "not JSON"],
   ])("fails %s with %s", async (name, code, text) => {
     answer(fixture(name));
     await expect(run()).rejects.toMatchObject({ code, message: expect.stringContaining(text) });
@@ -183,7 +183,7 @@ describe("Anthropic adapter", () => {
   });
 
   it("rethrows an abort", async () => {
-    answer(fixture("anthropic-text.sse"));
+    answer(fixture("text.sse"));
     const c = new AbortController();
     c.abort("stop");
     await expect(collect(provider().run(req(), c.signal))).rejects.toBe("stop");
@@ -191,9 +191,7 @@ describe("Anthropic adapter", () => {
 
   it("lists models with Claude capabilities, conservative for others; checks health", async () => {
     server.use(
-      http.get(`${BASE}/models`, () =>
-        HttpResponse.json(JSON.parse(fixture("anthropic-models.json"))),
-      ),
+      http.get(`${BASE}/models`, () => HttpResponse.json(JSON.parse(fixture("models.json")))),
     );
     const p = provider();
     expect(await p.listModels()).toEqual([

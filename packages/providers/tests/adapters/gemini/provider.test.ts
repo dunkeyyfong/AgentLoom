@@ -3,7 +3,7 @@ import type { ProviderEvent, ProviderRequest } from "@agentloom/schema";
 import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { createGeminiProvider } from "../src/adapters/gemini.js";
+import { createGeminiProvider } from "../../../src/adapters/gemini/provider.js";
 
 const BASE = "https://gemini.test/v1beta";
 const KEY = "AIzaSyDUMMYKEYDUMMYKEY12345";
@@ -53,7 +53,7 @@ const run = (r = req()) => collect(provider().run(r, new AbortController().signa
 
 describe("Gemini adapter", () => {
   it("streams text and usage; the key goes in the header, never the URL", async () => {
-    const seen = answer(fixture("gemini-text.sse"));
+    const seen = answer(fixture("text.sse"));
     expect(await run()).toEqual([
       { type: "text-delta", text: "Xin " },
       { type: "text-delta", text: "chào" },
@@ -67,7 +67,7 @@ describe("Gemini adapter", () => {
   });
 
   it("emits function calls with generated ids and maps the whole request", async () => {
-    const seen = answer(fixture("gemini-tool.sse"));
+    const seen = answer(fixture("tool.sse"));
     const file = {
       kind: "file",
       id: "f",
@@ -141,7 +141,7 @@ describe("Gemini adapter", () => {
   });
 
   it("logs a safety stop and returns the text so far", async () => {
-    answer(fixture("gemini-safety.sse"));
+    answer(fixture("safety.sse"));
     expect(await run()).toEqual([
       { type: "text-delta", text: "Part" },
       { type: "log", level: "warn", message: "gemini stopped the answer: SAFETY" },
@@ -150,8 +150,8 @@ describe("Gemini adapter", () => {
   });
 
   it.each([
-    ["gemini-error.sse", "PROVIDER_UNAVAILABLE"],
-    ["gemini-bad.sse", "PROVIDER_INVALID_OUTPUT"],
+    ["error.sse", "PROVIDER_UNAVAILABLE"],
+    ["bad.sse", "PROVIDER_INVALID_OUTPUT"],
   ])("fails %s with %s", async (name, code) => {
     answer(fixture(name));
     await expect(run()).rejects.toMatchObject({ code });
@@ -240,7 +240,7 @@ describe("Gemini adapter", () => {
     server.use(
       http.get(`${BASE}/models`, ({ request }) => {
         url = request.url;
-        return HttpResponse.json(JSON.parse(fixture("gemini-models.json")));
+        return HttpResponse.json(JSON.parse(fixture("models.json")));
       }),
     );
     const p = provider();

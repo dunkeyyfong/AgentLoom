@@ -7,8 +7,8 @@ import {
   TEXT_ONLY_CAPABILITIES,
 } from "@agentloom/schema";
 import { z } from "zod";
-import { invalidOutput } from "../http-errors.js";
-import type { ReadFile } from "./openai-compatible-map.js";
+import { invalidOutput } from "../../http-errors.js";
+import type { ReadFile } from "../../read-file.js";
 
 /** The Messages API requires `max_tokens`; used when the request has none. */
 export const ANTHROPIC_DEFAULT_MAX_TOKENS = 4096;

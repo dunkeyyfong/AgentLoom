@@ -1,4 +1,3 @@
-import { readFile as fsReadFile } from "node:fs/promises";
 import {
   type Capabilities,
   type I18nText,
@@ -8,15 +7,10 @@ import {
   type ProviderKind,
   TEXT_ONLY_CAPABILITIES,
 } from "@agentloom/schema";
-import { checkHealth, createHttpClient, readJson, sseJson } from "../http-client.js";
-import { httpError, invalidOutput } from "../http-errors.js";
-import {
-  type ReadFile,
-  StreamAccumulator,
-  StreamChunk,
-  toModelInfos,
-  toRequestBody,
-} from "./openai-compatible-map.js";
+import { checkHealth, createHttpClient, readJson, sseJson } from "../../http-client.js";
+import { httpError, invalidOutput } from "../../http-errors.js";
+import { type ReadFile, readLocalFile } from "../../read-file.js";
+import { StreamAccumulator, StreamChunk, toModelInfos, toRequestBody } from "./map.js";
 
 export interface OpenAiCompatibleOptions {
   /** `ModelRef` prefix, e.g. "openrouter", "ollama", "my-gateway". */
@@ -41,7 +35,7 @@ export interface OpenAiCompatibleOptions {
  * LM Studio, vLLM or any custom base URL (providers.md §1–2). Plain `fetch`, no SDK.
  */
 export function createOpenAiCompatibleProvider(opts: OpenAiCompatibleOptions): ModelProvider {
-  const readFile = opts.readFile ?? ((p: string) => fsReadFile(p));
+  const readFile = opts.readFile ?? readLocalFile;
   const secrets = opts.apiKey ? [opts.apiKey] : [];
   const http = createHttpClient({
     providerId: opts.id,

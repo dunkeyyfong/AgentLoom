@@ -1,16 +1,15 @@
-import { readFile as fsReadFile } from "node:fs/promises";
 import type { Capabilities, ModelInfo, ModelProvider } from "@agentloom/schema";
-import { checkHealth, createHttpClient, readJson, sseJson } from "../http-client.js";
-import { httpError, invalidOutput } from "../http-errors.js";
+import { checkHealth, createHttpClient, readJson, sseJson } from "../../http-client.js";
+import { httpError, invalidOutput } from "../../http-errors.js";
+import { type ReadFile, readLocalFile } from "../../read-file.js";
+import { geminiClassify } from "./errors.js";
 import {
   GeminiAccumulator,
   GeminiChunk,
   geminiCapabilities,
-  geminiClassify,
   toGeminiBody,
   toGeminiModels,
-} from "./gemini-map.js";
-import type { ReadFile } from "./openai-compatible-map.js";
+} from "./map.js";
 
 export interface GeminiOptions {
   /** Sent as `x-goog-api-key` (never in the URL); never logged or put in errors. */
@@ -25,7 +24,7 @@ export interface GeminiOptions {
 /** Native Google Gemini (Generative Language API) adapter (providers.md §1: `api` kind). */
 export function createGeminiProvider(opts: GeminiOptions): ModelProvider {
   const id = "gemini";
-  const readFile = opts.readFile ?? ((p: string) => fsReadFile(p));
+  const readFile = opts.readFile ?? readLocalFile;
   const secrets = [opts.apiKey];
   const http = createHttpClient({
     providerId: id,

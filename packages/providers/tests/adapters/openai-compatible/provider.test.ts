@@ -3,7 +3,7 @@ import type { ProviderEvent, ProviderRequest } from "@agentloom/schema";
 import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { createOpenAiCompatibleProvider } from "../src/adapters/openai-compatible.js";
+import { createOpenAiCompatibleProvider } from "../../../src/adapters/openai-compatible/provider.js";
 
 const BASE = "https://gateway.test/v1";
 const KEY = "sk-test-SECRETSECRET1234";
