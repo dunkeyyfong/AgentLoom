@@ -1,0 +1,16 @@
+{
+  "data": [
+    {
+      "id": "google/gemini-2.5-flash",
+      "name": "Google: Gemini 2.5 Flash",
+      "context_length": 1048576,
+      "architecture": {
+        "input_modalities": ["text", "image", "audio"],
+        "output_modalities": ["text"]
+      },
+      "supported_parameters": ["tools", "structured_outputs", "temperature"],
+      "pricing": { "prompt": "0.0000003", "completion": "0.0000025", "image": "0.001238" }
+    },
+    { "id": "some/plain-model", "pricing": { "prompt": "not-a-number" } }
+  ]
+}
