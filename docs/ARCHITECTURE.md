@@ -47,7 +47,7 @@ sdk, providers, mcp ◄── nodes-core, nodes-media, nodes-image
 db, sdk, engine, providers, cli-agents, mcp, nodes-* ◄── core   (@agentloom/core: runtime from M1-09, code-first SDK in M5)
 core ◄── apps/server ◄── apps/cli
 schema ◄── client (generated) ◄── react
-apps/web imports: schema, client, react (never engine/providers directly)
+apps/web imports: schema, expr (browser-safe), client, react (never engine/providers directly)
 apps/docs imports nothing from the workspace (static Astro Starlight site, en/vi/ja)
 ```
 

@@ -1,0 +1,118 @@
+{
+  "screenTooSmall": "The screen is a bit small — please open this on a computer",
+  "topBar": {
+    "menu": "Menu",
+    "newWorkflow": "New workflow",
+    "openWorkflow": "Open another workflow…",
+    "rename": "Rename workflow",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveFailed": "Not saved — try again",
+    "run": "Run",
+    "runSoon": "Test runs arrive in a later version",
+    "undoWith": "Undo: {{label}}",
+    "redoWith": "Redo: {{label}}",
+    "nothingToUndo": "Nothing to undo",
+    "nothingToRedo": "Nothing to redo",
+    "publishSoon": "Publish — coming soon"
+  },
+  "palette": {
+    "title": "Blocks",
+    "collapse": "Collapse the block list",
+    "expand": "Open the block list",
+    "advancedChip": "Advanced",
+    "addHint": "Click to add, or drag onto the canvas",
+    "group": {
+      "recent": "Recently used",
+      "start": "Start",
+      "askAi": "Ask AI",
+      "files": "Files",
+      "data": "Data",
+      "logic": "Logic",
+      "media": "Video & audio",
+      "images": "Images",
+      "notify": "Notify",
+      "cli": "Coding agents",
+      "mcp": "MCP tools",
+      "code": "Code"
+    }
+  },
+  "canvas": {
+    "label": "Workflow canvas",
+    "emptyTitle": "This workflow has no steps yet",
+    "emptyDrag": "Drag a step here from the left",
+    "emptyTemplate": "Start from a template",
+    "templateSoon": "Templates arrive in a later version",
+    "edgeReplaced": "Replaced the old connection",
+    "refusedCycle": "Can't connect: this would make a loop",
+    "refusedIncompatible": "These two can't be connected"
+  },
+  "node": {
+    "optional": "(optional)",
+    "multiple": "Accepts several connections",
+    "requiredMissing": "Connect or fill in this input",
+    "defaultModel": "Default model",
+    "skippedNote": "Skipped (branch not taken)",
+    "disabled": "Turned off",
+    "pinned": "Result pinned",
+    "localOnly": "Runs only on your computer",
+    "aria": "{{order}}. {{title}}, {{state}}",
+    "ariaNoOrder": "{{title}}, {{state}}",
+    "unknownType": "Block not available"
+  },
+  "inspector": {
+    "title": "Settings",
+    "workflow": "Workflow",
+    "workflowName": "Name",
+    "workflowDescription": "Description",
+    "stepCount_one": "{{count}} step",
+    "stepCount_other": "{{count}} steps",
+    "formsSoon": "Settings for this step arrive in a later version.",
+    "edge": "Connection",
+    "edgeFrom": "From",
+    "edgeTo": "To",
+    "deleteEdge": "Delete connection",
+    "deleteStep": "Delete step",
+    "typeId": "Block id"
+  },
+  "console": {
+    "title": "Results",
+    "open": "Open the results panel",
+    "close": "Collapse the results panel",
+    "empty": "Press Run to see results here"
+  },
+  "resize": {
+    "inspector": "Drag to resize the settings panel",
+    "console": "Drag to resize the results panel"
+  },
+  "command": {
+    "addNode": "Add step",
+    "removeNodes_one": "Delete {{count}} item",
+    "removeNodes_other": "Delete {{count}} items",
+    "moveNodes_one": "Move {{count}} step",
+    "moveNodes_other": "Move {{count}} steps",
+    "updateNodeConfig": "Edit settings",
+    "renameNode": "Rename step",
+    "connect": "Connect two steps",
+    "replaceEdge": "Replace connection",
+    "disconnect_one": "Delete {{count}} connection",
+    "disconnect_other": "Delete {{count}} connections",
+    "toggleDisabled_one": "Turn {{count}} step on/off",
+    "toggleDisabled_other": "Turn {{count}} steps on/off",
+    "updateWorkflowMeta": "Edit workflow details"
+  },
+  "workflows": {
+    "title": "Your workflows",
+    "new": "New workflow",
+    "defaultName": "New workflow",
+    "empty": "You have no workflows yet. Create one to get started.",
+    "updated": "Edited {{time}}",
+    "lastRun": "Last run: {{state}}",
+    "neverRun": "Never run",
+    "confirmDelete": "Delete the workflow “{{name}}”? This can't be undone.",
+    "copyName": "{{name}} (copy)",
+    "imported": "Workflow imported",
+    "exported": "JSON file exported",
+    "importFailed": "This file is not a valid AgentLoom workflow"
+  }
+}

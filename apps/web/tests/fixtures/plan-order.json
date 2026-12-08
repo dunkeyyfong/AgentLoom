@@ -1,0 +1,54 @@
+{
+  "$comment": "Shared by apps/web (lib/plan-order.ts) and packages/engine (compiler plan): both must give the same order. Node types come from the engine test registry.",
+  "cases": [
+    {
+      "name": "linear chain, drawn right to left",
+      "nodes": [
+        { "id": "save", "type": "file.save@1", "x": 0, "y": 0 },
+        { "id": "ask", "type": "ai.prompt@1", "x": 300, "y": 0 },
+        { "id": "input", "type": "input.text@1", "x": 600, "y": 0 }
+      ],
+      "edges": [["input.text", "ask.text"], ["ask.text", "save.content"]],
+      "order": ["input", "ask", "save"]
+    },
+    {
+      "name": "independent nodes: x, then y, then id",
+      "nodes": [
+        { "id": "b", "type": "input.text@1", "x": 0, "y": 100 },
+        { "id": "a", "type": "input.text@1", "x": 0, "y": 100 },
+        { "id": "c", "type": "input.text@1", "x": 0, "y": 0 },
+        { "id": "d", "type": "input.text@1", "x": -50, "y": 500 }
+      ],
+      "edges": [],
+      "order": ["d", "c", "a", "b"]
+    },
+    {
+      "name": "diamond into a merge; disabled node keeps its number",
+      "nodes": [
+        { "id": "src", "type": "input.text@1", "x": 0, "y": 0 },
+        { "id": "low", "type": "ai.prompt@1", "x": 300, "y": 200 },
+        { "id": "high", "type": "ai.prompt@1", "x": 300, "y": -200, "disabled": true },
+        { "id": "merge", "type": "logic.merge@1", "x": 200, "y": 0 },
+        { "id": "save", "type": "file.save@1", "x": 900, "y": 0 }
+      ],
+      "edges": [
+        ["src.text", "low.text"],
+        ["src.text", "high.text"],
+        ["low.text", "merge.in"],
+        ["high.text", "merge.in"],
+        ["merge.out", "save.content"]
+      ],
+      "order": ["src", "high", "low", "merge", "save"]
+    },
+    {
+      "name": "a ready node far left goes before a waiting one",
+      "nodes": [
+        { "id": "late", "type": "input.text@1", "x": 1000, "y": 0 },
+        { "id": "ask", "type": "ai.prompt@1", "x": 100, "y": 0 },
+        { "id": "early", "type": "input.text@1", "x": 50, "y": 300 }
+      ],
+      "edges": [["late.text", "ask.text"]],
+      "order": ["early", "late", "ask"]
+    }
+  ]
+}

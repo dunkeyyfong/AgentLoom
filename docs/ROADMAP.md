@@ -42,7 +42,7 @@ Estimates assume one full-time developer. Total ≈ 23 weeks.
 - [x] M1-07 Structured output (`outputSchema`) with repair loop
 - [x] M1-08 Credentials: encryption, OS keychain master key, masking
 - [x] M1-09 Server: Hono app, internal REST for Studio, WebSocket run events
-- [ ] M1-10 Studio shell: layout (palette, canvas, inspector, console), React Flow, Zustand graph store, undo/redo
+- [x] M1-10 Studio shell: layout (palette, canvas, inspector, console), React Flow, Zustand graph store, undo/redo
 - [ ] M1-11 Inspector forms generated from node config JSON Schema; Simple/Advanced field split
 - [ ] M1-12 Prompt editor with variable chips, `{{` autocomplete, drag output → prompt
 - [x] M1-13 Nodes (simple): Manual trigger, Input, Ask AI, Rewrite/Summarize/Translate, Extract data, Classify, If/Switch, Text template, Save file

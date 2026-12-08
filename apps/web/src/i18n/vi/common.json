@@ -1,0 +1,59 @@
+{
+  "appName": "AgentLoom",
+  "nav": {
+    "label": "Điều hướng chính",
+    "workflows": "Quy trình",
+    "runs": "Lần chạy",
+    "templates": "Mẫu",
+    "providers": "Nhà cung cấp AI",
+    "settings": "Cài đặt",
+    "help": "Trợ giúp"
+  },
+  "mode": {
+    "label": "Chế độ hiển thị",
+    "simple": "Cơ bản",
+    "advanced": "Nâng cao"
+  },
+  "portType": {
+    "text": "Chữ",
+    "json": "Dữ liệu",
+    "image": "Ảnh",
+    "audio": "Âm thanh",
+    "video": "Video",
+    "subtitles": "Phụ đề",
+    "file": "Tệp",
+    "any": "Bất kỳ",
+    "listOf": "Danh sách {{type}}"
+  },
+  "state": {
+    "idle": "Chưa chạy",
+    "pending": "Đang chờ",
+    "running": "Đang chạy",
+    "succeeded": "Xong",
+    "failed": "Lỗi",
+    "cached": "Dùng lại kết quả",
+    "skipped": "Bị bỏ qua",
+    "waiting": "Đang chờ duyệt"
+  },
+  "action": {
+    "open": "Mở",
+    "delete": "Xoá",
+    "duplicate": "Nhân bản",
+    "cancel": "Huỷ",
+    "close": "Đóng",
+    "retry": "Thử lại",
+    "undo": "Hoàn tác",
+    "redo": "Làm lại",
+    "exportJson": "Xuất JSON",
+    "importJson": "Nhập JSON",
+    "backToList": "Về danh sách quy trình"
+  },
+  "comingSoon": {
+    "title": "Sắp có",
+    "body": "Phần này đang được làm và sẽ có trong bản sau."
+  },
+  "loading": "Đang tải…",
+  "time": {
+    "justNow": "vừa xong"
+  }
+}

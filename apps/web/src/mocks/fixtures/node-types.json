@@ -1,0 +1,1584 @@
+[
+  {
+    "type": "trigger.manual",
+    "version": 1,
+    "title": {
+      "vi": "Chạy bằng tay",
+      "en": "Run manually",
+      "ja": "手動で実行"
+    },
+    "description": {
+      "vi": "Bắt đầu quy trình khi bạn bấm Chạy, với các giá trị bạn điền",
+      "en": "Starts the workflow when you press Run, with the values you fill in",
+      "ja": "実行ボタンを押すと、入力した値でワークフローを始めます"
+    },
+    "category": "trigger",
+    "level": "simple",
+    "icon": "play",
+    "inputs": {},
+    "outputs": {
+      "inputs": {
+        "type": "json",
+        "label": {
+          "vi": "Giá trị ban đầu",
+          "en": "Starting values",
+          "ja": "開始時の値"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {}
+    },
+    "resources": [],
+    "sideEffects": false,
+    "cacheable": false,
+    "localOnly": false,
+    "suggestNext": ["input.text@1", "ai.prompt@1"],
+    "examples": [
+      {
+        "title": {
+          "vi": "Bắt đầu",
+          "en": "Start",
+          "ja": "開始"
+        },
+        "config": {}
+      }
+    ]
+  },
+  {
+    "type": "input.text",
+    "version": 1,
+    "title": {
+      "vi": "Đoạn chữ",
+      "en": "Text",
+      "ja": "テキスト"
+    },
+    "description": {
+      "vi": "Một đoạn chữ bạn tự gõ vào",
+      "en": "A piece of text you type in",
+      "ja": "自分で入力するテキスト"
+    },
+    "category": "input",
+    "level": "simple",
+    "icon": "type",
+    "inputs": {},
+    "outputs": {
+      "text": {
+        "type": "text",
+        "label": {
+          "vi": "Chữ",
+          "en": "Text",
+          "ja": "テキスト"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "value": {
+          "default": "",
+          "type": "string"
+        }
+      }
+    },
+    "configUi": {
+      "simple": ["value"],
+      "fields": {
+        "value": {
+          "label": {
+            "vi": "Nội dung",
+            "en": "Text",
+            "ja": "内容"
+          },
+          "placeholder": {
+            "vi": "Gõ nội dung…",
+            "en": "Type something…",
+            "ja": "入力してください…"
+          },
+          "widget": "textarea"
+        }
+      }
+    },
+    "resources": [],
+    "sideEffects": false,
+    "cacheable": true,
+    "localOnly": false,
+    "suggestNext": ["ai.prompt@1", "ai.summarize@1", "ai.translate@1"],
+    "examples": [
+      {
+        "title": {
+          "vi": "Một câu hỏi",
+          "en": "A question",
+          "ja": "質問"
+        },
+        "config": {
+          "value": "Giải thích AI là gì cho người mới bắt đầu"
+        }
+      }
+    ]
+  },
+  {
+    "type": "input.file",
+    "version": 1,
+    "title": {
+      "vi": "Tệp",
+      "en": "File",
+      "ja": "ファイル"
+    },
+    "description": {
+      "vi": "Một tệp trên máy của bạn",
+      "en": "A file from your computer",
+      "ja": "パソコン内のファイル"
+    },
+    "category": "input",
+    "level": "simple",
+    "icon": "file",
+    "inputs": {},
+    "outputs": {
+      "file": {
+        "type": "file",
+        "label": {
+          "vi": "Tệp",
+          "en": "File",
+          "ja": "ファイル"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "path": {
+          "default": "",
+          "type": "string"
+        }
+      }
+    },
+    "configUi": {
+      "simple": ["path"],
+      "fields": {
+        "path": {
+          "label": {
+            "vi": "Đường dẫn tệp",
+            "en": "File path",
+            "ja": "ファイルのパス"
+          },
+          "placeholder": {
+            "vi": "/home/toi/ghi-chu.txt",
+            "en": "/home/me/notes.txt",
+            "ja": "/home/me/notes.txt"
+          },
+          "widget": "file"
+        }
+      }
+    },
+    "resources": [],
+    "sideEffects": false,
+    "cacheable": false,
+    "localOnly": false,
+    "permissions": {
+      "fs": "data"
+    },
+    "suggestNext": ["file.save@1"],
+    "examples": [
+      {
+        "title": {
+          "vi": "Một tệp chữ",
+          "en": "A text file",
+          "ja": "テキストファイル"
+        },
+        "config": {
+          "path": ""
+        }
+      }
+    ]
+  },
+  {
+    "type": "input.url",
+    "version": 1,
+    "title": {
+      "vi": "Đường link",
+      "en": "Web link",
+      "ja": "Webリンク"
+    },
+    "description": {
+      "vi": "Một đường link tới trang web hoặc video",
+      "en": "A link to a web page or video",
+      "ja": "Webページや動画へのリンク"
+    },
+    "category": "input",
+    "level": "simple",
+    "icon": "link",
+    "inputs": {},
+    "outputs": {
+      "url": {
+        "type": "text",
+        "label": {
+          "vi": "Đường link",
+          "en": "Link",
+          "ja": "リンク"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "url": {
+          "default": "",
+          "type": "string"
+        }
+      }
+    },
+    "configUi": {
+      "simple": ["url"],
+      "fields": {
+        "url": {
+          "label": {
+            "vi": "Đường link",
+            "en": "Link",
+            "ja": "リンク"
+          },
+          "placeholder": {
+            "vi": "https://…",
+            "en": "https://…",
+            "ja": "https://…"
+          }
+        }
+      }
+    },
+    "resources": [],
+    "sideEffects": false,
+    "cacheable": true,
+    "localOnly": false,
+    "suggestNext": [],
+    "examples": [
+      {
+        "title": {
+          "vi": "Link video",
+          "en": "A video link",
+          "ja": "動画リンク"
+        },
+        "config": {
+          "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+        }
+      }
+    ]
+  },
+  {
+    "type": "ai.prompt",
+    "version": 1,
+    "title": {
+      "vi": "Hỏi AI",
+      "en": "Ask AI",
+      "ja": "AIに質問"
+    },
+    "description": {
+      "vi": "Hỏi AI bất cứ điều gì và nhận câu trả lời",
+      "en": "Ask the AI anything and get an answer",
+      "ja": "AIに何でも聞いて答えをもらいます"
+    },
+    "category": "ai",
+    "level": "simple",
+    "icon": "sparkles",
+    "inputs": {
+      "text": {
+        "type": "text",
+        "label": {
+          "vi": "Đoạn chữ kèm theo",
+          "en": "Extra text",
+          "ja": "追加テキスト"
+        }
+      }
+    },
+    "outputs": {
+      "text": {
+        "type": "text",
+        "label": {
+          "vi": "Câu trả lời",
+          "en": "Answer",
+          "ja": "回答"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "default": "",
+          "type": "string"
+        },
+        "system": {
+          "default": "",
+          "type": "string"
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        }
+      }
+    },
+    "configUi": {
+      "simple": ["prompt"],
+      "fields": {
+        "prompt": {
+          "label": {
+            "vi": "Yêu cầu cho AI",
+            "en": "What to ask",
+            "ja": "AIへのお願い"
+          },
+          "placeholder": {
+            "vi": "Giải thích điều này thật dễ hiểu…",
+            "en": "Explain this in simple words…",
+            "ja": "わかりやすく説明して…"
+          },
+          "widget": "prompt"
+        },
+        "system": {
+          "label": {
+            "vi": "Cách AI nên trả lời",
+            "en": "How the AI should behave",
+            "ja": "AIの話し方"
+          },
+          "help": {
+            "vi": "Tuỳ chọn: vai trò, giọng văn, ngôn ngữ",
+            "en": "Optional: role, tone, language",
+            "ja": "任意：役割、口調、言語"
+          },
+          "widget": "textarea"
+        },
+        "temperature": {
+          "label": {
+            "vi": "Độ sáng tạo",
+            "en": "Creativity",
+            "ja": "創造性"
+          },
+          "help": {
+            "vi": "0 = chính xác, 1 = sáng tạo",
+            "en": "0 = precise, 1 = creative",
+            "ja": "0 = 正確、1 = 創造的"
+          }
+        }
+      }
+    },
+    "resources": [],
+    "sideEffects": false,
+    "cacheable": true,
+    "localOnly": false,
+    "suggestNext": ["file.save@1", "ai.translate@1", "output.return@1"],
+    "examples": [
+      {
+        "title": {
+          "vi": "Giải thích một chủ đề",
+          "en": "Explain a topic",
+          "ja": "テーマを説明"
+        },
+        "config": {
+          "prompt": "Giải thích {{ inputs.topic }} cho người mới bắt đầu"
+        }
+      }
+    ]
+  },
+  {
+    "type": "ai.summarize",
+    "version": 1,
+    "title": {
+      "vi": "Tóm tắt",
+      "en": "Summarize",
+      "ja": "要約"
+    },
+    "description": {
+      "vi": "Rút một đoạn dài thành bản tóm tắt ngắn",
+      "en": "Turn a long text into a short summary",
+      "ja": "長い文章を短くまとめます"
+    },
+    "category": "ai",
+    "level": "simple",
+    "icon": "list-collapse",
+    "inputs": {
+      "text": {
+        "type": "text",
+        "required": true,
+        "label": {
+          "vi": "Đoạn chữ",
+          "en": "Text",
+          "ja": "テキスト"
+        }
+      }
+    },
+    "outputs": {
+      "text": {
+        "type": "text",
+        "label": {
+          "vi": "Bản tóm tắt",
+          "en": "Summary",
+          "ja": "要約"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "length": {
+          "default": "short",
+          "type": "string",
+          "enum": ["short", "medium", "bullets"]
+        },
+        "language": {
+          "default": "same",
+          "type": "string",
+          "enum": ["same", "vi", "en", "ja"]
+        }
+      }
+    },
+    "configUi": {
+      "simple": ["length", "language"],
+      "fields": {
+        "length": {
+          "label": {
+            "vi": "Độ dài",
+            "en": "Length",
+            "ja": "長さ"
+          },
+          "options": {
+            "short": {
+              "vi": "Vài câu",
+              "en": "A few sentences",
+              "ja": "数文"
+            },
+            "medium": {
+              "vi": "Một đoạn",
+              "en": "A paragraph",
+              "ja": "1段落"
+            },
+            "bullets": {
+              "vi": "Gạch đầu dòng",
+              "en": "Bullet points",
+              "ja": "箇条書き"
+            }
+          }
+        },
+        "language": {
+          "label": {
+            "vi": "Ngôn ngữ",
+            "en": "Language",
+            "ja": "言語"
+          },
+          "options": {
+            "same": {
+              "vi": "Giống đoạn gốc",
+              "en": "Same as the text",
+              "ja": "元の文章と同じ"
+            },
+            "vi": {
+              "vi": "Tiếng Việt",
+              "en": "Vietnamese",
+              "ja": "ベトナム語"
+            },
+            "en": {
+              "vi": "Tiếng Anh",
+              "en": "English",
+              "ja": "英語"
+            },
+            "ja": {
+              "vi": "Tiếng Nhật",
+              "en": "Japanese",
+              "ja": "日本語"
+            }
+          }
+        }
+      }
+    },
+    "resources": [],
+    "sideEffects": false,
+    "cacheable": true,
+    "localOnly": false,
+    "suggestNext": ["file.save@1", "ai.translate@1"],
+    "examples": [
+      {
+        "title": {
+          "vi": "Tóm tắt ngắn",
+          "en": "Short summary",
+          "ja": "短い要約"
+        },
+        "config": {
+          "length": "short"
+        }
+      }
+    ]
+  },
+  {
+    "type": "ai.rewrite",
+    "version": 1,
+    "title": {
+      "vi": "Viết lại",
+      "en": "Rewrite",
+      "ja": "書き直す"
+    },
+    "description": {
+      "vi": "Viết lại một đoạn cho rõ hơn, ngắn hơn hoặc thân thiện hơn",
+      "en": "Rewrite a text to be clearer, shorter or friendlier",
+      "ja": "文章をわかりやすく、短く、親しみやすく書き直します"
+    },
+    "category": "ai",
+    "level": "simple",
+    "icon": "pen-line",
+    "inputs": {
+      "text": {
+        "type": "text",
+        "required": true,
+        "label": {
+          "vi": "Đoạn chữ",
+          "en": "Text",
+          "ja": "テキスト"
+        }
+      }
+    },
+    "outputs": {
+      "text": {
+        "type": "text",
+        "label": {
+          "vi": "Bản viết lại",
+          "en": "Rewritten text",
+          "ja": "書き直した文章"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "style": {
+          "default": "clearer",
+          "type": "string",
+          "enum": ["clearer", "shorter", "friendlier", "formal"]
+        },
+        "instructions": {
+          "default": "",
+          "type": "string"
+        }
+      }
+    },
+    "configUi": {
+      "simple": ["style"],
+      "fields": {
+        "style": {
+          "label": {
+            "vi": "Kiểu viết",
+            "en": "Style",
+            "ja": "スタイル"
+          },
+          "options": {
+            "clearer": {
+              "vi": "Rõ ràng hơn",
+              "en": "Clearer",
+              "ja": "わかりやすく"
+            },
+            "shorter": {
+              "vi": "Ngắn gọn hơn",
+              "en": "Shorter",
+              "ja": "短く"
+            },
+            "friendlier": {
+              "vi": "Thân thiện hơn",
+              "en": "Friendlier",
+              "ja": "親しみやすく"
+            },
+            "formal": {
+              "vi": "Trang trọng hơn",
+              "en": "More formal",
+              "ja": "丁寧に"
+            }
+          }
+        },
+        "instructions": {
+          "label": {
+            "vi": "Dặn thêm",
+            "en": "Extra instructions",
+            "ja": "追加の指示"
+          },
+          "widget": "textarea"
+        }
+      }
+    },
+    "resources": [],
+    "sideEffects": false,
+    "cacheable": true,
+    "localOnly": false,
+    "suggestNext": ["file.save@1", "ai.translate@1"],
+    "examples": [
+      {
+        "title": {
+          "vi": "Viết cho rõ hơn",
+          "en": "Make it clearer",
+          "ja": "わかりやすく"
+        },
+        "config": {
+          "style": "clearer"
+        }
+      }
+    ]
+  },
+  {
+    "type": "ai.translate",
+    "version": 1,
+    "title": {
+      "vi": "Dịch",
+      "en": "Translate",
+      "ja": "翻訳"
+    },
+    "description": {
+      "vi": "Dịch một đoạn sang ngôn ngữ khác",
+      "en": "Translate a text into another language",
+      "ja": "文章を別の言語に翻訳します"
+    },
+    "category": "ai",
+    "level": "simple",
+    "icon": "languages",
+    "inputs": {
+      "text": {
+        "type": "text",
+        "required": true,
+        "label": {
+          "vi": "Đoạn chữ",
+          "en": "Text",
+          "ja": "テキスト"
+        }
+      }
+    },
+    "outputs": {
+      "text": {
+        "type": "text",
+        "label": {
+          "vi": "Bản dịch",
+          "en": "Translation",
+          "ja": "翻訳"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "targetLanguage": {
+          "default": "en",
+          "type": "string",
+          "enum": ["vi", "en", "ja", "zh", "ko", "fr", "de", "es"]
+        },
+        "tone": {
+          "default": "natural",
+          "type": "string",
+          "enum": ["natural", "formal"]
+        }
+      }
+    },
+    "configUi": {
+      "simple": ["targetLanguage", "tone"],
+      "fields": {
+        "targetLanguage": {
+          "label": {
+            "vi": "Dịch sang",
+            "en": "Translate into",
+            "ja": "翻訳先"
+          },
+          "options": {
+            "vi": {
+              "vi": "Tiếng Việt",
+              "en": "Vietnamese",
+              "ja": "ベトナム語"
+            },
+            "en": {
+              "vi": "Tiếng Anh",
+              "en": "English",
+              "ja": "英語"
+            },
+            "ja": {
+              "vi": "Tiếng Nhật",
+              "en": "Japanese",
+              "ja": "日本語"
+            },
+            "zh": {
+              "vi": "Tiếng Trung",
+              "en": "Chinese",
+              "ja": "中国語"
+            },
+            "ko": {
+              "vi": "Tiếng Hàn",
+              "en": "Korean",
+              "ja": "韓国語"
+            },
+            "fr": {
+              "vi": "Tiếng Pháp",
+              "en": "French",
+              "ja": "フランス語"
+            },
+            "de": {
+              "vi": "Tiếng Đức",
+              "en": "German",
+              "ja": "ドイツ語"
+            },
+            "es": {
+              "vi": "Tiếng Tây Ban Nha",
+              "en": "Spanish",
+              "ja": "スペイン語"
+            }
+          }
+        },
+        "tone": {
+          "label": {
+            "vi": "Giọng văn",
+            "en": "Tone",
+            "ja": "口調"
+          },
+          "options": {
+            "natural": {
+              "vi": "Tự nhiên",
+              "en": "Natural",
+              "ja": "自然"
+            },
+            "formal": {
+              "vi": "Trang trọng",
+              "en": "Formal",
+              "ja": "丁寧"
+            }
+          }
+        }
+      }
+    },
+    "resources": [],
+    "sideEffects": false,
+    "cacheable": true,
+    "localOnly": false,
+    "suggestNext": ["file.save@1"],
+    "examples": [
+      {
+        "title": {
+          "vi": "Sang tiếng Việt",
+          "en": "Into Vietnamese",
+          "ja": "ベトナム語へ"
+        },
+        "config": {
+          "targetLanguage": "vi"
+        }
+      }
+    ]
+  },
+  {
+    "type": "ai.extract",
+    "version": 1,
+    "title": {
+      "vi": "Lấy thông tin",
+      "en": "Extract data",
+      "ja": "データ抽出"
+    },
+    "description": {
+      "vi": "Lấy ra các thông tin bạn cần từ một đoạn chữ",
+      "en": "Pull the facts you need out of a text as a table of fields",
+      "ja": "文章から必要な情報を取り出します"
+    },
+    "category": "ai",
+    "level": "simple",
+    "icon": "table-properties",
+    "inputs": {
+      "text": {
+        "type": "text",
+        "required": true,
+        "label": {
+          "vi": "Đoạn chữ",
+          "en": "Text",
+          "ja": "テキスト"
+        }
+      }
+    },
+    "outputs": {
+      "data": {
+        "type": "json",
+        "label": {
+          "vi": "Thông tin lấy được",
+          "en": "Extracted data",
+          "ja": "抽出したデータ"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "fields": {
+          "default": [
+            {
+              "name": "summary",
+              "type": "text",
+              "description": ""
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "default": "value",
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              },
+              "type": {
+                "default": "text",
+                "type": "string",
+                "enum": ["text", "number", "yes_no", "list"]
+              },
+              "description": {
+                "default": "",
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "configUi": {
+      "simple": ["fields"],
+      "fields": {
+        "fields": {
+          "label": {
+            "vi": "Các thông tin cần lấy",
+            "en": "Fields to extract",
+            "ja": "取り出す項目"
+          },
+          "help": {
+            "vi": "Đặt tên cho từng thông tin và mô tả nó",
+            "en": "Name each piece of information and say what it is",
+            "ja": "各項目に名前と説明を付けます"
+          }
+        },
+        "fields.name": {
+          "label": {
+            "vi": "Tên",
+            "en": "Name",
+            "ja": "名前"
+          }
+        },
+        "fields.type": {
+          "label": {
+            "vi": "Loại",
+            "en": "Kind",
+            "ja": "種類"
+          },
+          "options": {
+            "text": {
+              "vi": "Chữ",
+              "en": "Text",
+              "ja": "テキスト"
+            },
+            "number": {
+              "vi": "Số",
+              "en": "Number",
+              "ja": "数値"
+            },
+            "yes_no": {
+              "vi": "Có / không",
+              "en": "Yes / no",
+              "ja": "はい / いいえ"
+            },
+            "list": {
+              "vi": "Danh sách chữ",
+              "en": "List of texts",
+              "ja": "テキストのリスト"
+            }
+          }
+        },
+        "fields.description": {
+          "label": {
+            "vi": "Mô tả",
+            "en": "What it is",
+            "ja": "説明"
+          }
+        }
+      }
+    },
+    "resources": [],
+    "sideEffects": false,
+    "cacheable": true,
+    "localOnly": false,
+    "suggestNext": ["data.template@1", "logic.if@1", "file.save@1"],
+    "examples": [
+      {
+        "title": {
+          "vi": "Tên và email",
+          "en": "Name and email",
+          "ja": "名前とメール"
+        },
+        "config": {
+          "fields": [
+            {
+              "name": "name",
+              "type": "text",
+              "description": "The person's full name"
+            },
+            {
+              "name": "email",
+              "type": "text",
+              "description": "Their email address"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "type": "ai.classify",
+    "version": 1,
+    "title": {
+      "vi": "Phân loại",
+      "en": "Classify",
+      "ja": "分類"
+    },
+    "description": {
+      "vi": "Xếp một đoạn chữ vào một trong các nhóm bạn đặt ra",
+      "en": "Put a text into one of the groups you choose",
+      "ja": "文章を指定したグループのどれかに分けます"
+    },
+    "category": "ai",
+    "level": "simple",
+    "icon": "tags",
+    "inputs": {
+      "text": {
+        "type": "text",
+        "required": true,
+        "label": {
+          "vi": "Đoạn chữ",
+          "en": "Text",
+          "ja": "テキスト"
+        }
+      }
+    },
+    "outputs": {
+      "label": {
+        "type": "text",
+        "label": {
+          "vi": "Nhóm",
+          "en": "Group",
+          "ja": "グループ"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "labels": {
+          "default": ["positive", "negative"],
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "instructions": {
+          "default": "",
+          "type": "string"
+        }
+      }
+    },
+    "configUi": {
+      "simple": ["labels"],
+      "fields": {
+        "labels": {
+          "label": {
+            "vi": "Các nhóm",
+            "en": "Groups",
+            "ja": "グループ"
+          },
+          "help": {
+            "vi": "Bấm Enter sau mỗi nhóm",
+            "en": "Press Enter after each group",
+            "ja": "各グループの後にEnter"
+          }
+        },
+        "instructions": {
+          "label": {
+            "vi": "Cách phân loại",
+            "en": "How to decide",
+            "ja": "判断のしかた"
+          },
+          "widget": "textarea"
+        }
+      }
+    },
+    "resources": [],
+    "sideEffects": false,
+    "cacheable": true,
+    "localOnly": false,
+    "suggestNext": ["logic.switch@1", "logic.if@1"],
+    "examples": [
+      {
+        "title": {
+          "vi": "Cảm xúc phản hồi",
+          "en": "Feedback mood",
+          "ja": "感想の気分"
+        },
+        "config": {
+          "labels": ["happy", "neutral", "angry"]
+        }
+      }
+    ]
+  },
+  {
+    "type": "logic.if",
+    "version": 1,
+    "title": {
+      "vi": "Nếu",
+      "en": "If",
+      "ja": "もし"
+    },
+    "description": {
+      "vi": "Đi theo một trong hai nhánh tuỳ điều kiện",
+      "en": "Choose a path depending on a condition",
+      "ja": "条件によって進む道を選びます"
+    },
+    "category": "logic",
+    "level": "simple",
+    "icon": "split",
+    "inputs": {
+      "value": {
+        "type": "any",
+        "label": {
+          "vi": "Giá trị",
+          "en": "Value",
+          "ja": "値"
+        }
+      }
+    },
+    "outputs": {
+      "true": {
+        "type": "any",
+        "label": {
+          "vi": "Đúng",
+          "en": "Yes",
+          "ja": "はい"
+        }
+      },
+      "false": {
+        "type": "any",
+        "label": {
+          "vi": "Sai",
+          "en": "No",
+          "ja": "いいえ"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "left": {
+          "default": "",
+          "type": "string"
+        },
+        "operator": {
+          "default": "is_not_empty",
+          "type": "string",
+          "enum": [
+            "equals",
+            "not_equals",
+            "contains",
+            "not_contains",
+            "is_empty",
+            "is_not_empty",
+            "greater_than",
+            "less_than"
+          ]
+        },
+        "right": {
+          "default": "",
+          "type": "string"
+        },
+        "ignoreCase": {
+          "default": true,
+          "type": "boolean"
+        }
+      }
+    },
+    "configUi": {
+      "simple": ["left", "operator", "right"],
+      "fields": {
+        "left": {
+          "label": {
+            "vi": "Giá trị cần xét",
+            "en": "Value to check",
+            "ja": "確認する値"
+          },
+          "help": {
+            "vi": "Để trống = dùng giá trị được nối vào",
+            "en": "Empty = the incoming value",
+            "ja": "空 = 入力された値"
+          },
+          "widget": "prompt"
+        },
+        "operator": {
+          "label": {
+            "vi": "Điều kiện",
+            "en": "Condition",
+            "ja": "条件"
+          },
+          "options": {
+            "equals": {
+              "vi": "bằng",
+              "en": "is",
+              "ja": "等しい"
+            },
+            "not_equals": {
+              "vi": "khác",
+              "en": "is not",
+              "ja": "等しくない"
+            },
+            "contains": {
+              "vi": "có chứa",
+              "en": "contains",
+              "ja": "含む"
+            },
+            "not_contains": {
+              "vi": "không chứa",
+              "en": "does not contain",
+              "ja": "含まない"
+            },
+            "is_empty": {
+              "vi": "trống",
+              "en": "is empty",
+              "ja": "空"
+            },
+            "is_not_empty": {
+              "vi": "không trống",
+              "en": "is not empty",
+              "ja": "空でない"
+            },
+            "greater_than": {
+              "vi": "lớn hơn",
+              "en": "is greater than",
+              "ja": "より大きい"
+            },
+            "less_than": {
+              "vi": "nhỏ hơn",
+              "en": "is less than",
+              "ja": "より小さい"
+            }
+          }
+        },
+        "right": {
+          "label": {
+            "vi": "So sánh với",
+            "en": "Compare with",
+            "ja": "比較する値"
+          }
+        },
+        "ignoreCase": {
+          "label": {
+            "vi": "Không phân biệt hoa thường",
+            "en": "Ignore upper/lower case",
+            "ja": "大文字小文字を区別しない"
+          }
+        }
+      }
+    },
+    "resources": [],
+    "sideEffects": false,
+    "cacheable": true,
+    "localOnly": false,
+    "suggestNext": [],
+    "examples": [
+      {
+        "title": {
+          "vi": "Có nội dung",
+          "en": "Has text",
+          "ja": "内容がある"
+        },
+        "config": {
+          "operator": "is_not_empty"
+        }
+      }
+    ]
+  },
+  {
+    "type": "logic.switch",
+    "version": 1,
+    "title": {
+      "vi": "Chia nhánh",
+      "en": "Switch",
+      "ja": "分岐"
+    },
+    "description": {
+      "vi": "Đưa giá trị vào nhánh khớp với nó",
+      "en": "Send the value down the path whose case matches",
+      "ja": "一致するケースの道へ値を送ります"
+    },
+    "category": "logic",
+    "level": "simple",
+    "icon": "git-fork",
+    "inputs": {
+      "value": {
+        "type": "any",
+        "label": {
+          "vi": "Giá trị",
+          "en": "Value",
+          "ja": "値"
+        }
+      }
+    },
+    "outputs": {
+      "case_1": {
+        "type": "any",
+        "label": {
+          "vi": "Trường hợp 1",
+          "en": "Case 1",
+          "ja": "ケース1"
+        }
+      },
+      "case_2": {
+        "type": "any",
+        "label": {
+          "vi": "Trường hợp 2",
+          "en": "Case 2",
+          "ja": "ケース2"
+        }
+      },
+      "case_3": {
+        "type": "any",
+        "label": {
+          "vi": "Trường hợp 3",
+          "en": "Case 3",
+          "ja": "ケース3"
+        }
+      },
+      "case_4": {
+        "type": "any",
+        "label": {
+          "vi": "Trường hợp 4",
+          "en": "Case 4",
+          "ja": "ケース4"
+        }
+      },
+      "otherwise": {
+        "type": "any",
+        "label": {
+          "vi": "Còn lại",
+          "en": "Otherwise",
+          "ja": "その他"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "value": {
+          "default": "",
+          "type": "string"
+        },
+        "cases": {
+          "default": ["positive", "negative"],
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ignoreCase": {
+          "default": true,
+          "type": "boolean"
+        }
+      }
+    },
+    "configUi": {
+      "simple": ["value", "cases"],
+      "fields": {
+        "value": {
+          "label": {
+            "vi": "Giá trị cần so",
+            "en": "Value to match",
+            "ja": "照合する値"
+          },
+          "help": {
+            "vi": "Để trống = dùng giá trị được nối vào",
+            "en": "Empty = the incoming value",
+            "ja": "空 = 入力された値"
+          },
+          "widget": "prompt"
+        },
+        "cases": {
+          "label": {
+            "vi": "Các trường hợp (tối đa 4)",
+            "en": "Cases (up to 4)",
+            "ja": "ケース（最大4つ）"
+          }
+        },
+        "ignoreCase": {
+          "label": {
+            "vi": "Không phân biệt hoa thường",
+            "en": "Ignore upper/lower case",
+            "ja": "大文字小文字を区別しない"
+          }
+        }
+      }
+    },
+    "resources": [],
+    "sideEffects": false,
+    "cacheable": true,
+    "localOnly": false,
+    "suggestNext": [],
+    "examples": [
+      {
+        "title": {
+          "vi": "Theo nhóm",
+          "en": "By label",
+          "ja": "ラベル別"
+        },
+        "config": {
+          "cases": ["happy", "angry"]
+        }
+      }
+    ]
+  },
+  {
+    "type": "data.template",
+    "version": 1,
+    "title": {
+      "vi": "Mẫu chữ",
+      "en": "Text template",
+      "ja": "テキストテンプレート"
+    },
+    "description": {
+      "vi": "Ghép kết quả các bước trước vào một đoạn chữ",
+      "en": "Put results from earlier steps into a text",
+      "ja": "前のステップの結果を文章に入れます"
+    },
+    "category": "data",
+    "level": "simple",
+    "icon": "file-text",
+    "inputs": {
+      "input": {
+        "type": "any",
+        "multiple": true,
+        "label": {
+          "vi": "Các giá trị",
+          "en": "Values",
+          "ja": "値"
+        }
+      }
+    },
+    "outputs": {
+      "text": {
+        "type": "text",
+        "label": {
+          "vi": "Chữ",
+          "en": "Text",
+          "ja": "テキスト"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "template": {
+          "default": "",
+          "type": "string"
+        }
+      }
+    },
+    "configUi": {
+      "simple": ["template"],
+      "fields": {
+        "template": {
+          "label": {
+            "vi": "Mẫu",
+            "en": "Template",
+            "ja": "テンプレート"
+          },
+          "widget": "prompt"
+        }
+      }
+    },
+    "resources": [],
+    "sideEffects": false,
+    "cacheable": true,
+    "localOnly": false,
+    "suggestNext": ["file.save@1", "ai.prompt@1"],
+    "examples": [
+      {
+        "title": {
+          "vi": "Nội dung email",
+          "en": "Email body",
+          "ja": "メール本文"
+        },
+        "config": {
+          "template": "Xin chào {{ inputs.name }}!"
+        }
+      }
+    ]
+  },
+  {
+    "type": "file.save",
+    "version": 1,
+    "title": {
+      "vi": "Lưu tệp",
+      "en": "Save file",
+      "ja": "ファイルに保存"
+    },
+    "description": {
+      "vi": "Lưu kết quả thành tệp để mở sau",
+      "en": "Save a result as a file you can open later",
+      "ja": "結果をファイルに保存します"
+    },
+    "category": "file",
+    "level": "simple",
+    "icon": "save",
+    "inputs": {
+      "content": {
+        "type": "any",
+        "required": true,
+        "label": {
+          "vi": "Nội dung cần lưu",
+          "en": "What to save",
+          "ja": "保存する内容"
+        }
+      }
+    },
+    "outputs": {
+      "file": {
+        "type": "file",
+        "label": {
+          "vi": "Tệp đã lưu",
+          "en": "Saved file",
+          "ja": "保存したファイル"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "default": "result.txt",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "configUi": {
+      "simple": ["name"],
+      "fields": {
+        "name": {
+          "label": {
+            "vi": "Tên tệp",
+            "en": "File name",
+            "ja": "ファイル名"
+          }
+        }
+      }
+    },
+    "resources": [],
+    "sideEffects": true,
+    "cacheable": false,
+    "localOnly": false,
+    "permissions": {
+      "fs": "data"
+    },
+    "suggestNext": [],
+    "examples": [
+      {
+        "title": {
+          "vi": "Lưu thành tệp chữ",
+          "en": "Save as text",
+          "ja": "テキストで保存"
+        },
+        "config": {
+          "name": "result.txt"
+        }
+      }
+    ]
+  },
+  {
+    "type": "output.return",
+    "version": 1,
+    "title": {
+      "vi": "Trả kết quả",
+      "en": "Return result",
+      "ja": "結果を返す"
+    },
+    "description": {
+      "vi": "Kết quả cuối của quy trình, hiện ở cuối và trả về cho ứng dụng",
+      "en": "The final result of the workflow, shown at the end and returned to apps",
+      "ja": "ワークフローの最終結果"
+    },
+    "category": "output",
+    "level": "simple",
+    "icon": "flag",
+    "inputs": {
+      "value": {
+        "type": "any",
+        "label": {
+          "vi": "Kết quả",
+          "en": "Result",
+          "ja": "結果"
+        }
+      }
+    },
+    "outputs": {
+      "value": {
+        "type": "any",
+        "label": {
+          "vi": "Kết quả",
+          "en": "Result",
+          "ja": "結果"
+        }
+      }
+    },
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "default": "result",
+          "type": "string"
+        }
+      }
+    },
+    "configUi": {
+      "simple": ["name"],
+      "fields": {
+        "name": {
+          "label": {
+            "vi": "Tên kết quả",
+            "en": "Result name",
+            "ja": "結果の名前"
+          }
+        }
+      }
+    },
+    "resources": [],
+    "sideEffects": false,
+    "cacheable": true,
+    "localOnly": false,
+    "suggestNext": [],
+    "examples": [
+      {
+        "title": {
+          "vi": "Câu trả lời cuối",
+          "en": "Final answer",
+          "ja": "最終回答"
+        },
+        "config": {
+          "name": "answer"
+        }
+      }
+    ]
+  }
+]

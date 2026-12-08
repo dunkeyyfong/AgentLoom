@@ -2,22 +2,22 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "rootDir": "src",
-    "outDir": "dist",
-    "types": [],
+    "outDir": "dist/types",
+    "emitDeclarationOnly": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": false,
+    "customConditions": ["@agentloom/source"],
+    "types": ["vite/client"],
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "tsBuildInfoFile": "dist/.lib.tsbuildinfo"
   },
   "include": ["src", "src/**/*.json"],
   "references": [
-    {
-      "path": "../../packages/schema"
-    },
-    {
-      "path": "../../packages/client"
-    },
-    {
-      "path": "../../packages/react"
-    }
+    { "path": "../../packages/schema" },
+    { "path": "../../packages/expr" },
+    { "path": "../../packages/client" },
+    { "path": "../../packages/react" }
   ]
 }

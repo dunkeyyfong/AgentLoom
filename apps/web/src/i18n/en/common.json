@@ -1,0 +1,59 @@
+{
+  "appName": "AgentLoom",
+  "nav": {
+    "label": "Main navigation",
+    "workflows": "Workflows",
+    "runs": "Runs",
+    "templates": "Templates",
+    "providers": "AI providers",
+    "settings": "Settings",
+    "help": "Help"
+  },
+  "mode": {
+    "label": "Display mode",
+    "simple": "Simple",
+    "advanced": "Advanced"
+  },
+  "portType": {
+    "text": "Text",
+    "json": "Data",
+    "image": "Image",
+    "audio": "Audio",
+    "video": "Video",
+    "subtitles": "Subtitles",
+    "file": "File",
+    "any": "Anything",
+    "listOf": "List of {{type}}"
+  },
+  "state": {
+    "idle": "Not run",
+    "pending": "Waiting",
+    "running": "Running",
+    "succeeded": "Done",
+    "failed": "Failed",
+    "cached": "Reused result",
+    "skipped": "Skipped",
+    "waiting": "Waiting for review"
+  },
+  "action": {
+    "open": "Open",
+    "delete": "Delete",
+    "duplicate": "Duplicate",
+    "cancel": "Cancel",
+    "close": "Close",
+    "retry": "Try again",
+    "undo": "Undo",
+    "redo": "Redo",
+    "exportJson": "Export JSON",
+    "importJson": "Import JSON",
+    "backToList": "Back to workflows"
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "body": "This part is being built and will arrive in a later version."
+  },
+  "loading": "Loading…",
+  "time": {
+    "justNow": "just now"
+  }
+}

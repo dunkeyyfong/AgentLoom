@@ -35,10 +35,18 @@ Owner: `apps/web`. Status: **binding**. This file turns `ui-ux.md` (the short pr
 | Icons              | `lucide-react`                                                                              | node icons come from `NodeDefinitionMeta.icon` (a lucide name) |
 | Client state       | Zustand (+ `immer` middleware)                                                              | graph store with command-based undo/redo (§8.10)               |
 | Server state       | TanStack Query v5                                                                           | one query-key factory in `src/api/keys.ts`                     |
-| Routing            | React Router v7 (data router)                                                               | routes in §4                                                   |
+| Routing            | React Router (data router; v8 since M1-10, the current major — same API as v7)              | routes in §4                                                   |
 | i18n               | i18next + react-i18next                                                                     | namespaces in §18                                              |
 | Code/prompt editor | CodeMirror 6 (`@codemirror/*`)                                                              | prompt editor only (§11)                                       |
 | Tests              | Vitest + Testing Library; Playwright (`e2e/`); MSW for mocks                                | §22                                                            |
+
+**As built in M1-10** (owner delegated the choices):
+
+- React Flow stays on **12** (`@xyflow/react@12`): v13 replaced `applyNodeChanges` / change arrays with a new changeset API, and §8 is written against 12.
+- **Node icons**: a curated name → lucide component map in `components/common/node-icon.tsx` (unknown names → `box`). Loading every lucide icon dynamically produced ~1,900 chunks; add names to the map when a node pack needs them.
+- `vite build` writes the Studio to `apps/web/dist/studio` (what `agentloom start` serves, M1-16). The editor route is code-split (React Flow loads only in the editor). `tsc -b` only typechecks the app (declarations in `dist/types`).
+- Mock mode is `vite --mode mock`; the MSW worker script lives in `apps/web/mock-public/`, the public dir of mock mode only, so production builds never ship it.
+- The dev server proxies `/api` (and the WebSocket) to `AGENTLOOM_SERVER_URL` (default `http://127.0.0.1:4777`) and sends the server's own `Origin`, which the server's Origin check requires (`security.md §2`).
 
 Any new runtime dependency needs a one-line justification in the commit body (`AGENTS.md §4`). A new _category_ (another state library, CSS-in-JS, another router) needs an ADR.
 
@@ -70,7 +78,9 @@ apps/web/
         problems/               # problems-panel.tsx (compile errors list)
       common/                   # error-callout.tsx, empty-state.tsx, cost-chip.tsx, …
     stores/
+      commands.ts               # §8.10 commands (immer recipes; the store records patches for undo)
       graph-store.ts            # workflow document + selection + undo/redo
+      save-store.ts             # autosave status for the top bar
       ui-store.ts               # mode, panel sizes, open dialogs (persisted)
       run-store.ts              # live run state from WS events
     api/
@@ -155,18 +165,18 @@ Each `PortType` base has a colour token used for the handle dot, the edge stroke
 
 ## 4. Routes and app shell
 
-| Path                                       | Page                                                                          | Milestone                | Notes                                                                                                        |
-| ------------------------------------------ | ----------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `/`                                        | redirect → `/welcome` on first run, else last opened workflow or `/workflows` | M1                       | first run = `GET settings` says `wizardDone: false`                                                          |
-| `/welcome`                                 | First-run wizard (§16)                                                        | M1-15                    | full-screen, no side nav                                                                                     |
-| `/workflows`                               | Workflow list                                                                 | M1-10 (minimal)          | name, updated, last run status, actions: open, duplicate, export JSON, delete; "New workflow", "Import JSON" |
-| `/workflows/:id`                           | **Editor** (§5–§15)                                                           | M1-10..M1-14             | the main screen                                                                                              |
-| `/runs`                                    | Run list                                                                      | M1-14 (minimal), M2 full | filter by status/trigger; open run                                                                           |
-| `/runs/:runId`                             | Run detail (§14.6)                                                            | M1-14                    | timeline, per-node inputs/outputs, re-run from here                                                          |
-| `/templates`                               | Templates gallery                                                             | M3                       | `templates.md`                                                                                               |
-| `/providers`                               | Providers (add, test, models, badges)                                         | M1-15 (basic)            | also reachable from model picker                                                                             |
-| `/settings`                                | Language, theme, mode default, data dir (read-only), telemetry opt-in         | M1-17                    |                                                                                                              |
-| `/agents`, `/mcp`, `/engines`, `/api-keys` | later milestones                                                              | M2+                      | render "Coming soon" empty state, not hidden links, only in Advanced mode                                    |
+| Path                                       | Page                                                                          | Milestone                | Notes                                                                                                              |
+| ------------------------------------------ | ----------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `/`                                        | redirect → `/welcome` on first run, else last opened workflow or `/workflows` | M1                       | first run = `GET settings` says `wizardDone: false` (M1-10: last opened or list; the wizard branch joins in M1-15) |
+| `/welcome`                                 | First-run wizard (§16)                                                        | M1-15                    | full-screen, no side nav                                                                                           |
+| `/workflows`                               | Workflow list                                                                 | M1-10 (minimal)          | name, updated, last run status, actions: open, duplicate, export JSON, delete; "New workflow", "Import JSON"       |
+| `/workflows/:id`                           | **Editor** (§5–§15)                                                           | M1-10..M1-14             | the main screen                                                                                                    |
+| `/runs`                                    | Run list                                                                      | M1-14 (minimal), M2 full | filter by status/trigger; open run                                                                                 |
+| `/runs/:runId`                             | Run detail (§14.6)                                                            | M1-14                    | timeline, per-node inputs/outputs, re-run from here                                                                |
+| `/templates`                               | Templates gallery                                                             | M3                       | `templates.md`                                                                                                     |
+| `/providers`                               | Providers (add, test, models, badges)                                         | M1-15 (basic)            | also reachable from model picker                                                                                   |
+| `/settings`                                | Language, theme, mode default, data dir (read-only), telemetry opt-in         | M1-17                    |                                                                                                                    |
+| `/agents`, `/mcp`, `/engines`, `/api-keys` | later milestones                                                              | M2+                      | render "Coming soon" empty state, not hidden links, only in Advanced mode                                          |
 
 **App shell:** left **side nav** 56 px (icons + tooltips): Workflows, Runs, Templates (M3), Providers, Settings; bottom: mode toggle shortcut, help (`?` sheet), language. Side nav is hidden in the editor when the viewport is < 1440 px wide (icons move to the top bar's menu).
 
@@ -806,7 +816,7 @@ Types come from `@agentloom/schema` (`Workflow`, `NodeDefinitionMeta`, `RunEvent
 
 `pnpm --filter @agentloom/web dev:mock` starts Vite with MSW handlers from `src/mocks/`:
 
-- fixtures: 6 core node types matching `node-catalog.md` M1 rows (manual trigger, input text, ask AI, summarize, if, save file) with real `configSchema`s and `configUi.simple`;
+- fixtures: **the real metadata of all 15 core nodes** (`src/mocks/fixtures/node-types.json`, a dump of `GET /api/studio/node-types`). A server test fails when the registry and the fixture differ (refresh the fixture from the endpoint);
 - a workflow `demo` (Input → Ask AI → Save file);
 - a fake run: emits the `RunEvent` sequence of a successful run with `node.text_delta` streaming over ~3 s, plus a variant that fails with `PROVIDER_RATE_LIMIT` then succeeds (`willRetry`).
 

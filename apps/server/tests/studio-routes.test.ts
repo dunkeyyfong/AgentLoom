@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRuntime, type Runtime } from "@agentloom/core";
@@ -151,6 +151,18 @@ describe("studio origin check", () => {
 });
 
 describe("studio routes", () => {
+  it("serves the node types the Studio mock mode uses (apps/web/src/mocks/fixtures/node-types.json)", async () => {
+    const { call } = await studio();
+    const fixture = JSON.parse(
+      await readFile(
+        new URL("../../web/src/mocks/fixtures/node-types.json", import.meta.url),
+        "utf8",
+      ),
+    );
+    // On a mismatch, refresh the fixture from GET /api/studio/node-types (studio-ui.md §21.4).
+    expect(await (await call("GET", "/node-types")).json()).toEqual(fixture);
+  });
+
   it("creates, saves and runs a workflow; reads run, node and file", async () => {
     const { app, call, runtime } = await studio();
     runtime.startWorker();

@@ -1,0 +1,113 @@
+{
+  "screenTooSmall": "画面が少し小さいです。パソコンで開いてください",
+  "topBar": {
+    "menu": "メニュー",
+    "newWorkflow": "新しいワークフロー",
+    "openWorkflow": "別のワークフローを開く…",
+    "rename": "ワークフロー名を変更",
+    "saving": "保存中…",
+    "saved": "保存しました",
+    "saveFailed": "保存できませんでした — 再試行",
+    "run": "実行",
+    "runSoon": "テスト実行は今後のバージョンで追加されます",
+    "undoWith": "元に戻す: {{label}}",
+    "redoWith": "やり直す: {{label}}",
+    "nothingToUndo": "元に戻す操作はありません",
+    "nothingToRedo": "やり直す操作はありません",
+    "publishSoon": "公開 — 近日公開"
+  },
+  "palette": {
+    "title": "ブロック",
+    "collapse": "ブロック一覧を閉じる",
+    "expand": "ブロック一覧を開く",
+    "advancedChip": "詳細",
+    "addHint": "クリックで追加、またはキャンバスへドラッグ",
+    "group": {
+      "recent": "最近使ったもの",
+      "start": "開始",
+      "askAi": "AIに質問",
+      "files": "ファイル",
+      "data": "データ",
+      "logic": "ロジック",
+      "media": "動画と音声",
+      "images": "画像",
+      "notify": "通知",
+      "cli": "コーディングエージェント",
+      "mcp": "MCPツール",
+      "code": "コード"
+    }
+  },
+  "canvas": {
+    "label": "ワークフローのキャンバス",
+    "emptyTitle": "このワークフローにはまだステップがありません",
+    "emptyDrag": "左からステップをここへドラッグしてください",
+    "emptyTemplate": "テンプレートから始める",
+    "templateSoon": "テンプレートは今後のバージョンで追加されます",
+    "edgeReplaced": "以前の接続を置き換えました",
+    "refusedCycle": "接続できません: ループになります",
+    "refusedIncompatible": "この2つは接続できません"
+  },
+  "node": {
+    "optional": "(任意)",
+    "multiple": "複数の接続を受け付けます",
+    "requiredMissing": "この入力を接続するか、値を入力してください",
+    "defaultModel": "既定のモデル",
+    "skippedNote": "スキップ(実行されない分岐)",
+    "disabled": "オフ",
+    "pinned": "結果を固定済み",
+    "localOnly": "お使いのパソコンでのみ実行",
+    "aria": "{{order}}. {{title}}, {{state}}",
+    "ariaNoOrder": "{{title}}, {{state}}",
+    "unknownType": "利用できないブロック"
+  },
+  "inspector": {
+    "title": "設定",
+    "workflow": "ワークフロー",
+    "workflowName": "名前",
+    "workflowDescription": "説明",
+    "stepCount_other": "{{count}} ステップ",
+    "formsSoon": "このステップの設定項目は今後のバージョンで追加されます。",
+    "edge": "接続",
+    "edgeFrom": "接続元",
+    "edgeTo": "接続先",
+    "deleteEdge": "接続を削除",
+    "deleteStep": "ステップを削除",
+    "typeId": "ブロックID"
+  },
+  "console": {
+    "title": "結果",
+    "open": "結果パネルを開く",
+    "close": "結果パネルを閉じる",
+    "empty": "「実行」を押すと、ここに結果が表示されます"
+  },
+  "resize": {
+    "inspector": "ドラッグして設定パネルの幅を変更",
+    "console": "ドラッグして結果パネルの高さを変更"
+  },
+  "command": {
+    "addNode": "ステップを追加",
+    "removeNodes_other": "{{count}} 件を削除",
+    "moveNodes_other": "{{count}} ステップを移動",
+    "updateNodeConfig": "設定を編集",
+    "renameNode": "ステップ名を変更",
+    "connect": "2つのステップを接続",
+    "replaceEdge": "接続を置き換え",
+    "disconnect_other": "{{count}} 件の接続を削除",
+    "toggleDisabled_other": "{{count}} ステップのオン/オフ",
+    "updateWorkflowMeta": "ワークフロー情報を編集"
+  },
+  "workflows": {
+    "title": "あなたのワークフロー",
+    "new": "新しいワークフロー",
+    "defaultName": "新しいワークフロー",
+    "empty": "まだワークフローがありません。作成して始めましょう。",
+    "updated": "{{time}}に編集",
+    "lastRun": "前回の実行: {{state}}",
+    "neverRun": "未実行",
+    "confirmDelete": "ワークフロー「{{name}}」を削除しますか？元に戻せません。",
+    "copyName": "{{name}}(コピー)",
+    "imported": "ワークフローを読み込みました",
+    "exported": "JSONファイルを書き出しました",
+    "importFailed": "このファイルは有効な AgentLoom ワークフローではありません"
+  }
+}
