@@ -28,3 +28,10 @@ export interface StudioSettings {
   defaultModel?: string;
   wizardDone: boolean;
 }
+
+export interface StudioProvider {
+  id: string;
+  displayName: string;
+  billing: import("@agentloom/schema").ProviderBilling;
+  enabled: boolean;
+}

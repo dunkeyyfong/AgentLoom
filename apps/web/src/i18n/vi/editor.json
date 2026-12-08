@@ -35,7 +35,10 @@
       "cli": "Trợ lý lập trình",
       "mcp": "Công cụ MCP",
       "code": "Code"
-    }
+    },
+    "search": "Tìm khối",
+    "noResults": "Không tìm thấy bước nào",
+    "clearSearch": "Xoá tìm kiếm"
   },
   "canvas": {
     "label": "Khung vẽ quy trình",
@@ -66,7 +69,6 @@
     "workflowName": "Tên",
     "workflowDescription": "Mô tả",
     "stepCount_other": "{{count}} bước",
-    "formsSoon": "Các ô cài đặt của bước này sẽ có ở bản sau.",
     "edge": "Đường nối",
     "edgeFrom": "Từ",
     "edgeTo": "Tới",
@@ -94,7 +96,8 @@
     "replaceEdge": "Thay đường nối",
     "disconnect_other": "Xoá {{count}} đường nối",
     "toggleDisabled_other": "Bật/tắt {{count}} bước",
-    "updateWorkflowMeta": "Sửa thông tin quy trình"
+    "updateWorkflowMeta": "Sửa thông tin quy trình",
+    "updateNodeSettings": "Sửa cách chạy bước"
   },
   "workflows": {
     "title": "Quy trình của bạn",
@@ -109,5 +112,116 @@
     "imported": "Đã nhập quy trình",
     "exported": "Đã xuất tệp JSON",
     "importFailed": "Tệp này không phải quy trình AgentLoom hợp lệ"
+  },
+  "form": {
+    "choose": "Chọn một mục",
+    "chooseCredential": "Chọn thông tin xác thực đã lưu",
+    "row": "Mục {{number}}",
+    "moveUp": "Đưa lên",
+    "moveDown": "Đưa xuống",
+    "remove": "Xoá",
+    "addTag": "Nhập thẻ rồi nhấn Enter",
+    "add": "Thêm",
+    "previous": "Trước",
+    "next": "Sau",
+    "slider": "Điều chỉnh {{label}}",
+    "advancedOnly": "Mở chế độ Nâng cao để sửa",
+    "reset": "Đặt lại {{label}}",
+    "useVariable": "Dùng biến",
+    "linked": "{{label}} · Lấy từ {{source}}",
+    "inputValues": "Giá trị đầu vào",
+    "inputHint": "Nhập giá trị hoặc nối bước khác vào cổng.",
+    "more": "Thêm tuỳ chọn",
+    "stepName": "Tên bước",
+    "pinHint": "Studio dùng kết quả đã ghim. Lượt chạy qua API bỏ qua kết quả này.",
+    "unpin": "Bỏ ghim"
+  },
+  "validation": {
+    "required": "Nhập giá trị",
+    "minLength": "Nhập ít nhất {{limit}} ký tự",
+    "maxLength": "Nhập tối đa {{limit}} ký tự",
+    "pattern": "Kiểm tra định dạng",
+    "enum": "Chọn một mục có sẵn",
+    "uri": "Nhập URL hợp lệ",
+    "integer": "Nhập số nguyên",
+    "minimum": "Nhập số từ {{limit}} trở lên",
+    "maximum": "Nhập số không quá {{limit}}",
+    "multipleOf": "Nhập bội số của {{limit}}",
+    "minItems": "Thêm ít nhất {{limit}} mục",
+    "maxItems": "Giữ tối đa {{limit}} mục",
+    "uniqueItems": "Xoá các mục trùng",
+    "json": "Kiểm tra cú pháp JSON",
+    "key": "Dùng khoá duy nhất bắt đầu bằng chữ cái"
+  },
+  "model": {
+    "refresh": "Làm mới danh sách",
+    "loadFailed": "Không tải được danh sách model",
+    "loading": "Đang tải model…",
+    "incompatible": "Thiếu khả năng bước này cần",
+    "context": "{{count}} token ngữ cảnh",
+    "price": "${{input}} đầu vào / ${{output}} đầu ra mỗi triệu token",
+    "search": "Tìm model",
+    "addProvider": "Thêm nhà cung cấp AI…",
+    "chooseFallback": "Thêm model dự phòng",
+    "billing": {
+      "free": "Miễn phí",
+      "subscription": "Thuê bao",
+      "per_token": "Theo mức sử dụng",
+      "on_device": "Trên máy"
+    },
+    "capability": {
+      "vision": "Hình ảnh",
+      "tools": "Công cụ",
+      "jsonSchema": "Đầu ra có cấu trúc"
+    }
+  },
+  "behaviour": {
+    "title": "Cách chạy",
+    "retries": "Thử lại tối đa",
+    "backoff": "Thời gian chờ thử lại",
+    "exponential": "Tăng dần",
+    "fixed": "Cố định",
+    "delay": "Thời gian chờ cơ sở (ms)",
+    "retryOn": "Thử lại khi",
+    "timeout": "Thời gian chờ tối đa",
+    "minutes": "Phút",
+    "seconds": "Giây",
+    "cache": "Dùng lại kết quả",
+    "cacheLocked": "Bước này không thể dùng lại kết quả",
+    "disabled": "Tắt bước này",
+    "fallback": "Model dự phòng",
+    "error": {
+      "rate_limit": "Bị giới hạn tốc độ",
+      "timeout": "Quá thời gian",
+      "5xx": "Máy chủ lỗi",
+      "network": "Lỗi mạng",
+      "quota": "Hết hạn mức",
+      "invalid_output": "Kết quả sai định dạng"
+    }
+  },
+  "connections": {
+    "title": "Kết nối",
+    "connect": "Nối tới…",
+    "connectPort": "Nối tới {{label}}",
+    "search": "Tìm đầu ra tương thích",
+    "empty": "Không tìm thấy đầu ra phù hợp"
+  },
+  "workflowForm": {
+    "key": "Khoá",
+    "inputs": "Đầu vào của quy trình",
+    "type": "Kiểu",
+    "label": "Nhãn",
+    "required": "Bắt buộc",
+    "default": "Giá trị mặc định",
+    "enum": "Giá trị cho phép (danh sách JSON)",
+    "tags": "Thẻ (cách nhau bằng dấu phẩy)",
+    "variables": "Biến",
+    "defaults": "Mặc định của quy trình",
+    "outputs": "Kết quả trả về",
+    "from": "Biểu thức lấy giá trị",
+    "mode": "Chế độ chạy",
+    "sequential": "Tuần tự",
+    "parallel": "Song song",
+    "milliseconds": "ms"
   }
 }

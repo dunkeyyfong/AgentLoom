@@ -35,7 +35,10 @@
       "cli": "Coding agents",
       "mcp": "MCP tools",
       "code": "Code"
-    }
+    },
+    "search": "Search blocks",
+    "noResults": "No blocks found",
+    "clearSearch": "Clear search"
   },
   "canvas": {
     "label": "Workflow canvas",
@@ -67,7 +70,6 @@
     "workflowDescription": "Description",
     "stepCount_one": "{{count}} step",
     "stepCount_other": "{{count}} steps",
-    "formsSoon": "Settings for this step arrive in a later version.",
     "edge": "Connection",
     "edgeFrom": "From",
     "edgeTo": "To",
@@ -99,7 +101,8 @@
     "disconnect_other": "Delete {{count}} connections",
     "toggleDisabled_one": "Turn {{count}} step on/off",
     "toggleDisabled_other": "Turn {{count}} steps on/off",
-    "updateWorkflowMeta": "Edit workflow details"
+    "updateWorkflowMeta": "Edit workflow details",
+    "updateNodeSettings": "Edit step behaviour"
   },
   "workflows": {
     "title": "Your workflows",
@@ -114,5 +117,116 @@
     "imported": "Workflow imported",
     "exported": "JSON file exported",
     "importFailed": "This file is not a valid AgentLoom workflow"
+  },
+  "form": {
+    "choose": "Choose an option",
+    "chooseCredential": "Choose a saved credential",
+    "row": "Item {{number}}",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove",
+    "addTag": "Type a tag and press Enter",
+    "add": "Add",
+    "previous": "Previous",
+    "next": "Next",
+    "slider": "Adjust {{label}}",
+    "advancedOnly": "Open Advanced mode to edit this setting",
+    "reset": "Reset {{label}}",
+    "useVariable": "Use a variable",
+    "linked": "{{label}} · From {{source}}",
+    "inputValues": "Input values",
+    "inputHint": "Enter a value here or connect another step.",
+    "more": "More options",
+    "stepName": "Step name",
+    "pinHint": "Studio uses the pinned result. API runs ignore it.",
+    "unpin": "Unpin"
+  },
+  "validation": {
+    "required": "Enter a value",
+    "minLength": "Enter at least {{limit}} characters",
+    "maxLength": "Enter at most {{limit}} characters",
+    "pattern": "Check the format",
+    "enum": "Choose an available option",
+    "uri": "Enter a valid URL",
+    "integer": "Enter a whole number",
+    "minimum": "Enter {{limit}} or more",
+    "maximum": "Enter {{limit}} or less",
+    "multipleOf": "Enter a multiple of {{limit}}",
+    "minItems": "Add at least {{limit}} items",
+    "maxItems": "Keep at most {{limit}} items",
+    "uniqueItems": "Remove duplicate items",
+    "json": "Check the JSON syntax",
+    "key": "Use a unique key starting with a letter"
+  },
+  "model": {
+    "refresh": "Refresh models",
+    "loadFailed": "Could not load models",
+    "loading": "Loading models…",
+    "incompatible": "Missing a capability this step requires",
+    "context": "{{count}} context tokens",
+    "price": "${{input}} in / ${{output}} out per million tokens",
+    "search": "Search models",
+    "addProvider": "Add an AI provider…",
+    "chooseFallback": "Add a fallback model",
+    "billing": {
+      "free": "Free",
+      "subscription": "Subscription",
+      "per_token": "Usage based",
+      "on_device": "Local"
+    },
+    "capability": {
+      "vision": "Vision",
+      "tools": "Tools",
+      "jsonSchema": "Structured output"
+    }
+  },
+  "behaviour": {
+    "title": "Behaviour",
+    "retries": "Maximum retries",
+    "backoff": "Retry delay",
+    "exponential": "Increasing",
+    "fixed": "Fixed",
+    "delay": "Base delay (ms)",
+    "retryOn": "Retry on",
+    "timeout": "Timeout",
+    "minutes": "Minutes",
+    "seconds": "Seconds",
+    "cache": "Reuse results",
+    "cacheLocked": "This step cannot reuse results",
+    "disabled": "Turn this step off",
+    "fallback": "Fallback models",
+    "error": {
+      "rate_limit": "Rate limit reached",
+      "timeout": "Timed out",
+      "5xx": "Server error",
+      "network": "Network error",
+      "quota": "Quota exhausted",
+      "invalid_output": "Invalid result format"
+    }
+  },
+  "connections": {
+    "title": "Connections",
+    "connect": "Connect to…",
+    "connectPort": "Connect to {{label}}",
+    "search": "Search compatible outputs",
+    "empty": "No matching outputs"
+  },
+  "workflowForm": {
+    "key": "Key",
+    "inputs": "Workflow inputs",
+    "type": "Type",
+    "label": "Label",
+    "required": "Required",
+    "default": "Default value",
+    "enum": "Allowed values (JSON list)",
+    "tags": "Tags (comma separated)",
+    "variables": "Variables",
+    "defaults": "Workflow defaults",
+    "outputs": "Returned outputs",
+    "from": "Value expression",
+    "mode": "Execution mode",
+    "sequential": "Sequential",
+    "parallel": "Parallel",
+    "milliseconds": "ms"
   }
 }

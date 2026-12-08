@@ -107,6 +107,75 @@ describe("Studio against the mock API (§21.4)", () => {
     expect(useGraphStore.getState().doc?.nodes[1]?.position).toEqual({ x: 400, y: 0 });
   });
 
+  it("searches Vietnamese block titles without accents", async () => {
+    renderAt("/workflows/demo");
+    await screen.findByTestId("node-card-save", {}, { timeout: 5000 });
+    const { i18n } = await import("../../src/i18n/index.js");
+    await act(() => i18n.changeLanguage("vi"));
+    try {
+      fireEvent.keyDown(window, { key: "/" });
+      const search = screen.getByTestId("palette-search");
+      expect(document.activeElement).toBe(search);
+      fireEvent.change(search, { target: { value: "dich" } });
+      expect(screen.getByTestId("palette-item-ai-translate")).toBeTruthy();
+      expect(screen.queryByTestId("palette-item-ai-summarize")).toBeNull();
+    } finally {
+      await act(() => i18n.changeLanguage("en"));
+    }
+  });
+
+  it("updates the node card summary and undoes the inspector edit", async () => {
+    renderAt("/workflows/demo");
+    const card = await screen.findByTestId("node-card-ask", {}, { timeout: 5000 });
+    act(() => {
+      useUiStore.setState({ mode: "advanced" });
+      useGraphStore.getState().select({ nodes: ["ask"], edges: [] });
+    });
+    const field = await screen.findByTestId("inspector-field-prompt");
+    fireEvent.change(within(field).getByRole("textbox"), {
+      target: { value: "Make a short outline" },
+    });
+    expect(card.textContent).toContain("Make a short outline");
+    fireEvent.click(screen.getByTestId("topbar-undo"));
+    expect(card.textContent).not.toContain("Make a short outline");
+  });
+
+  it("loads and saves a provider model through the inspector", async () => {
+    renderAt("/workflows/demo");
+    server.use(
+      http.get("/api/studio/providers", () =>
+        HttpResponse.json([{ id: "fake", displayName: "Fake", billing: "free", enabled: true }]),
+      ),
+      http.get("/api/studio/providers/fake/models", () =>
+        HttpResponse.json([{ id: "echo", name: "Echo", caps: { text: true } }]),
+      ),
+    );
+    await screen.findByTestId("node-card-ask", {}, { timeout: 5000 });
+    act(() => useGraphStore.getState().select({ nodes: ["ask"], edges: [] }));
+    fireEvent.click(await screen.findByTestId("inspector-model"));
+    fireEvent.click(await screen.findByRole("button", { name: /Echo/ }));
+    expect(
+      useGraphStore.getState().doc?.nodes.find((node) => node.id === "ask")?.provider?.ref,
+    ).toBe("fake:echo");
+    fireEvent.click(screen.getByTestId("topbar-undo"));
+    expect(
+      useGraphStore.getState().doc?.nodes.find((node) => node.id === "ask")?.provider?.ref,
+    ).not.toBe("fake:echo");
+  });
+
+  it("adds a workflow input and can undo it", async () => {
+    renderAt("/workflows/demo");
+    await screen.findByTestId("node-card-ask", {}, { timeout: 5000 });
+    const panel = within(screen.getByTestId("inspector"));
+    fireEvent.click(panel.getByRole("button", { name: "Add" }));
+    expect(useGraphStore.getState().doc?.inputs.map((input) => input.key)).toEqual([
+      "topic",
+      "input_1",
+    ]);
+    fireEvent.click(screen.getByTestId("topbar-undo"));
+    expect(useGraphStore.getState().doc?.inputs.map((input) => input.key)).toEqual(["topic"]);
+  });
+
   it("creates a workflow from the list and shows errors for an unknown one", async () => {
     const router = renderAt("/workflows");
     fireEvent.click(await screen.findByTestId("workflows-new"));

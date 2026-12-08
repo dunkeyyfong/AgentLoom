@@ -13,7 +13,7 @@ Rules:
 
 ## In progress
 
-_(nothing)_
+- 2026-12-08 · codex · M1-11 draft on `agent/studio-inspector-forms`: generated inspector widgets, palette search, provider model picker, keyboard connections, workflow settings, and undo coverage. Awaiting M1-10 macOS CI and M1-11 verification. · `apps/web/src/components/editor/inspector`
 
 ## Blocked
 

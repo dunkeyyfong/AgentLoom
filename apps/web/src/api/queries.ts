@@ -1,8 +1,14 @@
-import type { NodeDefinitionMeta, Workflow } from "@agentloom/schema";
+import type { ModelInfo, NodeDefinitionMeta, Workflow } from "@agentloom/schema";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./client.js";
 import { keys } from "./keys.js";
-import type { Page, StudioSettings, WorkflowDetail, WorkflowSummary } from "./types.js";
+import type {
+  Page,
+  StudioProvider,
+  StudioSettings,
+  WorkflowDetail,
+  WorkflowSummary,
+} from "./types.js";
 
 const MINUTE = 60_000;
 
@@ -60,4 +66,34 @@ export function useSettings() {
     queryKey: keys.settings(),
     queryFn: ({ signal }) => api<StudioSettings>("/settings", { signal }),
   });
+}
+
+export function useCredentials() {
+  return useQuery({
+    queryKey: keys.credentials(),
+    queryFn: ({ signal }) => api<{ name: string }[]>("/credentials", { signal }),
+  });
+}
+
+export function useProviders(enabled: boolean) {
+  return useQuery({
+    enabled,
+    queryKey: keys.providers(),
+    queryFn: ({ signal }) => api<StudioProvider[]>("/providers", { signal }),
+  });
+}
+
+export function useModels(providerId: string) {
+  const queryClient = useQueryClient();
+  const queryKey = keys.models(providerId);
+  const endpoint = `/providers/${encodeURIComponent(providerId)}/models`;
+  const query = useQuery({
+    queryKey,
+    queryFn: ({ signal }) => api<ModelInfo[]>(endpoint, { signal }),
+  });
+  const refresh = useMutation({
+    mutationFn: () => api<ModelInfo[]>(`${endpoint}?refresh=1`),
+    onSuccess: (models) => queryClient.setQueryData(queryKey, models),
+  });
+  return { query, refresh };
 }

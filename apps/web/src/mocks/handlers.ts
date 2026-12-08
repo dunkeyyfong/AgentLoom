@@ -102,6 +102,8 @@ export function createMockHandlers(opts: { now?: () => number } = {}) {
       return HttpResponse.json(settings);
     }),
     http.get(`${BASE}/providers`, () => HttpResponse.json([])),
+    http.get(`${BASE}/providers/:id/models`, () => HttpResponse.json([])),
+    http.get(`${BASE}/credentials`, () => HttpResponse.json([])),
     http.get(`${BASE}/auth`, () =>
       HttpResponse.json({ required: false, configured: false, signedIn: true }),
     ),
