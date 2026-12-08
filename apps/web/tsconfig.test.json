@@ -12,6 +12,6 @@
     "jsx": "react-jsx",
     "resolveJsonModule": true
   },
-  "include": ["tests", "vite.config.ts", "vitest.config.ts"],
+  "include": ["tests", "e2e", "playwright.config.ts", "vite.config.ts", "vitest.config.ts"],
   "references": [{ "path": "./tsconfig.json" }]
 }
