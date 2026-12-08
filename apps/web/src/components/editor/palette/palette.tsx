@@ -1,6 +1,6 @@
 import type { NodeDefinitionMeta } from "@agentloom/schema";
 import { ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMetaIndex } from "../../../api/use-meta-index.js";
 import { cn } from "../../../lib/cn.js";
@@ -70,19 +70,97 @@ function PaletteItem({ meta }: { meta: NodeDefinitionMeta }) {
   );
 }
 
-/** The node palette (§7): groups by job, Simple-mode filtering, click or drag to add. Search: M1-11. */
+function normalize(text: string): string {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/đ/g, "d");
+}
+
+function score(text: string, query: string): number {
+  const index = text.indexOf(query);
+  if (index >= 0) return index;
+  let end = -1;
+  for (const char of query) {
+    end = text.indexOf(char, end + 1);
+    if (end < 0) return Infinity;
+  }
+  return 100 + end;
+}
+
+function searchMetas(
+  metas: NodeDefinitionMeta[],
+  query: string,
+  language: string,
+  advanced: boolean,
+) {
+  return metas
+    .map((meta) => {
+      const texts = [meta.title, meta.description].flatMap((label) =>
+        [language, "en"].map((locale) => resolveText(label, locale) ?? ""),
+      );
+      if (advanced) texts.push(typeRefOf(meta));
+      return { meta, rank: Math.min(...texts.map((text) => score(normalize(text), query))) };
+    })
+    .filter(({ rank }) => Number.isFinite(rank))
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, 30);
+}
+
+/** The node palette (§7): groups by job, Simple-mode filtering, click or drag to add. */
 export function Palette() {
-  const { t } = useTranslation("editor");
+  const { t, i18n } = useTranslation("editor");
   const metas = useMetaIndex();
   const mode = useUiStore((s) => s.mode);
   const collapsed = useUiStore((s) => s.paletteCollapsed);
   const closed = useUiStore((s) => s.closedGroups);
   const recent = useUiStore((s) => s.recent);
+  const [query, setQuery] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+  const focusAfterExpand = useRef(false);
+  useEffect(() => {
+    const focusSearch = (event: KeyboardEvent) => {
+      if (
+        event.key !== "/" ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.defaultPrevented
+      )
+        return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest("input, textarea, select"))
+      )
+        return;
+      event.preventDefault();
+      if (collapsed) {
+        focusAfterExpand.current = true;
+        useUiStore.getState().setPaletteCollapsed(false);
+      } else search.current?.focus();
+    };
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, [collapsed]);
+  useEffect(() => {
+    if (!collapsed && focusAfterExpand.current) {
+      focusAfterExpand.current = false;
+      search.current?.focus();
+    }
+  }, [collapsed]);
   const groups = useMemo(() => groupMetas(metas.latest, mode), [metas, mode]);
   const recentMetas = recent
     .map((r) => metas.get(r))
     .filter((m): m is NodeDefinitionMeta => m !== undefined && visibleIn(mode, m));
   const all = recentMetas.length > 0 ? [{ key: "recent", items: recentMetas }, ...groups] : groups;
+
+  const term = normalize(query.trim());
+  const results = term
+    ? searchMetas(
+        groups.flatMap((g) => g.items),
+        term,
+        i18n.language,
+        mode === "advanced",
+      )
+    : [];
 
   if (collapsed) {
     return (
@@ -118,33 +196,60 @@ export function Palette() {
           </Button>
         </Tooltip>
       </div>
+      <input
+        ref={search}
+        type="search"
+        aria-label={t("palette.search")}
+        placeholder={t("palette.search")}
+        data-testid="palette-search"
+        className="mx-3 mt-2 rounded-input border border-border bg-bg-elevated px-2 py-1"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
       <p className="px-3 pt-2 text-meta text-fg-subtle">{t("palette.addHint")}</p>
       <div className="flex-1 overflow-y-auto p-2">
-        {all.map((g) => {
-          const open = !closed.includes(g.key);
-          return (
-            <section key={g.key} className="mb-1">
-              <button
-                type="button"
-                aria-expanded={open}
-                onClick={() => useUiStore.getState().toggleGroup(g.key)}
-                className="flex w-full items-center gap-1 px-1 py-1 text-meta font-semibold tracking-wide text-fg-muted uppercase"
-              >
-                {open ? (
-                  <ChevronDown className="size-3.5" />
-                ) : (
-                  <ChevronRight className="size-3.5" />
-                )}
-                {t(`palette.group.${g.key}`)}
-              </button>
-              <div className={cn(!open && "hidden")}>
-                {g.items.map((m) => (
-                  <PaletteItem key={`${g.key}-${typeRefOf(m)}`} meta={m} />
-                ))}
-              </div>
-            </section>
-          );
-        })}
+        {term && results.map(({ meta }) => <PaletteItem key={typeRefOf(meta)} meta={meta} />)}
+        {term && results.length === 0 && (
+          <div className="px-2 text-fg-muted">
+            <p role="status">{t("palette.noResults")}</p>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setQuery("");
+                search.current?.focus();
+              }}
+            >
+              {t("palette.clearSearch")}
+            </Button>
+          </div>
+        )}
+        {!term &&
+          all.map((g) => {
+            const open = !closed.includes(g.key);
+            return (
+              <section key={g.key} className="mb-1">
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => useUiStore.getState().toggleGroup(g.key)}
+                  className="flex w-full items-center gap-1 px-1 py-1 text-meta font-semibold tracking-wide text-fg-muted uppercase"
+                >
+                  {open ? (
+                    <ChevronDown className="size-3.5" />
+                  ) : (
+                    <ChevronRight className="size-3.5" />
+                  )}
+                  {t(`palette.group.${g.key}`)}
+                </button>
+                <div className={cn(!open && "hidden")}>
+                  {g.items.map((m) => (
+                    <PaletteItem key={`${g.key}-${typeRefOf(m)}`} meta={m} />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
       </div>
     </aside>
   );

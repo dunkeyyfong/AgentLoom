@@ -26,6 +26,7 @@ import { type NodeRunState, useRunStore } from "../../../stores/run-store.js";
 import { useUiStore } from "../../../stores/ui-store.js";
 import { NodeIcon } from "../../common/node-icon.js";
 import { Tooltip } from "../../ui/tooltip.js";
+import { NodeModelPicker } from "../inspector/model-picker.js";
 
 const STATE_BAR: Record<NodeRunState, string> = {
   idle: "",
@@ -167,6 +168,7 @@ export const NodeCard = memo(function NodeCard({ id, selected }: NodeProps) {
   const errorCode = useRunStore((s) => s.errors[id]);
   const advanced = useUiStore((s) => s.mode === "advanced");
   const drag = useDragFrom(metas.get);
+  const defaultRef = useGraphStore((s) => s.doc?.defaults?.model);
   if (!node) return null;
   const meta = metas.get(node.type);
   const title = node.label ?? resolveText(meta?.title, i18n.language) ?? t("node.unknownType");
@@ -174,7 +176,6 @@ export const NodeCard = memo(function NodeCard({ id, selected }: NodeProps) {
   const outputs = Object.entries(meta?.outputs ?? {});
   const linked = new Set(connected.split("|"));
   const isAi = meta?.category === "ai" || node.provider !== undefined;
-  const ref = node.provider?.ref ?? "default";
   const stateLabel = t(`common:state.${state}`);
   const showOrder = order !== undefined && !node.disabled;
   return (
@@ -258,11 +259,13 @@ export const NodeCard = memo(function NodeCard({ id, selected }: NodeProps) {
       {isAi && (
         <div className="flex items-center gap-1.5 border-t border-border px-3 py-1.5 text-meta text-fg-muted">
           <Sparkles className="size-3.5 text-accent" aria-hidden />
-          <span className="truncate">
-            {ref === "default"
-              ? t("node.defaultModel")
-              : `${ref.split(":").slice(1).join(":")} · ${ref.split(":")[0]}`}
-          </span>
+          <NodeModelPicker
+            node={node}
+            meta={meta}
+            advanced={advanced}
+            inCard
+            defaultRef={defaultRef}
+          />
         </div>
       )}
       {state === "skipped" && (

@@ -45,6 +45,7 @@ _(nothing)_
 
 ## Done
 
+- 2026-12-08 · codex · M1-11 Studio inspector forms, model selection, workflow settings, palette search, and keyboard connections. CI 48099544598 passed all five jobs, including Chromium workflow editing on Ubuntu. · `apps/web/src/components/editor/inspector`
 - 2026-12-08 · codex · M1-10 follow-up: wait for the current draft before opening the Studio editor, with a regression test for an earlier draft still in the graph store. · `apps/web/tests/app/studio-mock.test.tsx`
 
 - 2026-11-28 · planning · Master plan written (Vietnamese Claude Doc) and condensed into `docs/PLAN.md`, specs, ADRs, agent instruction files

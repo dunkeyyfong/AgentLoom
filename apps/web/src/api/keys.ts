@@ -8,6 +8,7 @@ export const keys = {
   run: (runId: string) => ["run", runId] as const,
   runNode: (runId: string, nodeId: string) => ["runNode", runId, nodeId] as const,
   providers: () => ["providers"] as const,
+  credentials: () => ["credentials"] as const,
   models: (providerId: string) => ["models", providerId] as const,
   settings: () => ["settings"] as const,
 };

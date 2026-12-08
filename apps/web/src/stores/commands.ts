@@ -11,7 +11,8 @@ export type CommandType =
   | "disconnect"
   | "replaceEdge"
   | "toggleDisabled"
-  | "updateWorkflowMeta";
+  | "updateWorkflowMeta"
+  | "updateNodeSettings";
 
 /**
  * One undoable document change (§8.10). `apply` edits an immer draft; the store records the
@@ -144,6 +145,35 @@ export function updateWorkflowMeta(patch: { name?: string; description?: string 
         if (patch.description) doc.description = patch.description;
         else delete doc.description;
       }
+    },
+  };
+}
+
+export function updateNodeSettings(
+  nodeId: string,
+  patch: Pick<
+    Partial<NodeInstance>,
+    "provider" | "retry" | "timeoutMs" | "cache" | "disabled" | "pinnedOutput"
+  >,
+): Command {
+  return {
+    type: "updateNodeSettings",
+    label: { key: "command.updateNodeSettings" },
+    apply(doc) {
+      const node = doc.nodes.find((candidate) => candidate.id === nodeId);
+      if (node) Object.assign(node, patch);
+    },
+  };
+}
+
+export function updateWorkflowSettings(
+  patch: Pick<Partial<Workflow>, "inputs" | "outputs" | "vars" | "defaults" | "meta">,
+): Command {
+  return {
+    type: "updateWorkflowMeta",
+    label: { key: "command.updateWorkflowMeta" },
+    apply(doc) {
+      Object.assign(doc, patch);
     },
   };
 }

@@ -7,12 +7,18 @@ import { keys } from "../../src/api/keys.js";
 import { App, createQueryClient, routes } from "../../src/app.js";
 import { demoWorkflow } from "../../src/mocks/fixtures/demo-workflow.js";
 import { createMockHandlers } from "../../src/mocks/handlers.js";
+import { updateNodeSettings } from "../../src/stores/commands.js";
 import { useGraphStore } from "../../src/stores/graph-store.js";
 import { useUiStore } from "../../src/stores/ui-store.js";
 
 let mock = createMockHandlers();
 const server = setupServer();
-beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+beforeAll(async () => {
+  // Vite transforms the lazy route on first import. Keep that startup work outside
+  // the DOM assertions, which exercise routing with the real lazy route registered.
+  await import("../../src/routes/editor-route.js");
+  server.listen({ onUnhandledFrame: "error" });
+}, 30_000);
 afterEach(() => {
   server.resetHandlers();
   useUiStore.setState({ mode: "simple", recent: [], closedGroups: [], paletteCollapsed: false });
@@ -105,6 +111,100 @@ describe("Studio against the mock API (§21.4)", () => {
     act(() => useGraphStore.getState().select({ nodes: ["ask"], edges: [] }));
     fireEvent.keyDown(window, { key: "ArrowRight", shiftKey: true });
     expect(useGraphStore.getState().doc?.nodes[1]?.position).toEqual({ x: 400, y: 0 });
+  });
+
+  it("searches Vietnamese block titles without accents", async () => {
+    renderAt("/workflows/demo");
+    await screen.findByTestId("node-card-save", {}, { timeout: 5000 });
+    const { i18n } = await import("../../src/i18n/index.js");
+    await act(() => i18n.changeLanguage("vi"));
+    try {
+      fireEvent.keyDown(window, { key: "/" });
+      const search = screen.getByTestId("palette-search");
+      expect(document.activeElement).toBe(search);
+      fireEvent.change(search, { target: { value: "dich" } });
+      expect(screen.getByTestId("palette-item-ai-translate")).toBeTruthy();
+      expect(screen.queryByTestId("palette-item-ai-summarize")).toBeNull();
+    } finally {
+      await act(() => i18n.changeLanguage("en"));
+    }
+  });
+
+  it("updates the node card summary and undoes the inspector edit", async () => {
+    renderAt("/workflows/demo");
+    const card = await screen.findByTestId("node-card-ask", {}, { timeout: 5000 });
+    act(() => {
+      useUiStore.setState({ mode: "advanced" });
+      useGraphStore.getState().select({ nodes: ["ask"], edges: [] });
+    });
+    const field = await screen.findByTestId("inspector-field-prompt");
+    fireEvent.change(within(field).getByRole("textbox"), {
+      target: { value: "Make a short outline" },
+    });
+    expect(card.textContent).toContain("Make a short outline");
+    fireEvent.click(screen.getByTestId("topbar-undo"));
+    expect(card.textContent).not.toContain("Make a short outline");
+  });
+
+  it("selects a provider model from the card and reflects it in the inspector", async () => {
+    renderAt("/workflows/demo");
+    server.use(
+      http.get("/api/studio/providers", () =>
+        HttpResponse.json([{ id: "fake", displayName: "Fake", billing: "free", enabled: true }]),
+      ),
+      http.get("/api/studio/providers/fake/models", () =>
+        HttpResponse.json([{ id: "echo", name: "Echo", caps: { text: true } }]),
+      ),
+    );
+    await screen.findByTestId("node-card-ask", {}, { timeout: 5000 });
+    act(() => useGraphStore.getState().select({ nodes: ["ask"], edges: [] }));
+    fireEvent.click(await screen.findByTestId("node-model-ask"));
+    // The model list starts after the provider request finishes.
+    const echo = await screen.findByRole("button", { name: /Echo/ }, { timeout: 10_000 });
+    fireEvent.click(echo);
+    expect(
+      useGraphStore.getState().doc?.nodes.find((node) => node.id === "ask")?.provider?.ref,
+    ).toBe("fake:echo");
+    expect(screen.getByTestId("inspector-model").textContent).toBe("fake:echo");
+    fireEvent.click(screen.getByTestId("topbar-undo"));
+    expect(
+      useGraphStore.getState().doc?.nodes.find((node) => node.id === "ask")?.provider?.ref,
+    ).not.toBe("fake:echo");
+  });
+
+  it("reorders fallback models by dragging and can undo it", async () => {
+    renderAt("/workflows/demo");
+    await screen.findByTestId("node-card-ask", {}, { timeout: 5000 });
+    const before = ["fake:first", "fake:second"] as const;
+    act(() => {
+      const graph = useGraphStore.getState();
+      graph.run(updateNodeSettings("ask", { provider: { ref: "default", fallback: [...before] } }));
+      graph.select({ nodes: ["ask"], edges: [] });
+      useUiStore.setState({ mode: "advanced" });
+    });
+    fireEvent.click(screen.getByText("Behaviour"));
+    const first = screen.getByRole("button", { name: "Drag to reorder fake:first" });
+    const second = screen.getByRole("button", { name: "Drag to reorder fake:second" });
+    fireEvent.dragStart(first, { dataTransfer: { setData() {} } });
+    fireEvent.drop(second);
+    const fallback = () =>
+      useGraphStore.getState().doc?.nodes.find((node) => node.id === "ask")?.provider?.fallback;
+    expect(fallback()).toEqual(["fake:second", "fake:first"]);
+    fireEvent.click(screen.getByTestId("topbar-undo"));
+    expect(fallback()).toEqual(before);
+  });
+
+  it("adds a workflow input and can undo it", async () => {
+    renderAt("/workflows/demo");
+    await screen.findByTestId("node-card-ask", {}, { timeout: 5000 });
+    const panel = within(screen.getByTestId("inspector"));
+    fireEvent.click(panel.getByRole("button", { name: "Add" }));
+    expect(useGraphStore.getState().doc?.inputs.map((input) => input.key)).toEqual([
+      "topic",
+      "input_1",
+    ]);
+    fireEvent.click(screen.getByTestId("topbar-undo"));
+    expect(useGraphStore.getState().doc?.inputs.map((input) => input.key)).toEqual(["topic"]);
   });
 
   it("creates a workflow from the list and shows errors for an unknown one", async () => {

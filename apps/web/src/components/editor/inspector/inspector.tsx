@@ -3,13 +3,25 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useMetaIndex } from "../../../api/use-meta-index.js";
 import { resolveText } from "../../../lib/i18n-text.js";
-import { disconnect, removeNodes } from "../../../stores/commands.js";
+import {
+  disconnect,
+  removeNodes,
+  renameNode,
+  updateNodeSettings,
+} from "../../../stores/commands.js";
 import { useGraphStore } from "../../../stores/graph-store.js";
 import { useUiStore } from "../../../stores/ui-store.js";
 import { NodeIcon } from "../../common/node-icon.js";
 import { Button } from "../../ui/button.js";
 
-/** Right panel (§10). M1-10: what is selected; the generated forms arrive with M1-11. */
+import { Connections } from "./connections.js";
+import { NodeModelPicker } from "./model-picker.js";
+import { NodeBehaviour } from "./node-behaviour.js";
+import { fieldClass, JsonInput } from "./schema-form/field.js";
+import { SchemaForm } from "./schema-form/schema-form.js";
+import { WorkflowPanel } from "./workflow-panel.js";
+
+/** Settings for the selected step, connection, or workflow (§10). */
 export function Inspector() {
   const { t, i18n } = useTranslation("editor");
   const metas = useMetaIndex();
@@ -39,6 +51,16 @@ export function Inspector() {
             <NodeIcon name={meta?.icon} className="size-5" />
           </span>
           <div className="min-w-0">
+            <input
+              aria-label={t("form.stepName")}
+              className={fieldClass}
+              key={`${node.id}-${node.label ?? ""}`}
+              defaultValue={node.label ?? ""}
+              placeholder={resolveText(meta?.title, i18n.language) ?? node.type}
+              onBlur={(event) =>
+                useGraphStore.getState().run(renameNode(node.id, event.target.value))
+              }
+            />
             <h3 className="truncate text-panel font-semibold">{titleOf(node.id)}</h3>
             <p className="text-meta text-fg-muted">
               {resolveText(meta?.description, i18n.language)}
@@ -50,7 +72,62 @@ export function Inspector() {
             )}
           </div>
         </div>
-        <p className="rounded-card bg-bg-subtle p-3 text-fg-muted">{t("inspector.formsSoon")}</p>
+        {meta && (
+          <SchemaForm
+            key={`schema-${node.id}`}
+            meta={meta}
+            node={node}
+            doc={doc}
+            advanced={advanced}
+            titleOf={titleOf}
+          />
+        )}
+        <NodeModelPicker
+          key={`model-${node.id}`}
+          node={node}
+          meta={meta}
+          advanced={advanced}
+          defaultRef={doc.defaults?.model}
+        />
+        {meta && advanced && <NodeBehaviour node={node} meta={meta} defaults={doc.defaults} />}
+        {node.pinnedOutput !== undefined && (
+          <section className="grid gap-2 rounded-input border border-border p-2">
+            <p>{t("form.pinHint")}</p>
+            {advanced && (
+              <JsonInput
+                key={`pin-${node.id}`}
+                id="inspector-pinned-output"
+                value={node.pinnedOutput}
+                onChange={(value) => {
+                  if (value && typeof value === "object" && !Array.isArray(value))
+                    useGraphStore
+                      .getState()
+                      .run(updateNodeSettings(node.id, { pinnedOutput: value }));
+                }}
+              />
+            )}
+            <Button
+              size="sm"
+              onClick={() =>
+                useGraphStore
+                  .getState()
+                  .run(updateNodeSettings(node.id, { pinnedOutput: undefined }))
+              }
+            >
+              {t("form.unpin")}
+            </Button>
+          </section>
+        )}
+        {meta && (
+          <Connections
+            key={`connections-${node.id}`}
+            node={node}
+            doc={doc}
+            meta={meta}
+            lookup={metas.get}
+            titleOf={titleOf}
+          />
+        )}
         <Button
           variant="dangerOutline"
           size="sm"
@@ -83,15 +160,7 @@ export function Inspector() {
       </>
     );
   } else {
-    body = (
-      <>
-        <h3 className="text-panel font-semibold">{doc.name}</h3>
-        {doc.description && <p className="text-fg-muted">{doc.description}</p>}
-        <p className="text-meta text-fg-subtle">
-          {t("inspector.stepCount", { count: doc.nodes.length })}
-        </p>
-      </>
-    );
+    body = <WorkflowPanel key={doc.id} doc={doc} advanced={advanced} />;
   }
   return (
     <aside
