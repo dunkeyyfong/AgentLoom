@@ -7,6 +7,7 @@ import { keys } from "../../src/api/keys.js";
 import { App, createQueryClient, routes } from "../../src/app.js";
 import { demoWorkflow } from "../../src/mocks/fixtures/demo-workflow.js";
 import { createMockHandlers } from "../../src/mocks/handlers.js";
+import { updateNodeSettings } from "../../src/stores/commands.js";
 import { useGraphStore } from "../../src/stores/graph-store.js";
 import { useUiStore } from "../../src/stores/ui-store.js";
 
@@ -169,6 +170,28 @@ describe("Studio against the mock API (§21.4)", () => {
     expect(
       useGraphStore.getState().doc?.nodes.find((node) => node.id === "ask")?.provider?.ref,
     ).not.toBe("fake:echo");
+  });
+
+  it("reorders fallback models by dragging and can undo it", async () => {
+    renderAt("/workflows/demo");
+    await screen.findByTestId("node-card-ask", {}, { timeout: 5000 });
+    const before = ["fake:first", "fake:second"] as const;
+    act(() => {
+      const graph = useGraphStore.getState();
+      graph.run(updateNodeSettings("ask", { provider: { ref: "default", fallback: [...before] } }));
+      graph.select({ nodes: ["ask"], edges: [] });
+      useUiStore.setState({ mode: "advanced" });
+    });
+    fireEvent.click(screen.getByText("Behaviour"));
+    const first = screen.getByRole("button", { name: "Drag to reorder fake:first" });
+    const second = screen.getByRole("button", { name: "Drag to reorder fake:second" });
+    fireEvent.dragStart(first, { dataTransfer: { setData() {} } });
+    fireEvent.drop(second);
+    const fallback = () =>
+      useGraphStore.getState().doc?.nodes.find((node) => node.id === "ask")?.provider?.fallback;
+    expect(fallback()).toEqual(["fake:second", "fake:first"]);
+    fireEvent.click(screen.getByTestId("topbar-undo"));
+    expect(fallback()).toEqual(before);
   });
 
   it("adds a workflow input and can undo it", async () => {

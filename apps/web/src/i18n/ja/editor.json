@@ -122,8 +122,6 @@
     "remove": "削除",
     "addTag": "タグを入力して Enter",
     "add": "追加",
-    "previous": "前へ",
-    "next": "次へ",
     "slider": "{{label}}を調整",
     "advancedOnly": "詳細モードで編集できます",
     "reset": "{{label}}をリセット",
@@ -202,7 +200,8 @@
       "network": "ネットワークエラー",
       "quota": "利用上限",
       "invalid_output": "結果の形式が無効"
-    }
+    },
+    "reorderFallback": "ドラッグして {{model}} の順序を変更"
   },
   "connections": {
     "title": "接続",

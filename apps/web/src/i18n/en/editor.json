@@ -127,8 +127,6 @@
     "remove": "Remove",
     "addTag": "Type a tag and press Enter",
     "add": "Add",
-    "previous": "Previous",
-    "next": "Next",
     "slider": "Adjust {{label}}",
     "advancedOnly": "Open Advanced mode to edit this setting",
     "reset": "Reset {{label}}",
@@ -207,7 +205,8 @@
       "network": "Network error",
       "quota": "Quota exhausted",
       "invalid_output": "Invalid result format"
-    }
+    },
+    "reorderFallback": "Drag to reorder {{model}}"
   },
   "connections": {
     "title": "Connections",

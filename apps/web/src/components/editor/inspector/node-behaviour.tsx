@@ -5,6 +5,8 @@ import {
   RetryPolicy,
   type Workflow,
 } from "@agentloom/schema";
+import { GripVertical } from "lucide-react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { updateNodeSettings } from "../../../stores/commands.js";
 import { useGraphStore } from "../../../stores/graph-store.js";
@@ -30,8 +32,17 @@ export function NodeBehaviour({
     if (result.success) set({ retry: result.data });
   };
   const fallback = node.provider?.fallback ?? [];
+  const dragging = useRef<number | undefined>(undefined);
   const setFallback = (next: typeof fallback) =>
     set({ provider: { ref: node.provider?.ref ?? "default", fallback: next } });
+  const moveFallback = (from: number, to: number) => {
+    if (from === to) return;
+    const next = fallback.slice();
+    const [model] = next.splice(from, 1);
+    if (!model) return;
+    next.splice(to, 0, model);
+    setFallback(next);
+  };
   const cacheLocked = meta.sideEffects || !meta.cacheable;
   return (
     <details className="rounded-input border border-border p-2">
@@ -152,6 +163,32 @@ export function NodeBehaviour({
                 key={`${ref}-${fallback.slice(0, index).filter((previous) => previous === ref).length}`}
                 className="flex flex-wrap items-center gap-1"
               >
+                <Button
+                  type="button"
+                  draggable
+                  size="iconSm"
+                  variant="ghost"
+                  aria-label={t("behaviour.reorderFallback", { model: ref })}
+                  onDragStart={(event) => {
+                    dragging.current = index;
+                    event.dataTransfer.setData("application/x-agentloom-fallback", String(index));
+                    event.dataTransfer.effectAllowed = "move";
+                  }}
+                  onDragEnd={() => {
+                    dragging.current = undefined;
+                  }}
+                  onDragOver={(event) => {
+                    if (dragging.current !== undefined) event.preventDefault();
+                  }}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    const from = dragging.current;
+                    dragging.current = undefined;
+                    if (from !== undefined) moveFallback(from, index);
+                  }}
+                >
+                  <GripVertical aria-hidden />
+                </Button>
                 <ModelPicker
                   value={ref}
                   advanced
@@ -165,11 +202,7 @@ export function NodeBehaviour({
                   size="sm"
                   variant="ghost"
                   disabled={!index}
-                  onClick={() => {
-                    const updated = fallback.slice();
-                    updated.splice(index - 1, 2, ref, fallback[index - 1] ?? ref);
-                    setFallback(updated);
-                  }}
+                  onClick={() => moveFallback(index, index - 1)}
                 >
                   {t("form.moveUp")}
                 </Button>

@@ -122,8 +122,6 @@
     "remove": "Xoá",
     "addTag": "Nhập thẻ rồi nhấn Enter",
     "add": "Thêm",
-    "previous": "Trước",
-    "next": "Sau",
     "slider": "Điều chỉnh {{label}}",
     "advancedOnly": "Mở chế độ Nâng cao để sửa",
     "reset": "Đặt lại {{label}}",
@@ -202,7 +200,8 @@
       "network": "Lỗi mạng",
       "quota": "Hết hạn mức",
       "invalid_output": "Kết quả sai định dạng"
-    }
+    },
+    "reorderFallback": "Kéo để đổi vị trí {{model}}"
   },
   "connections": {
     "title": "Kết nối",

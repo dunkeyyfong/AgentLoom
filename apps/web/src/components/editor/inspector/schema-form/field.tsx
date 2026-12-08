@@ -1,5 +1,6 @@
 import { JsonValue, type NodeDefinitionMeta } from "@agentloom/schema";
-import { type ReactNode, useId, useState } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCredentials } from "../../../../api/queries.js";
 import { humanize, resolveText } from "../../../../lib/i18n-text.js";
@@ -122,10 +123,17 @@ function ChildrenFields({ schema, value, onChange, ...props }: FieldProps) {
 function ArrayInput({ schema, value, onChange, ...props }: FieldProps) {
   const { t } = useTranslation("editor");
   const [tag, setTag] = useState("");
-  const [page, setPage] = useState(0);
+  const scroll = useRef<HTMLDivElement>(null);
   const items = Array.isArray(value) ? value : [];
   const rows = schema.items?.type !== "string";
-  const start = Math.min(page, Math.max(0, Math.ceil(items.length / 50) - 1)) * 50;
+  const virtual = items.length > 50;
+  const list = useVirtualizer({
+    count: items.length,
+    getScrollElement: () => scroll.current,
+    estimateSize: () => (rows ? 140 : 64),
+    overscan: 3,
+    enabled: virtual,
+  });
   const move = (from: number, to: number) => {
     const next = [...items];
     const [item] = next.splice(from, 1);
@@ -138,77 +146,74 @@ function ArrayInput({ schema, value, onChange, ...props }: FieldProps) {
       setTag("");
     }
   };
-  return (
-    <>
-      {items.slice(start, start + 50).map((item, offset) => {
-        const index = start + offset;
-        return (
-          <fieldset
-            key={index}
-            className="grid min-w-0 gap-2 rounded-input border border-border p-2"
-          >
-            <legend>{rows ? t("form.row", { number: index + 1 }) : String(item)}</legend>
-            {rows && schema.items && (
-              <ChildrenFields
-                {...props}
-                schema={schema.items}
-                value={item}
-                onChange={(next) =>
-                  onChange(items.map((existing, i) => (i === index ? (next ?? {}) : existing)))
-                }
-              />
-            )}
-            <div className="flex flex-wrap gap-1">
-              {rows && (
-                <>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={index === 0}
-                    onClick={() => move(index, index - 1)}
-                  >
-                    {t("form.moveUp")}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={index === items.length - 1}
-                    onClick={() => move(index, index + 1)}
-                  >
-                    {t("form.moveDown")}
-                  </Button>
-                </>
-              )}
+  const itemAt = (index: number) => {
+    const item = items[index];
+    if (item === undefined) return null;
+    return (
+      <fieldset key={index} className="grid min-w-0 gap-2 rounded-input border border-border p-2">
+        <legend>{rows ? t("form.row", { number: index + 1 }) : String(item)}</legend>
+        {rows && schema.items && (
+          <ChildrenFields
+            {...props}
+            schema={schema.items}
+            value={item}
+            onChange={(next) =>
+              onChange(items.map((existing, i) => (i === index ? (next ?? {}) : existing)))
+            }
+          />
+        )}
+        <div className="flex flex-wrap gap-1">
+          {rows && (
+            <>
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => onChange(items.filter((_, i) => i !== index))}
+                disabled={index === 0}
+                onClick={() => move(index, index - 1)}
               >
-                {t("form.remove")}
+                {t("form.moveUp")}
               </Button>
-            </div>
-          </fieldset>
-        );
-      })}
-      {items.length > 50 && (
-        <div className="flex gap-1">
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={index === items.length - 1}
+                onClick={() => move(index, index + 1)}
+              >
+                {t("form.moveDown")}
+              </Button>
+            </>
+          )}
           <Button
             size="sm"
             variant="ghost"
-            disabled={!start}
-            onClick={() => setPage(start / 50 - 1)}
+            onClick={() => onChange(items.filter((_, i) => i !== index))}
           >
-            {t("form.previous")}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={start + 50 >= items.length}
-            onClick={() => setPage(start / 50 + 1)}
-          >
-            {t("form.next")}
+            {t("form.remove")}
           </Button>
         </div>
+      </fieldset>
+    );
+  };
+  return (
+    <>
+      {virtual ? (
+        <div ref={scroll} className="max-h-96 overflow-auto">
+          <div className="relative" style={{ height: list.getTotalSize() }}>
+            {list.getVirtualItems().map(({ index, start, key }) => (
+              <div
+                key={key}
+                data-index={index}
+                ref={list.measureElement}
+                className="absolute inset-x-0 top-0 pb-1"
+                style={{ transform: `translateY(${start}px)` }}
+              >
+                {itemAt(index)}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        items.map((_, index) => itemAt(index))
       )}
       {!rows && (
         <input
@@ -230,7 +235,6 @@ function ArrayInput({ schema, value, onChange, ...props }: FieldProps) {
         onClick={() => {
           if (!rows) addTag();
           else if (schema.items) {
-            setPage(Math.floor(items.length / 50));
             onChange([...items, objectDefaults(schema.items)]);
           }
         }}
