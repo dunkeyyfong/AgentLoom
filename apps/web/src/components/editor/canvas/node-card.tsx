@@ -27,6 +27,7 @@ import { useUiStore } from "../../../stores/ui-store.js";
 import { NodeIcon } from "../../common/node-icon.js";
 import { Tooltip } from "../../ui/tooltip.js";
 import { NodeModelPicker } from "../inspector/model-picker.js";
+import { OUTPUT_DRAG_TYPE } from "../prompt/scope.js";
 
 const STATE_BAR: Record<NodeRunState, string> = {
   idle: "",
@@ -126,7 +127,19 @@ function PortRow({
           )}
         />
       </Tooltip>
-      <span className="flex items-center gap-1 truncate text-fg-muted">
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: keyboard users insert the same output through the prompt completion menu. */}
+      <span
+        className={cn(
+          "flex items-center gap-1 truncate text-fg-muted",
+          side === "out" && "nodrag cursor-grab",
+        )}
+        draggable={side === "out"}
+        onDragStart={(event) => {
+          if (side !== "out") return;
+          event.dataTransfer.setData(OUTPUT_DRAG_TYPE, `nodes.${nodeId}.output.${name}`);
+          event.dataTransfer.effectAllowed = "copy";
+        }}
+      >
         {missing && <span className="size-1.5 rounded-full bg-danger" aria-hidden />}
         {label}
         {side === "in" && !spec.required && (

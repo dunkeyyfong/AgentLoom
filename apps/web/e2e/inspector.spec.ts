@@ -20,6 +20,6 @@ test("advanced inspector edits a step and undoes the change", async ({ page }) =
   await prompt.fill("Write a short outline");
   await expect(card).toContainText("Write a short outline");
   await page.getByTestId("topbar-undo").click();
-  await expect(prompt).toHaveValue("");
+  await expect(prompt).toHaveText("");
   await expect(card).not.toContainText("Write a short outline");
 });

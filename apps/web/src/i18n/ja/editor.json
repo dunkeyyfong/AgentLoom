@@ -228,5 +228,31 @@
     "parallel": "並列",
     "milliseconds": "ミリ秒",
     "value": "値"
+  },
+  "prompt": {
+    "input": "入力: {{label}}",
+    "variable": "変数: {{label}}",
+    "item": "現在の項目",
+    "index": "項目番号",
+    "runId": "実行 ID",
+    "expression": "式",
+    "insertVariable": "+ 変数",
+    "raw": "ソースを表示",
+    "characterCount": "{{count}} 文字",
+    "suggest": "プロンプトの作成を支援",
+    "filter": {
+      "json": "JSON",
+      "trim": "空白を除去",
+      "upper": "大文字",
+      "lower": "小文字",
+      "truncate": "切り詰め",
+      "join": "結合",
+      "default": "既定値",
+      "length": "長さ",
+      "date": "日付形式",
+      "first": "最初",
+      "last": "最後",
+      "pick": "選択"
+    }
   }
 }

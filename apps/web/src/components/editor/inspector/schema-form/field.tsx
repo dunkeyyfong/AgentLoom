@@ -6,6 +6,8 @@ import { useCredentials } from "../../../../api/queries.js";
 import { humanize, resolveText } from "../../../../lib/i18n-text.js";
 import { Button } from "../../../ui/button.js";
 import { Segmented } from "../../../ui/segmented.js";
+import { PromptEditor } from "../../prompt/prompt-editor.js";
+import type { PromptScope } from "../../prompt/scope.js";
 import {
   asObject,
   discriminator,
@@ -21,6 +23,7 @@ export const fieldClass =
 interface FieldProps {
   schema: FieldSchema;
   name: string;
+  scope?: PromptScope;
   path: string;
   meta?: NodeDefinitionMeta;
   advanced: boolean;
@@ -288,7 +291,18 @@ export function SchemaField(props: FieldProps) {
   const step =
     schema.multipleOf ?? (schema.type === "integer" ? 1 : widget === "slider" ? 0.1 : "any");
   let control: ReactNode;
-  if (templateActive || ["text", "uri", "prompt", "textarea"].includes(widget)) {
+  if ((templateActive || widget === "prompt") && props.scope) {
+    control = (
+      <PromptEditor
+        value={text}
+        onChange={onChange}
+        scope={props.scope}
+        advanced={advanced}
+        label={label}
+        ai={meta?.category === "ai"}
+      />
+    );
+  } else if (templateActive || ["text", "uri", "prompt", "textarea"].includes(widget)) {
     const textProps = {
       ...attrs,
       className: fieldClass,

@@ -233,5 +233,31 @@
     "parallel": "Parallel",
     "milliseconds": "ms",
     "value": "Value"
+  },
+  "prompt": {
+    "input": "Input: {{label}}",
+    "variable": "Variable: {{label}}",
+    "item": "Current item",
+    "index": "Item index",
+    "runId": "Run ID",
+    "expression": "Expression",
+    "insertVariable": "+ Variable",
+    "raw": "Show source text",
+    "characterCount": "{{count}} characters",
+    "suggest": "Help me write this prompt",
+    "filter": {
+      "json": "JSON",
+      "trim": "trim whitespace",
+      "upper": "uppercase",
+      "lower": "lowercase",
+      "truncate": "truncate",
+      "join": "join",
+      "default": "default",
+      "length": "length",
+      "date": "format date",
+      "first": "first",
+      "last": "last",
+      "pick": "pick"
+    }
   }
 }

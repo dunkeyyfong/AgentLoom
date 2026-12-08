@@ -1,8 +1,10 @@
 import type { NodeDefinitionMeta, NodeInstance, Workflow } from "@agentloom/schema";
 import { useTranslation } from "react-i18next";
+import { useMetaIndex } from "../../../../api/use-meta-index.js";
 import { humanize, resolveText } from "../../../../lib/i18n-text.js";
 import { updateNodeConfig } from "../../../../stores/commands.js";
 import { useGraphStore } from "../../../../stores/graph-store.js";
+import { promptScope } from "../../prompt/scope.js";
 import { SchemaField } from "./field.js";
 import type { FieldSchema } from "./schema.js";
 
@@ -20,6 +22,8 @@ export function SchemaForm({
   titleOf(id: string): string;
 }) {
   const { t, i18n } = useTranslation("editor");
+  const metas = useMetaIndex();
+  const scope = promptScope(doc, node.id, metas.get, i18n.language);
   const schema = meta.configSchema as FieldSchema;
   const fields = schema.properties ?? {};
   const main = meta.configUi?.simple ?? schema.required?.slice(0, 4) ?? [];
@@ -54,6 +58,7 @@ export function SchemaForm({
           path={name}
           meta={meta}
           advanced={advanced}
+          scope={scope}
           value={node.config[name]}
           required={schema.required?.includes(name)}
           onChange={(value) => useGraphStore.getState().run(updateNodeConfig(node.id, name, value))}

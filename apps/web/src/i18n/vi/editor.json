@@ -228,5 +228,31 @@
     "parallel": "Song song",
     "milliseconds": "ms",
     "value": "Giá trị"
+  },
+  "prompt": {
+    "input": "Đầu vào: {{label}}",
+    "variable": "Biến: {{label}}",
+    "item": "Mục hiện tại",
+    "index": "Số thứ tự",
+    "runId": "Mã lần chạy",
+    "expression": "Biểu thức",
+    "insertVariable": "+ Biến",
+    "raw": "Xem dạng chữ",
+    "characterCount": "{{count}} ký tự",
+    "suggest": "Gợi ý cách viết",
+    "filter": {
+      "json": "JSON",
+      "trim": "bỏ khoảng trắng",
+      "upper": "viết hoa",
+      "lower": "viết thường",
+      "truncate": "cắt ngắn",
+      "join": "ghép",
+      "default": "mặc định",
+      "length": "độ dài",
+      "date": "định dạng ngày",
+      "first": "mục đầu",
+      "last": "mục cuối",
+      "pick": "chọn"
+    }
   }
 }

@@ -10,10 +10,13 @@ import {
 } from "@agentloom/schema";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useMetaIndex } from "../../../api/use-meta-index.js";
 import { resolveText } from "../../../lib/i18n-text.js";
 import { updateWorkflowMeta, updateWorkflowSettings } from "../../../stores/commands.js";
 import { useGraphStore } from "../../../stores/graph-store.js";
 import { Button } from "../../ui/button.js";
+import { PromptEditor } from "../prompt/prompt-editor.js";
+import { promptScope } from "../prompt/scope.js";
 import { ModelPicker } from "./model-picker.js";
 import { fieldClass, JsonInput } from "./schema-form/field.js";
 
@@ -105,6 +108,8 @@ export function WorkflowPanel({ doc, advanced }: { doc: Workflow; advanced: bool
     run(updateWorkflowSettings(patch));
   const inputs = doc.inputs;
   const outputs = doc.outputs ?? [];
+  const metas = useMetaIndex();
+  const scope = advanced ? promptScope(doc, undefined, metas.get, i18n.language) : undefined;
   const inputKeys = inputs.map((input) => input.key);
   const outputKeys = outputs.map((output) => output.key);
   const defaultModel = ModelRef.safeParse(doc.defaults?.model);
@@ -369,19 +374,17 @@ export function WorkflowPanel({ doc, advanced }: { doc: Workflow; advanced: bool
                       onChange={(type) => update({ type })}
                     />
                   </div>
-                  <label>
-                    {t("workflowForm.from")}
-                    <textarea
-                      className={fieldClass}
-                      key={output.from}
-                      defaultValue={output.from}
-                      onBlur={(event) => {
-                        const from = event.target.value.trim();
-                        if (from) update({ from });
-                        else event.target.value = output.from;
+                  {scope && (
+                    <PromptEditor
+                      value={output.from}
+                      advanced
+                      scope={scope}
+                      label={t("workflowForm.from")}
+                      onChange={(from) => {
+                        if (from.trim()) update({ from });
                       }}
                     />
-                  </label>
+                  )}
                   <Button
                     size="sm"
                     variant="ghost"
@@ -398,14 +401,15 @@ export function WorkflowPanel({ doc, advanced }: { doc: Workflow; advanced: bool
               </Button>
             ) : (
               <>
-                <label>
-                  {t("workflowForm.from")}
-                  <textarea
-                    className={fieldClass}
+                {scope && (
+                  <PromptEditor
                     value={newOutput}
-                    onChange={(event) => setNewOutput(event.target.value)}
+                    advanced
+                    scope={scope}
+                    label={t("workflowForm.from")}
+                    onChange={setNewOutput}
                   />
-                </label>
+                )}
                 <div className="flex gap-2">
                   <Button
                     size="sm"

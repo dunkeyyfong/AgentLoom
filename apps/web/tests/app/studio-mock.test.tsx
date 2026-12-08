@@ -1,3 +1,4 @@
+import { EditorView } from "@codemirror/view";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
@@ -138,9 +139,9 @@ describe("Studio against the mock API (§21.4)", () => {
       useGraphStore.getState().select({ nodes: ["ask"], edges: [] });
     });
     const field = await screen.findByTestId("inspector-field-prompt");
-    fireEvent.change(within(field).getByRole("textbox"), {
-      target: { value: "Make a short outline" },
-    });
+    const editor = EditorView.findFromDOM(within(field).getByRole("textbox"));
+    expect(editor).toBeTruthy();
+    act(() => editor?.dispatch({ changes: { from: 0, insert: "Make a short outline" } }));
     expect(card.textContent).toContain("Make a short outline");
     fireEvent.click(screen.getByTestId("topbar-undo"));
     expect(card.textContent).not.toContain("Make a short outline");
