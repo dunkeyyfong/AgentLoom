@@ -9,6 +9,8 @@ export interface StartRunRequest {
   trigger: "manual" | "cron" | "webhook" | "folder" | "mcp" | "cli" | "api" | "sdk";
   apiKeyId?: string;
   usePins?: boolean;
+  /** Stop after this top-level node in sequential plan order. */
+  stopAfter?: string;
   callbackUrl?: string;
   budgetUsd?: number;
 }

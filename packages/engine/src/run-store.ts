@@ -18,6 +18,7 @@ export interface RunRecord {
   inputs: Record<string, JsonValue>;
   /** Pinned outputs replace node runs (Studio runs, or `usePins` on the API). */
   usePins: boolean;
+  stopAfter?: string;
   outputs?: JsonValue;
   /** ms since the epoch */
   startedAt: number;
@@ -32,6 +33,7 @@ export interface NewRun {
   trigger: string;
   inputs: Record<string, JsonValue>;
   usePins: boolean;
+  stopAfter?: string;
   apiKeyId?: string;
 }
 

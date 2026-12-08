@@ -61,6 +61,50 @@ describe("rerunFrom (execution-engine §4)", () => {
     expect(events.filter((e) => e.type === "run.started")).toHaveLength(1);
   });
 
+  it("persists the selected stop step and leaves later steps pending", async () => {
+    h = harness();
+    const doc = chain("ai.upper@1");
+    h.save(doc);
+    const { runId } = await h.engine.start({
+      workflowId: doc.id,
+      inputs: {},
+      trigger: "manual",
+      stopAfter: "mid",
+    });
+    expect(await h.store.getRun(runId)).toMatchObject({ status: "queued", stopAfter: "mid" });
+    await h.engine.drain();
+    expect(h.calls).toEqual(["src", "mid"]);
+    expect(statuses(runId)).toEqual({ src: "succeeded", mid: "succeeded" });
+    expect(await h.store.getRun(runId)).toMatchObject({ status: "succeeded", stopAfter: "mid" });
+    expect((await h.store.getRun(runId))?.outputs).toBeUndefined();
+    await expect(
+      h.engine.start({
+        workflowId: doc.id,
+        inputs: {},
+        trigger: "manual",
+        stopAfter: "missing",
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("reuses upstream results without copying any node beyond the stop step", async () => {
+    h = harness();
+    const doc = chain("ai.upper@1");
+    h.save({ ...doc, nodes: doc.nodes.map((step) => ({ ...step, cache: false })) });
+    const full = await start(doc);
+    h.calls.length = 0;
+    const { runId } = await h.engine.rerunFrom(full, "src", { stopAfter: "src" });
+    await h.engine.drain();
+    expect(statuses(runId)).toEqual({ src: "succeeded" });
+    await expect(h.engine.rerunFrom(full, "mid", { stopAfter: "src" })).rejects.toMatchObject({
+      code: "INPUT_INVALID",
+    });
+    const partial = await h.engine.rerunFrom(full, "mid", { stopAfter: "mid" });
+    await h.engine.drain();
+    expect(statuses(partial.runId)).toEqual({ src: "cached", mid: "succeeded" });
+    expect(h.calls).toEqual(["src", "mid"]);
+  });
+
   it("replaces upstream outputs with overrides and keeps skipped branches skipped", async () => {
     h = harness();
     const doc = workflow({

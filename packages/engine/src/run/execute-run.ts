@@ -28,6 +28,7 @@ import type { SecretStore } from "../secret-store.js";
 import { createSecretsFacade, maskError } from "../secrets/secrets-facade.js";
 import type { WorkflowSource } from "../workflow-source.js";
 import { cacheKey, inputHash } from "./cache-key.js";
+import { cappedSteps } from "./capped-steps.js";
 import { gatherInputs, isLive, type RunState } from "./gather-inputs.js";
 import { isProviderError, resolveRetryPolicy, retryDelay, shouldRetry } from "./retry-policy.js";
 import { DEFAULT_NODE_TIMEOUT_MS, runNode } from "./run-node.js";
@@ -131,6 +132,10 @@ export async function executeRun(
     return finish("failed", { errorCode: "INTERNAL_ERROR" });
   }
 
+  if (run.stopAfter !== undefined && !plan.steps.some((step) => step.nodeId === run.stopAfter)) {
+    return finish("failed", { errorCode: "WORKFLOW_INVALID" });
+  }
+  const steps = cappedSteps(plan.steps, run.stopAfter);
   const wf = parsed.workflow;
   const nodes = new Map(wf.nodes.map((n) => [n.id, n]));
   const state: RunState = { outputs: new Map(), skipped: new Set() };
@@ -139,7 +144,7 @@ export async function executeRun(
     else state.outputs.set(nodeId, done.output);
   }
 
-  for (const step of plan.steps) {
+  for (const step of steps) {
     if (state.outputs.has(step.nodeId) || state.skipped.has(step.nodeId)) continue;
     if (signal.aborted || (await store.getRun(runId))?.status === "cancelled") {
       return finish("cancelled");
@@ -164,6 +169,7 @@ export async function executeRun(
     }
   }
 
+  if (run.stopAfter !== undefined) return finish("succeeded");
   const scope = scopeOf(deps, run, wf, state);
   const outputs: Record<string, JsonValue> = {};
   for (const out of wf.outputs ?? []) {

@@ -240,25 +240,25 @@ literal := STRING | NUMBER | true | false | null      // STRING: '…' or "…",
 
 ## 6. Database tables (Drizzle, SQLite + Postgres)
 
-| Table               | Columns                                                                                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `workflows`         | id, name, json, current_version, tags, created_at, updated_at                                                                                                      |
-| `workflow_versions` | workflow_id, version, json, note, published (bool), created_at                                                                                                     |
-| `runs`              | id, workflow_id, version, status, trigger, inputs_json, outputs_json, cost_usd, tokens_in, tokens_out, api_key_id?, started_at, finished_at, error_code?, use_pins |
-| `node_runs`         | id, run_id, node_id, attempt, status, input_hash, output_json, error_code, error_json, provider_used, tokens_in, tokens_out, cost_usd, started_at, finished_at     |
-| `artifacts`         | id, run_id, node_id, kind, path, mime, bytes, sha256, meta_json                                                                                                    |
-| `jobs`              | id, run_id, status, locked_by, lease_until, run_after, attempts                                                                                                    |
-| `run_events`        | run_id, seq, type, event_json, at                                                                                                                                  |
-| `cache`             | key, node_type, output_json, artifact_ids, created_at, last_hit_at                                                                                                 |
-| `credentials`       | id, provider_kind, name, ciphertext, iv, tag, created_at                                                                                                           |
-| `providers`         | id, kind, base_url, credential_id, settings_json, models_cache_json, enabled                                                                                       |
-| `mcp_servers`       | id, name, transport, command, args_json, url, env_refs_json, headers_refs_json, enabled                                                                            |
-| `api_keys`          | id, prefix, hash, kind (sk/pk), name, scopes_json, rate_limit, budget_usd_day, allowed_origins_json, created_at, revoked_at                                        |
-| `agents`            | id, version, json, published, created_at                                                                                                                           |
-| `threads`           | id, agent_id, resource_id, title, summary, working_memory_json, created_at, updated_at                                                                             |
-| `messages`          | id, thread_id, role, content_json, tokens, created_at                                                                                                              |
-| `embeddings`        | id, owner_kind, owner_id, chunk_text, vector (sqlite-vec / pgvector), meta_json                                                                                    |
-| `audit_log`         | id, at, actor, action, target, details_json                                                                                                                        |
+| Table               | Columns                                                                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workflows`         | id, name, json, current_version, tags, created_at, updated_at                                                                                                                   |
+| `workflow_versions` | workflow_id, version, json, note, published (bool), created_at                                                                                                                  |
+| `runs`              | id, workflow_id, version, status, trigger, inputs_json, outputs_json, cost_usd, tokens_in, tokens_out, api_key_id?, started_at, finished_at, error_code?, use_pins, stop_after? |
+| `node_runs`         | id, run_id, node_id, attempt, status, input_hash, output_json, error_code, error_json, provider_used, tokens_in, tokens_out, cost_usd, started_at, finished_at                  |
+| `artifacts`         | id, run_id, node_id, kind, path, mime, bytes, sha256, meta_json                                                                                                                 |
+| `jobs`              | id, run_id, status, locked_by, lease_until, run_after, attempts                                                                                                                 |
+| `run_events`        | run_id, seq, type, event_json, at                                                                                                                                               |
+| `cache`             | key, node_type, output_json, artifact_ids, created_at, last_hit_at                                                                                                              |
+| `credentials`       | id, provider_kind, name, ciphertext, iv, tag, created_at                                                                                                                        |
+| `providers`         | id, kind, base_url, credential_id, settings_json, models_cache_json, enabled                                                                                                    |
+| `mcp_servers`       | id, name, transport, command, args_json, url, env_refs_json, headers_refs_json, enabled                                                                                         |
+| `api_keys`          | id, prefix, hash, kind (sk/pk), name, scopes_json, rate_limit, budget_usd_day, allowed_origins_json, created_at, revoked_at                                                     |
+| `agents`            | id, version, json, published, created_at                                                                                                                                        |
+| `threads`           | id, agent_id, resource_id, title, summary, working_memory_json, created_at, updated_at                                                                                          |
+| `messages`          | id, thread_id, role, content_json, tokens, created_at                                                                                                                           |
+| `embeddings`        | id, owner_kind, owner_id, chunk_text, vector (sqlite-vec / pgvector), meta_json                                                                                                 |
+| `audit_log`         | id, at, actor, action, target, details_json                                                                                                                                     |
 
 ### Details (clarified in M0-05, implemented in `packages/db`)
 

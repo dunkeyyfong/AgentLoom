@@ -20,6 +20,7 @@ function toRecord(r: typeof t.runs.$inferSelect): RunRecord {
     usePins: r.usePins,
     startedAt: r.startedAt.getTime(),
   };
+  if (r.stopAfter !== null) record.stopAfter = r.stopAfter;
   if (r.outputsJson !== null) record.outputs = r.outputsJson;
   if (r.finishedAt) record.finishedAt = r.finishedAt.getTime();
   if (r.errorCode) record.errorCode = r.errorCode;
@@ -71,6 +72,7 @@ export function createSqliteRunStore(
           trigger: run.trigger,
           inputsJson: run.inputs,
           usePins: run.usePins,
+          stopAfter: run.stopAfter ?? null,
           ...(run.apiKeyId ? { apiKeyId: run.apiKeyId } : {}),
           startedAt: new Date(clock.now()),
         })

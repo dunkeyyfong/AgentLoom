@@ -16,6 +16,7 @@ import { noopLogger } from "./engine-logger.js";
 import type { JobQueue, LeasedJob } from "./job-queue.js";
 import type { NodeRegistry } from "./node-registry.js";
 import { type RerunOptions, rerunFrom } from "./rerun-from.js";
+import { cappedSteps } from "./run/capped-steps.js";
 import { executeRun } from "./run/execute-run.js";
 import { loadPlan } from "./run/load-plan.js";
 import { RunNotifier } from "./run/run-notifier.js";
@@ -167,6 +168,7 @@ export function createEngine(opts: EngineOptions): Engine {
   return {
     async start(req) {
       const loaded = await loadPlan(deps, req.workflowId, req.version ?? "latest");
+      cappedSteps(loaded.plan.steps, req.stopAfter);
       const inputs = resolveInputs(loaded.workflow, req.inputs);
       const runId = newId();
       await store.createRun({
@@ -177,6 +179,7 @@ export function createEngine(opts: EngineOptions): Engine {
         inputs,
         // Studio runs use pins; other triggers only when asked (execution-engine §4).
         usePins: req.usePins ?? req.trigger === "manual",
+        ...(req.stopAfter !== undefined ? { stopAfter: req.stopAfter } : {}),
         ...(req.apiKeyId ? { apiKeyId: req.apiKeyId } : {}),
       });
       await queue.enqueue(runId);

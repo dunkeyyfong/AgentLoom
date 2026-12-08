@@ -57,6 +57,7 @@ interface Engine {
     opts?: {
       overrides?: Record<string, Record<string, JsonValue>>; // nodeId → port → value (M1-03)
       version?: number | "latest" | "draft"; // default: the source run's version
+      stopAfter?: string;
     },
   ): Promise<{ runId: string }>;
   cancel(runId: string): Promise<void>;
@@ -68,6 +69,7 @@ type StartRunRequest = {
   trigger: "manual" | "cron" | "webhook" | "folder" | "mcp" | "cli" | "api" | "sdk";
   apiKeyId?: string;
   usePins?: boolean;
+  stopAfter?: string;
   callbackUrl?: string;
   budgetUsd?: number;
 };
@@ -79,6 +81,8 @@ Run: `queued → running → (waiting_human ⇄ running) → succeeded | failed 
 Node run: `pending → running → succeeded | failed | skipped | cached`.
 
 ### Sequential mode (default)
+
+For a Studio step test, `stopAfter` identifies the final top-level step in plan order. The worker processes steps through that node, including cached or skipped states, then completes successfully. Later steps remain pending and the workflow-level output expressions are not evaluated for this partial run. The node outputs remain available in the run detail. This limit is persisted on the run and applies after a worker re-lease. An unknown stop step is rejected as `NOT_FOUND` before the run is queued.
 
 Execute `steps` one at a time in `order`. A node starts only when all dependencies are `succeeded | cached | skipped`. Branch nodes (If/Switch) mark non-chosen downstream nodes `skipped` (transitively, unless they have another non-skipped parent → Merge semantics).
 
@@ -169,8 +173,9 @@ M1-05 adds `llm: LlmFacade`:
 
 **Details (clarified in M1-03, owner's decisions 2026-11-29):**
 
-- **`rerunFrom(runId, nodeId, { overrides, version })`.**
+- **`rerunFrom(runId, nodeId, { overrides, version, stopAfter })`.**
   - Loads and compiles `version` (default: the source run's version; a fixed draft is re-run with `version: "draft"`). An unknown run or step → `NOT_FOUND`; compile errors → `WORKFLOW_INVALID`.
+  - A supplied `stopAfter` must be at or after `nodeId`. Only nodes at or before it can be copied, executed, or overridden. Each re-run chooses its own limit.
   - _Downstream_ = `nodeId` and every node reachable from it over edges. Those nodes run again.
   - Every other node that finished in the source run is copied into the new run, with its output. `succeeded` and `cached` nodes are copied as `cached` (`node.cached` event); `skipped` nodes stay `skipped`. Upstream nodes that never finished are not copied; they run normally.
   - `overrides` replaces outputs of nodes that do not run again: `{ nodeId: { port: value } }`, merged over the copied output. An override can also stand in for a node that never finished. Each key must be a node outside _downstream_ and each port a declared output, and each value must match the port type; otherwise → `INPUT_INVALID` with `details.issues`. To change a config or prompt, edit the draft instead.

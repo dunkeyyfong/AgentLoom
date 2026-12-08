@@ -1,7 +1,7 @@
 import { createReadStream } from "node:fs";
 import { Readable } from "node:stream";
 import { AddProvider, type Runtime, StudioSettingsPatch } from "@agentloom/core";
-import { AgentLoomError, JsonValue, type RunEvent } from "@agentloom/schema";
+import { AgentLoomError, JsonValue, NodeId, type RunEvent } from "@agentloom/schema";
 import type { Context, Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import type { UpgradeWebSocket } from "hono/ws";
@@ -73,9 +73,11 @@ const StartRun = z.strictObject({
     .default("draft"),
   inputs: z.record(z.string(), JsonValue).default({}),
   usePins: z.boolean().optional(),
+  stopAfter: NodeId.optional(),
 });
 const Rerun = z.strictObject({
   nodeId: z.string().min(1),
+  stopAfter: NodeId.optional(),
   overrides: z.record(z.string(), z.record(z.string(), JsonValue)).optional(),
   version: z
     .union([z.number().int().nonnegative(), z.literal("latest"), z.literal("draft")])
@@ -206,6 +208,7 @@ export function mountStudioRoutes(app: Hono<AppEnv>, deps: StudioDeps): void {
       inputs: req.inputs,
       trigger: "manual",
       ...(req.usePins === undefined ? {} : { usePins: req.usePins }),
+      ...(req.stopAfter === undefined ? {} : { stopAfter: req.stopAfter }),
     });
     return c.json({ runId }, 201);
   });
@@ -214,6 +217,7 @@ export function mountStudioRoutes(app: Hono<AppEnv>, deps: StudioDeps): void {
     const { runId } = await rt.engine.rerunFrom(c.req.param("runId"), req.nodeId, {
       ...(req.overrides ? { overrides: req.overrides } : {}),
       ...(req.version === undefined ? {} : { version: req.version }),
+      ...(req.stopAfter === undefined ? {} : { stopAfter: req.stopAfter }),
     });
     return c.json({ runId }, 201);
   });

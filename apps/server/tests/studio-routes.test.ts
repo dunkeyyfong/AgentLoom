@@ -163,6 +163,29 @@ describe("studio routes", () => {
     expect(await (await call("GET", "/node-types")).json()).toEqual(fixture);
   });
 
+  it("runs through the chosen step and leaves following steps unstarted", async () => {
+    const { call, runtime } = await studio();
+    const created = await call("POST", "/workflows", { doc: doc("test-partial") });
+    expect(created.status).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+    const response = await call("POST", "/runs", {
+      workflowId: id,
+      inputs: { topic: "AI" },
+      stopAfter: "ask",
+    });
+    expect(response.status).toBe(201);
+    const { runId } = (await response.json()) as { runId: string };
+    await runtime.engine.drain();
+    expect((await runtime.runs.nodeRunsOf(runId)).map(({ nodeId }) => nodeId)).toEqual([
+      "ask",
+      "input",
+    ]);
+    expect(await (await call("GET", `/runs/${runId}`)).json()).toMatchObject({
+      run: { status: "succeeded", stopAfter: "ask" },
+    });
+    expect((await call("GET", `/runs/${runId}/nodes/save`)).status).toBe(404);
+  });
+
   it("creates, saves and runs a workflow; reads run, node and file", async () => {
     const { app, call, runtime } = await studio();
     runtime.startWorker();

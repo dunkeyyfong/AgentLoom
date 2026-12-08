@@ -2,6 +2,7 @@ import { AgentLoomError, type JsonValue, matchesPortType } from "@agentloom/sche
 import type { CompileOptions } from "./compile-options.js";
 import type { JobQueue } from "./job-queue.js";
 import type { NodeRegistry } from "./node-registry.js";
+import { cappedSteps } from "./run/capped-steps.js";
 import { loadPlan } from "./run/load-plan.js";
 import type { RunStore } from "./run-store.js";
 import type { WorkflowSource } from "./workflow-source.js";
@@ -11,6 +12,7 @@ export interface RerunOptions {
   overrides?: Record<string, Record<string, JsonValue>>;
   /** Workflow version for the new run; default = the source run's version. */
   version?: number | "latest" | "draft";
+  stopAfter?: string;
 }
 
 interface RerunDeps {
@@ -51,6 +53,15 @@ export async function rerunFrom(
     });
   }
 
+  const steps = cappedSteps(plan.steps, opts.stopAfter);
+  if (!steps.some((step) => step.nodeId === nodeId)) {
+    throw new AgentLoomError({
+      code: "INPUT_INVALID",
+      message: "The last step must be at or after the step being re-run",
+      details: { nodeId, stopAfter: opts.stopAfter ?? null },
+    });
+  }
+
   const downstream = new Set([nodeId]);
   for (let grew = true; grew; ) {
     grew = false;
@@ -67,7 +78,7 @@ export async function rerunFrom(
   const issues: { key: string; message: string }[] = [];
   for (const [id, ports] of Object.entries(overrides)) {
     const node = nodes.get(id);
-    if (!node) {
+    if (!node || (opts.stopAfter !== undefined && !steps.some((step) => step.nodeId === id))) {
       issues.push({ key: id, message: "Unknown node" });
       continue;
     }
@@ -100,6 +111,7 @@ export async function rerunFrom(
     trigger: source.trigger,
     inputs: source.inputs,
     usePins: source.usePins,
+    ...(opts.stopAfter !== undefined ? { stopAfter: opts.stopAfter } : {}),
   });
   await deps.store.appendEvent(runId, {
     type: "run.started",
@@ -107,7 +119,7 @@ export async function rerunFrom(
     at: new Date(deps.now()).toISOString(),
   });
   const finished = await deps.store.finishedNodes(sourceRunId);
-  for (const step of plan.steps) {
+  for (const step of steps) {
     if (downstream.has(step.nodeId)) continue;
     const prev = finished.get(step.nodeId);
     const override = overrides[step.nodeId];
