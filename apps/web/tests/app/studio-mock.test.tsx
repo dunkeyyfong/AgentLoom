@@ -158,7 +158,9 @@ describe("Studio against the mock API (§21.4)", () => {
     await screen.findByTestId("node-card-ask", {}, { timeout: 5000 });
     act(() => useGraphStore.getState().select({ nodes: ["ask"], edges: [] }));
     fireEvent.click(await screen.findByTestId("inspector-model"));
-    fireEvent.click(await screen.findByRole("button", { name: /Echo/ }));
+    // The model list starts after the provider request finishes.
+    const echo = await screen.findByRole("button", { name: /Echo/ }, { timeout: 10_000 });
+    fireEvent.click(echo);
     expect(
       useGraphStore.getState().doc?.nodes.find((node) => node.id === "ask")?.provider?.ref,
     ).toBe("fake:echo");
