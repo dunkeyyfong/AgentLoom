@@ -45,6 +45,8 @@ _(nothing)_
 
 ## Done
 
+- 2026-12-08 · codex · M1-10 follow-up: wait for the current draft before opening the Studio editor, with a regression test for an earlier draft still in the graph store. · `apps/web/tests/app/studio-mock.test.tsx`
+
 - 2026-11-28 · planning · Master plan written (Vietnamese Claude Doc) and condensed into `docs/PLAN.md`, specs, ADRs, agent instruction files
 - 2026-11-28 · claude-code · M0-01 Monorepo: pnpm workspaces, Turborepo, TS project references (`tsc -b`), Biome, strict `tsconfig.base.json` · `package.json`, `turbo.json`, `tsconfig.base.json`, `biome.json`
 - 2026-11-28 · claude-code · M0-02 Package skeletons for all 14 packages + 3 apps (`src/index.ts`, `package.json`, `tsconfig.json` with references per ARCHITECTURE §2) and `workers/python` (uv, ruff, mypy strict, pytest) · `packages/*`, `apps/*`, `workers/python`

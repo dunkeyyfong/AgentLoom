@@ -1,6 +1,6 @@
 import { ReactFlowProvider } from "@xyflow/react";
 import { Monitor } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { useNodeTypes, useWorkflow } from "../api/queries.js";
@@ -67,16 +67,16 @@ export function EditorRoute() {
   const workflow = useWorkflow(id);
   const types = useNodeTypes();
   const width = useViewportWidth();
-  const loaded = useRef<string | undefined>(undefined);
+  const [loadedId, setLoadedId] = useState<string>();
   const ready = useGraphStore((s) => s.doc?.id === id);
 
   useEffect(() => {
-    if (workflow.data && loaded.current !== id) {
-      loaded.current = id;
+    if (workflow.data && loadedId !== id) {
       useGraphStore.getState().load(workflow.data.draft);
+      setLoadedId(id);
       localStorage.setItem(LAST_WORKFLOW_KEY, id);
     }
-  }, [workflow.data, id]);
+  }, [workflow.data, id, loadedId]);
 
   if (width < 1024) {
     return (
@@ -104,7 +104,7 @@ export function EditorRoute() {
       </div>
     );
   }
-  if (!ready || !types.data) {
+  if (loadedId !== id || !ready || !types.data) {
     return <p className="m-auto text-fg-muted">{t("common:loading")}</p>;
   }
   return (

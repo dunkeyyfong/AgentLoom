@@ -1,8 +1,11 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
 import { createMemoryRouter } from "react-router";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { keys } from "../../src/api/keys.js";
 import { App, createQueryClient, routes } from "../../src/app.js";
+import { demoWorkflow } from "../../src/mocks/fixtures/demo-workflow.js";
 import { createMockHandlers } from "../../src/mocks/handlers.js";
 import { useGraphStore } from "../../src/stores/graph-store.js";
 import { useUiStore } from "../../src/stores/ui-store.js";
@@ -16,11 +19,11 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
-function renderAt(path: string) {
+function renderAt(path: string, queryClient = createQueryClient()) {
   mock = createMockHandlers();
   server.use(...mock.handlers);
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<App router={router} queryClient={createQueryClient()} />);
+  render(<App router={router} queryClient={queryClient} />);
   return router;
 }
 
@@ -36,6 +39,30 @@ describe("Studio against the mock API (§21.4)", () => {
     expect(card.getAttribute("aria-label")).toBe("2. Hỏi AI, Not run");
     expect(screen.getByTestId("palette").textContent).toContain("Ask AI");
     expect(localStorage.getItem("agentloom.lastWorkflow")).toBe("demo");
+  });
+
+  it("waits for the current draft before showing the same workflow again", async () => {
+    useGraphStore.getState().load({ ...demoWorkflow, name: "Old draft" });
+    const queryClient = createQueryClient();
+    let finishDraft!: () => void;
+    const draftReady = new Promise<void>((resolve) => {
+      finishDraft = resolve;
+    });
+    renderAt("/workflows/demo", queryClient);
+    server.use(
+      http.get("/api/studio/workflows/demo", async () => {
+        await draftReady;
+        return HttpResponse.json({ id: "demo", draft: demoWorkflow, versions: [] });
+      }),
+    );
+    try {
+      await waitFor(() => expect(queryClient.getQueryData(keys.nodeTypes())).toBeDefined());
+      expect(screen.queryByTestId("palette")).toBeNull();
+    } finally {
+      finishDraft();
+    }
+    await screen.findByTestId("node-card-save");
+    expect(useGraphStore.getState().doc?.name).toBe(demoWorkflow.name);
   });
 
   it("adds a step from the palette, undoes it and autosaves the draft", async () => {
