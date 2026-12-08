@@ -103,6 +103,7 @@ export function createMockHandlers(opts: { now?: () => number } = {}) {
     }),
     http.get(`${BASE}/providers`, () => HttpResponse.json([])),
     http.get(`${BASE}/providers/:id/models`, () => HttpResponse.json([])),
+    http.post(`${BASE}/providers/:id/health`, () => HttpResponse.json({ ok: true })),
     http.get(`${BASE}/credentials`, () => HttpResponse.json([])),
     http.get(`${BASE}/auth`, () =>
       HttpResponse.json({ required: false, configured: false, signedIn: true }),

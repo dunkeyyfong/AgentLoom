@@ -145,7 +145,7 @@ describe("Studio against the mock API (§21.4)", () => {
     expect(card.textContent).not.toContain("Make a short outline");
   });
 
-  it("loads and saves a provider model through the inspector", async () => {
+  it("selects a provider model from the card and reflects it in the inspector", async () => {
     renderAt("/workflows/demo");
     server.use(
       http.get("/api/studio/providers", () =>
@@ -157,13 +157,14 @@ describe("Studio against the mock API (§21.4)", () => {
     );
     await screen.findByTestId("node-card-ask", {}, { timeout: 5000 });
     act(() => useGraphStore.getState().select({ nodes: ["ask"], edges: [] }));
-    fireEvent.click(await screen.findByTestId("inspector-model"));
+    fireEvent.click(await screen.findByTestId("node-model-ask"));
     // The model list starts after the provider request finishes.
     const echo = await screen.findByRole("button", { name: /Echo/ }, { timeout: 10_000 });
     fireEvent.click(echo);
     expect(
       useGraphStore.getState().doc?.nodes.find((node) => node.id === "ask")?.provider?.ref,
     ).toBe("fake:echo");
+    expect(screen.getByTestId("inspector-model").textContent).toBe("fake:echo");
     fireEvent.click(screen.getByTestId("topbar-undo"));
     expect(
       useGraphStore.getState().doc?.nodes.find((node) => node.id === "ask")?.provider?.ref,

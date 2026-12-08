@@ -1,4 +1,4 @@
-import type { ModelInfo, NodeDefinitionMeta, Workflow } from "@agentloom/schema";
+import type { HealthResult, ModelInfo, NodeDefinitionMeta, Workflow } from "@agentloom/schema";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./client.js";
 import { keys } from "./keys.js";
@@ -75,9 +75,8 @@ export function useCredentials() {
   });
 }
 
-export function useProviders(enabled: boolean) {
+export function useProviders() {
   return useQuery({
-    enabled,
     queryKey: keys.providers(),
     queryFn: ({ signal }) => api<StudioProvider[]>("/providers", { signal }),
   });
@@ -96,4 +95,11 @@ export function useModels(providerId: string) {
     onSuccess: (models) => queryClient.setQueryData(queryKey, models),
   });
   return { query, refresh };
+}
+
+export function useProviderHealth(providerId: string) {
+  return useMutation({
+    mutationFn: () =>
+      api<HealthResult>(`/providers/${encodeURIComponent(providerId)}/health`, { method: "POST" }),
+  });
 }

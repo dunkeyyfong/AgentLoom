@@ -15,7 +15,7 @@ import { NodeIcon } from "../../common/node-icon.js";
 import { Button } from "../../ui/button.js";
 
 import { Connections } from "./connections.js";
-import { ModelPicker } from "./model-picker.js";
+import { NodeModelPicker } from "./model-picker.js";
 import { NodeBehaviour } from "./node-behaviour.js";
 import { fieldClass, JsonInput } from "./schema-form/field.js";
 import { SchemaForm } from "./schema-form/schema-form.js";
@@ -82,26 +82,13 @@ export function Inspector() {
             titleOf={titleOf}
           />
         )}
-        {(meta?.category === "ai" || node.provider) && (
-          <ModelPicker
-            value={node.provider?.ref ?? "default"}
-            advanced={advanced}
-            capabilities={[
-              "text",
-              ...(Object.values(meta?.inputs ?? {}).some(
-                (input) => input.type === "image" || input.type === "list<image>",
-              )
-                ? ["vision" as const]
-                : []),
-              ...(node.type === "ai.extract@1" ? ["jsonSchema" as const] : []),
-            ]}
-            onChange={(ref) =>
-              useGraphStore
-                .getState()
-                .run(updateNodeSettings(node.id, { provider: { ...node.provider, ref } }))
-            }
-          />
-        )}
+        <NodeModelPicker
+          key={`model-${node.id}`}
+          node={node}
+          meta={meta}
+          advanced={advanced}
+          defaultRef={doc.defaults?.model}
+        />
         {meta && advanced && <NodeBehaviour node={node} meta={meta} defaults={doc.defaults} />}
         {node.pinnedOutput !== undefined && (
           <section className="grid gap-2 rounded-input border border-border p-2">

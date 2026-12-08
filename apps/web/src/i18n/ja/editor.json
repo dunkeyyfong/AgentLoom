@@ -173,6 +173,11 @@
       "vision": "画像",
       "tools": "ツール",
       "jsonSchema": "構造化出力"
+    },
+    "health": {
+      "ok": "利用可能",
+      "failed": "接続できません",
+      "unknown": "状態不明"
     }
   },
   "behaviour": {
@@ -222,6 +227,7 @@
     "mode": "実行モード",
     "sequential": "順次",
     "parallel": "並列",
-    "milliseconds": "ミリ秒"
+    "milliseconds": "ミリ秒",
+    "value": "値"
   }
 }

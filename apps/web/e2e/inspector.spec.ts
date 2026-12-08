@@ -12,8 +12,10 @@ test("advanced inspector edits a step and undoes the change", async ({ page }) =
   await expect(page.getByTestId("palette-item-ai-translate")).toBeVisible();
   await search.clear();
 
-  await page.getByTestId("topbar-mode-advanced").click();
   await card.click();
+  await expect(page.getByTestId("inspector-field-temperature")).toBeHidden();
+  await page.getByTestId("topbar-mode-advanced").click();
+  await expect(page.getByTestId("inspector-field-temperature")).toBeVisible();
   const prompt = page.getByTestId("inspector-field-prompt").getByRole("textbox");
   await prompt.fill("Write a short outline");
   await expect(card).toContainText("Write a short outline");

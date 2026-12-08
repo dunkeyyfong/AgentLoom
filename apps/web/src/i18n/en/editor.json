@@ -178,6 +178,11 @@
       "vision": "Vision",
       "tools": "Tools",
       "jsonSchema": "Structured output"
+    },
+    "health": {
+      "ok": "Available",
+      "failed": "Failed",
+      "unknown": "Status unknown"
     }
   },
   "behaviour": {
@@ -227,6 +232,7 @@
     "mode": "Execution mode",
     "sequential": "Sequential",
     "parallel": "Parallel",
-    "milliseconds": "ms"
+    "milliseconds": "ms",
+    "value": "Value"
   }
 }

@@ -173,6 +173,11 @@
       "vision": "Hình ảnh",
       "tools": "Công cụ",
       "jsonSchema": "Đầu ra có cấu trúc"
+    },
+    "health": {
+      "ok": "Sẵn sàng",
+      "failed": "Không kết nối được",
+      "unknown": "Chưa kiểm tra"
     }
   },
   "behaviour": {
@@ -222,6 +227,7 @@
     "mode": "Chế độ chạy",
     "sequential": "Tuần tự",
     "parallel": "Song song",
-    "milliseconds": "ms"
+    "milliseconds": "ms",
+    "value": "Giá trị"
   }
 }

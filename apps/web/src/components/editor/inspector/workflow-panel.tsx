@@ -245,15 +245,65 @@ export function WorkflowPanel({ doc, advanced }: { doc: Workflow; advanced: bool
               }
             />
           </label>
-          <label htmlFor={`${id}-vars`}>{t("workflowForm.variables")}</label>
-          <JsonInput
-            id={`${id}-vars`}
-            value={doc.vars}
-            onChange={(value) => {
-              if (value && typeof value === "object" && !Array.isArray(value))
-                edit({ vars: value });
-            }}
-          />
+          <fieldset className="grid min-w-0 gap-2">
+            <legend>{t("workflowForm.variables")}</legend>
+            {Object.entries(doc.vars).map(([name, value]) => {
+              const inputId = `${id}-var-${name}`;
+              return (
+                <fieldset
+                  key={name}
+                  className="grid min-w-0 gap-2 rounded-input border border-border p-2"
+                >
+                  <legend>{name}</legend>
+                  <KeyInput
+                    value={name}
+                    taken={Object.keys(doc.vars)}
+                    onChange={(key) => {
+                      if (key !== name)
+                        edit({
+                          vars: Object.fromEntries(
+                            Object.entries(doc.vars).map(([old, current]) => [
+                              old === name ? key : old,
+                              current,
+                            ]),
+                          ),
+                        });
+                    }}
+                  />
+                  <label htmlFor={inputId}>{t("workflowForm.value")}</label>
+                  <JsonInput
+                    id={inputId}
+                    value={value}
+                    onChange={(next) => {
+                      if (next !== undefined) edit({ vars: { ...doc.vars, [name]: next } });
+                    }}
+                  />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      edit({
+                        vars: Object.fromEntries(
+                          Object.entries(doc.vars).filter(([key]) => key !== name),
+                        ),
+                      });
+                    }}
+                  >
+                    {t("form.remove")}
+                  </Button>
+                </fieldset>
+              );
+            })}
+            <Button
+              size="sm"
+              onClick={() => {
+                const key = missingKey("var", Object.keys(doc.vars));
+                edit({ vars: { ...doc.vars, [key]: "" } });
+              }}
+            >
+              {t("form.add")}
+            </Button>
+          </fieldset>
           <fieldset className="grid gap-2">
             <legend>{t("workflowForm.defaults")}</legend>
             <ModelPicker
