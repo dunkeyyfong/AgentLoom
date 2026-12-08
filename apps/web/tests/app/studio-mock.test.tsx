@@ -12,7 +12,12 @@ import { useUiStore } from "../../src/stores/ui-store.js";
 
 let mock = createMockHandlers();
 const server = setupServer();
-beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+beforeAll(async () => {
+  // Vite transforms the lazy route on first import. Keep that startup work outside
+  // the DOM assertions, which exercise routing with the real lazy route registered.
+  await import("../../src/routes/editor-route.js");
+  server.listen({ onUnhandledFrame: "error" });
+}, 30_000);
 afterEach(() => {
   server.resetHandlers();
   useUiStore.setState({ mode: "simple", recent: [], closedGroups: [], paletteCollapsed: false });
